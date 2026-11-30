@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.8.2 (hold to walk; short story beats; Camp to Forest; color comic originals; player color idle for all poses; no combat)
+**Version:** v0.8.3 (hold to walk; short story beats; Camp to Forest; color comic originals; player color idle for all poses; no combat)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 
@@ -15,7 +15,7 @@ cd mao-zu-proto && python3 -m http.server 8765
 node smoke_test.mjs
 ```
 
-## v0.8.2 locks
+## v0.8.3 locks
 - Hold to walk along a path (Camp then Forest)
 - Short story beats reuse existing cutscene / greeting lines (pre only)
 - Junction at the end of Camp goes to Forest
@@ -29,4 +29,4 @@ node smoke_test.mjs
 Pages: parent CloudAgent push — do not self-push.
 
 
-Local v0.8.2 preps hold-to-walk-right, 2880 Camp side-scroll and parallax layer hooks. Live Pages stay v0.8.0 until Art Camp layers are QA'd and swapped in.
+Local v0.8.3 preps hold-to-walk-right, 2880 Camp side-scroll and parallax layer hooks. Live Pages: apply Camp volume + far and Forest wide backgrounds.
