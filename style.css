@@ -143,3 +143,5 @@ html, body {
   #hp-bar { width: 80px; }
 }
 
+
+#hud.hidden, #arrow.hidden { display: none !important; }

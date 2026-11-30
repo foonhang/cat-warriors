@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Cat Clan v0.8.0</title>
-  <link rel="stylesheet" href="style.css?v=0.8.0" />
+  <title>Cat Clan v0.8.2</title>
+  <link rel="stylesheet" href="style.css?v=0.8.2" />
 </head>
 <body>
   <div id="app">
-    <div id="hud">
+    <div id="hud" class="hidden">
       <div id="hud-left">
         <div id="zone-text">Camp</div>
       </div>
@@ -19,7 +19,7 @@
 
     <canvas id="game" width="960" height="540"></canvas>
 
-    <div id="arrow" aria-hidden="true">➤</div>
+    <div id="arrow" class="hidden" aria-hidden="true">➤</div>
 
     <div id="dialogue" class="hidden">
       <div id="dlg-avatar"></div>
@@ -35,13 +35,13 @@
     <div id="top-tools">
       <button type="button" id="btn-mute" class="icon-btn" title="Mute">🔇</button>
       <button type="button" id="btn-pause" class="icon-btn" title="Pause">⏸</button>
-      <span id="ver">v0.8.0</span>
+      <span id="ver">v0.8.2</span>
     </div>
 
     <div id="title-screen">
       <h1>Cat Clan</h1>
       <p class="sub">Hold to walk!</p>
-      <p class="ver">v0.8.0</p>
+      <p class="ver">v0.8.2</p>
       <button type="button" id="btn-start" class="big-btn">New Game</button>
       <button type="button" id="btn-continue" class="big-btn hidden">Continue</button>
     </div>
@@ -60,6 +60,6 @@
 
     <div id="toast" class="hidden"></div>
   </div>
-  <script src="game.js?v=0.8.0"></script>
+  <script src="game.js?v=0.8.2"></script>
 </body>
 </html>
