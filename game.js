@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.8.4 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; player uses color idle for all poses; no combat */
+/* Cat Clan RPG light v0.8.5 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; player/companion ready for idle 4 + walk 6-8 frames; fallback to current stills until Art delivers; TTS off, walk-and-talk captions only; no combat */
 (() => {
   "use strict";
 
@@ -13,22 +13,13 @@
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 
   let muted = false;
-  let lastSpoken = "";
-  function speak(text) {
-    lastSpoken = text || "";
-    if (muted || !text || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = CFG.TTS_LANG || "en-US";
-    u.rate = CFG.TTS_RATE;
-    window.speechSynthesis.speak(u);
-  }
-  function replay() { speak(lastSpoken); }
+  function speak(_text) { /* TTS off — subtitles only */ }
+  function replay() {}
 
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.8.4";
+  const ASSET_VER = "0.8.5";
 
   const PATHS = {
     Camp: [
@@ -52,7 +43,7 @@
   };
 
   const state = {
-    mode: "title", // title | explore | dialogue | ending | pause
+    mode: "title", // title | explore | ending | pause
     zone: "Camp",
     player: { x: 160, y: 300, r: 28, facing: 1 },
     companion: { x: 120, y: 320, r: 22 },
@@ -61,13 +52,15 @@
     dialogueCb: null,
     dialogueSpeaker: null,
     _cutsceneLines: null,
+    captionOpen: false,
+    captionT: 0,
     targetArrow: null,
     holding: false,
     pathI: 0,
     talked: {},
     zoneCoolUntil: 0,
     camX: 0,
-    anim: { walkT: 0, walkFlip: 0 },
+    anim: { walkT: 0, walkFlip: 0, walkI: 0, idleT: 0, idleI: 0 },
   };
 
   function zoneBgColor(zone) {
@@ -222,10 +215,44 @@
 
   function setMode(m) {
     state.mode = m;
-    $("dialogue").classList.toggle("hidden", m !== "dialogue");
+    const showCaption = m === "explore" && state.captionOpen;
+    $("dialogue").classList.toggle("hidden", !showCaption);
     $("ending-screen").classList.toggle("hidden", m !== "ending");
     $("pause-screen").classList.toggle("hidden", m !== "pause");
     $("title-screen").classList.toggle("hidden", m !== "title");
+  }
+
+  function showCaptionOverlay() {
+    state.captionOpen = true;
+    state.captionT = 0;
+    $("dialogue").classList.remove("hidden");
+  }
+
+  function hideCaptionOverlay() {
+    state.captionOpen = false;
+    state.captionT = 0;
+    $("dialogue").classList.add("hidden");
+  }
+
+  function queueCaptions(keys, cb, speakerKind, cutsceneLines) {
+    if (!keys || !keys.length) {
+      if (cb) cb();
+      return;
+    }
+    const starting = !state.captionOpen && !state.dialogueQueue.length;
+    state.dialogueQueue.push(...keys.slice());
+    if (cb) {
+      const prev = state.dialogueCb;
+      state.dialogueCb = () => {
+        if (prev) prev();
+        cb();
+      };
+    }
+    if (speakerKind) state.dialogueSpeaker = speakerKind;
+    if (cutsceneLines && cutsceneLines.length) {
+      state._cutsceneLines = (state._cutsceneLines || []).concat(cutsceneLines);
+    }
+    if (starting) nextCaptionLine();
   }
 
   function playCutsceneBlock(block, cb) {
@@ -234,24 +261,11 @@
       return;
     }
     const keys = block.map((line) => line.key);
-    state._cutsceneLines = block.slice();
-    state.dialogueQueue = keys.slice();
-    state.dialogueCb = () => {
-      state._cutsceneLines = null;
-      if (cb) cb();
-    };
-    state.dialogueSpeaker = block[0].speaker;
-    setMode("dialogue");
-    nextDialogueLine();
+    queueCaptions(keys, cb, block[0].speaker, block.slice());
   }
 
   function showDialogue(keys, cb, speakerKind) {
-    state.dialogueQueue = keys.slice();
-    state.dialogueCb = cb || null;
-    state.dialogueSpeaker = speakerKind || null;
-    state._cutsceneLines = null;
-    setMode("dialogue");
-    nextDialogueLine();
+    queueCaptions(keys, cb || null, speakerKind || null, null);
   }
 
   function resolveSpeaker(key) {
@@ -286,12 +300,13 @@
     }
   }
 
-  function nextDialogueLine() {
+  function nextCaptionLine() {
     if (!state.dialogueQueue.length) {
       const cb = state.dialogueCb;
       state.dialogueCb = null;
       state.dialogueSpeaker = null;
-      setMode("explore");
+      state._cutsceneLines = null;
+      hideCaptionOverlay();
       if (cb) cb();
       updateArrowTarget();
       saveGame();
@@ -307,36 +322,28 @@
       if (hit) speaker = hit.speaker;
     }
     setDialoguePortrait(speaker);
-    speak(text);
+    showCaptionOverlay();
   }
 
   function playBeat(beat) {
     if (!beat || state.talked[beat.id]) return false;
-    const after = () => {
-      state.talked[beat.id] = true;
-      updateArrowTarget();
-      saveGame();
-    };
+    state.talked[beat.id] = true;
+    updateArrowTarget();
+    saveGame();
     if (beat.cutscene) {
       const block = CFG.CUTSCENES[String(beat.cutscene)] || {};
       const lines = block.pre || [];
-      if (!lines.length) {
-        after();
-        return false;
-      }
-      playCutsceneBlock(lines, after);
-      return true;
+      if (lines.length) playCutsceneBlock(lines, null);
+      return false;
     }
     if (beat.keys && beat.keys.length) {
-      showDialogue(beat.keys, after, beat.speaker);
-      return true;
+      showDialogue(beat.keys, null, beat.speaker);
     }
-    after();
     return false;
   }
 
   function saveGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v084";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v085";
     const data = {
       version: CFG.version,
       zone: state.zone,
@@ -349,11 +356,14 @@
   }
 
   function loadGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v084";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v085";
     let raw;
     try { raw = localStorage.getItem(key); } catch (_) { raw = null; }
     if (!raw) {
-      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v083"); } catch (_) { raw = null; }
+      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v084"); } catch (_) { raw = null; }
+    }
+    if (!raw) {
+      try { raw = localStorage.getItem("mao_zu_v083"); } catch (_) { raw = null; }
     }
     if (!raw) return false;
     let data;
@@ -428,17 +438,38 @@
     return !!(img && img.complete && img.naturalWidth);
   }
 
+  function cycleKeys(kind, action, max) {
+    const prefix = kind + (action === "walk" ? "Walk" : "Idle");
+    const keys = [];
+    for (let i = 1; i <= max; i++) {
+      const k = prefix + i;
+      if (artLoaded(k)) keys.push(k);
+    }
+    return keys;
+  }
+
   function resolveArtKey(kind, pose) {
-    const suffix = { idle: "Idle", walkA: "WalkA", walkB: "WalkB", atk: "Atk" }[pose] || "Idle";
+    if (pose === "idle" || pose === "walk") {
+      const frames = cycleKeys(kind, pose, pose === "walk" ? 8 : 4);
+      if (frames.length >= 2) {
+        const i = pose === "walk" ? state.anim.walkI : state.anim.idleI;
+        return frames[i % frames.length];
+      }
+    }
+    const suffix = { idle: "Idle", walk: "WalkA", walkA: "WalkA", walkB: "WalkB", atk: "Atk" }[pose] || "Idle";
     const keyed = kind + suffix;
     if (CFG.art[keyed] && artLoaded(keyed)) return keyed;
     if (CFG.art[kind] && artLoaded(kind)) return kind;
     return null;
   }
 
-  function pickPose(moving, attacking) {
+  function pickPose(kind, moving, attacking) {
     if (attacking) return "atk";
-    if (moving) return state.anim.walkFlip ? "walkB" : "walkA";
+    if (moving) {
+      if (cycleKeys(kind, "walk", 8).length >= 2) return "walk";
+      return state.anim.walkFlip ? "walkB" : "walkA";
+    }
+    if (cycleKeys(kind, "idle", 4).length >= 2) return "idle";
     return "idle";
   }
 
@@ -503,10 +534,10 @@
 
     const c = state.companion;
     const cMoving = Math.hypot(c.x - (state.player.x - 40), c.y - (state.player.y + 20)) > 4;
-    drawPlaceholder("companion", c.x - cam, c.y, c.r, pickPose(cMoving, false));
+    drawPlaceholder("companion", c.x - cam, c.y, c.r, pickPose("companion", cMoving, false));
 
     const pMoving = !!state.holding && state.mode === "explore";
-    drawPlaceholder("player", state.player.x - cam, state.player.y, state.player.r, pickPose(pMoving, false));
+    drawPlaceholder("player", state.player.x - cam, state.player.y, state.player.r, pickPose("player", pMoving, false));
 
     const arrow = $("arrow");
     if (arrow) arrow.style.display = "none";
@@ -546,14 +577,27 @@
   }
 
   function update(dt) {
+    state.anim.idleT += dt;
+    if (state.anim.idleT >= 0.22) {
+      state.anim.idleT = 0;
+      state.anim.idleI += 1;
+    }
     state.anim.walkT += dt;
-    if (state.anim.walkT >= 0.15) {
+    if (state.anim.walkT >= 0.11) {
       state.anim.walkT = 0;
+      state.anim.walkI += 1;
       state.anim.walkFlip = state.anim.walkFlip ? 0 : 1;
     }
     if (state.mode !== "explore") {
       updateCamera();
       return;
+    }
+    if (state.captionOpen) {
+      state.captionT += dt;
+      if (state.captionT >= 2) {
+        state.captionT = 0;
+        nextCaptionLine();
+      }
     }
     if (state.holding && performance.now() >= state.zoneCoolUntil) {
       moveAlongPath(dt);
@@ -580,11 +624,10 @@
     $("btn-continue").onclick = () => {
       if (loadGame()) setMode("explore");
     };
-    $("btn-next").onclick = () => nextDialogueLine();
+    $("btn-next").onclick = () => nextCaptionLine();
     $("btn-replay").onclick = () => replay();
     $("btn-mute").onclick = () => {
       muted = !muted;
-      if (muted && window.speechSynthesis) window.speechSynthesis.cancel();
       updateMuteBtn();
       saveGame();
     };
@@ -606,8 +649,19 @@
     const keys = Object.keys(CFG.art);
     keys.forEach((k) => {
       const img = new Image();
-      img.src = CFG.art[k];
+      img.src = CFG.art[k] + (String(CFG.art[k]).includes("?") ? "&" : "?") + "v=" + ASSET_VER;
       artImages[k] = img;
+    });
+    // Optional Kit / Companion cycles: art/player_idle_1.png … player_walk_8.png (and companion_*)
+    [["player", "player"], ["companion", "companion"]].forEach(([kind, file]) => {
+      [["Idle", "idle", 4], ["Walk", "walk", 8]].forEach(([suf, action, max]) => {
+        for (let i = 1; i <= max; i++) {
+          const key = kind + suf + i;
+          const img = new Image();
+          img.onload = () => { if (img.naturalWidth) artImages[key] = img; };
+          img.src = "art/" + file + "_" + action + "_" + i + ".png?v=" + ASSET_VER;
+        }
+      });
     });
   }
 

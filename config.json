@@ -1,5 +1,5 @@
 {
-  "version": "v0.8.4",
+  "version": "v0.8.5",
   "ZONES": [
     "Camp",
     "Forest"
@@ -54,8 +54,8 @@
   "ASSIST_ON_FAIL_ENEMY_HP_PCT": 0.2,
   "TTS_RATE": 0.85,
   "TTS_LANG": "en-US",
-  "LOCALSTORAGE_KEY": "mao_zu_v084",
-  "LOCALSTORAGE_LEGACY_KEY": "mao_zu_v083",
+  "LOCALSTORAGE_KEY": "mao_zu_v085",
+  "LOCALSTORAGE_LEGACY_KEY": "mao_zu_v084",
   "ENEMIES": {
     "Bug": {
       "hp": 18,
