@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.8.4 (hold to walk; short story beats; Camp to Forest; color comic originals; player color idle for all poses; no combat)
+**Version:** v0.8.5 (hold to walk; walk-and-talk captions, TTS off; Camp to Forest; color comic originals; no combat)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 
@@ -14,6 +14,11 @@ cd mao-zu-proto && python3 -m http.server 8765
 ```bash
 node smoke_test.mjs
 ```
+
+## v0.8.5 locks
+- TTS off; subtitles only (no browser speech).
+- Beats show short captions while walking; do not switch to a stopped dialogue mode.
+- Camp far/mid/ground parallax and Forest wide from v0.8.4 stay.
 
 ## v0.8.4 locks
 - Hold to walk along a path (Camp then Forest)
