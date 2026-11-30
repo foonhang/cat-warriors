@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.8.2 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp wide bg 2880, Forest 2880 worlds; color comic originals; player uses color idle for all poses; no combat */
+/* Cat Clan RPG light v0.8.3 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp volume bg + far layer, Forest wide 2880; color comic originals; player uses color idle for all poses; no combat */
 (() => {
   "use strict";
 
@@ -40,11 +40,11 @@
       { x: 2720, y: 384 },
     ],
     Forest: [
-      { x: 240, y: 270 },
-      { x: 840, y: 230, beat: { id: "oldGrey", cutscene: "3" } },
-      { x: 1260, y: 320, beat: { id: "pebble", cutscene: "4" } },
-      { x: 1980, y: 260, beat: { id: "foxCub", cutscene: "5" } },
-      { x: 2700, y: 300 },
+      { x: 260, y: 396 },
+      { x: 840, y: 396, beat: { id: "oldGrey", cutscene: "3" } },
+      { x: 1260, y: 396, beat: { id: "pebble", cutscene: "4" } },
+      { x: 1980, y: 396, beat: { id: "foxCub", cutscene: "5" } },
+      { x: 2680, y: 364 },
     ],
   };
 
@@ -141,9 +141,9 @@
       ];
     }
     return [
-      { id: "oldGrey", kind: "oldGrey", name: "Old Grey", x: 840, y: 230, r: 30 },
-      { id: "pebble", kind: "pebble", name: "Pebble", x: 1260, y: 320, r: 26 },
-      { id: "foxCub", kind: "foxCub", name: "Fox Cub", x: 1980, y: 260, r: 34 },
+      { id: "oldGrey", kind: "oldGrey", name: "Old Grey", x: 840, y: 396, r: 30 },
+      { id: "pebble", kind: "pebble", name: "Pebble", x: 1260, y: 396, r: 26 },
+      { id: "foxCub", kind: "foxCub", name: "Fox Cub", x: 1980, y: 396, r: 34 },
     ];
   }
 
@@ -333,7 +333,7 @@
   }
 
   function saveGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v082";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v083";
     const data = {
       version: CFG.version,
       zone: state.zone,
@@ -346,11 +346,11 @@
   }
 
   function loadGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v082";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v083";
     let raw;
     try { raw = localStorage.getItem(key); } catch (_) { raw = null; }
     if (!raw) {
-      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v081"); } catch (_) { raw = null; }
+      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v082"); } catch (_) { raw = null; }
     }
     if (!raw) return false;
     let data;
