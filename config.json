@@ -1,5 +1,5 @@
 {
-  "version": "v0.8.3",
+  "version": "v0.8.4",
   "ZONES": [
     "Camp",
     "Forest"
@@ -54,8 +54,8 @@
   "ASSIST_ON_FAIL_ENEMY_HP_PCT": 0.2,
   "TTS_RATE": 0.85,
   "TTS_LANG": "en-US",
-  "LOCALSTORAGE_KEY": "mao_zu_v083",
-  "LOCALSTORAGE_LEGACY_KEY": "mao_zu_v082",
+  "LOCALSTORAGE_KEY": "mao_zu_v084",
+  "LOCALSTORAGE_LEGACY_KEY": "mao_zu_v083",
   "ENEMIES": {
     "Bug": {
       "hp": 18,
@@ -354,9 +354,10 @@
     "foxCubWalkB": "art/fox_cub_walk_b.png",
     "foxCubAtk": "art/fox_cub_atk.png",
     "foxCubPortrait": "art/fox_cub_portrait.png",
-    "bgCampGround": "art/bg_camp_wide_vol.png",
+    "bgCampGround": "art/bg_camp_ground_vol.png",
     "bgCampFar": "art/bg_camp_far_vol.png",
-    "bgForestGround": "art/bg_forest_wide.png"
+    "bgForestGround": "art/bg_forest_wide.png",
+    "bgCampMid": "art/bg_camp_mid_vol.png"
   },
   "placeholderColors": {
     "player": "#f4c27a",

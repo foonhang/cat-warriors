@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.8.3 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp volume bg + far layer, Forest wide 2880; color comic originals; player uses color idle for all poses; no combat */
+/* Cat Clan RPG light v0.8.4 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; player uses color idle for all poses; no combat */
 (() => {
   "use strict";
 
@@ -28,16 +28,19 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.8.2";
+  const ASSET_VER = "0.8.4";
 
   const PATHS = {
     Camp: [
-      { x: 320, y: 372 },
-      { x: 900, y: 372, beat: { id: "mama", cutscene: "1" } },
-      { x: 1290, y: 376, beat: { id: "moss", cutscene: "2" } },
-      { x: 1740, y: 372, beat: { id: "bug", keys: ["bug_0"], speaker: "bug" } },
-      { x: 2100, y: 376, beat: { id: "mouse", keys: ["mouse_0"], speaker: "mouse" } },
-      { x: 2720, y: 384 },
+      { x: 320, y: 384 },
+      { x: 900, y: 384, beat: { id: "mama", cutscene: "1" } },
+      { x: 1290, y: 384, beat: { id: "moss", cutscene: "2" } },
+      { x: 1740, y: 384, beat: { id: "bug", keys: ["bug_0"], speaker: "bug" } },
+      { x: 2100, y: 384, beat: { id: "mouse", keys: ["mouse_0"], speaker: "mouse" } },
+      { x: 2500, y: 384 },
+      { x: 2660, y: 360 },
+      { x: 2740, y: 305 },
+      { x: 2770, y: 280 },
     ],
     Forest: [
       { x: 260, y: 396 },
@@ -134,10 +137,10 @@
   function npcDef(zone) {
     if (zone === "Camp") {
       return [
-        { id: "mama", kind: "mamaCat", name: "Mama Cat", x: 900, y: 372, r: 30 },
-        { id: "moss", kind: "littleMoss", name: "Little Moss", x: 1290, y: 376, r: 28 },
-        { id: "bug", kind: "bug", name: "Bug", x: 1740, y: 372, r: 22 },
-        { id: "mouse", kind: "mouse", name: "Mouse", x: 2100, y: 376, r: 24 },
+        { id: "mama", kind: "mamaCat", name: "Mama Cat", x: 900, y: 384, r: 30 },
+        { id: "moss", kind: "littleMoss", name: "Little Moss", x: 1290, y: 384, r: 28 },
+        { id: "bug", kind: "bug", name: "Bug", x: 1740, y: 384, r: 22 },
+        { id: "mouse", kind: "mouse", name: "Mouse", x: 2100, y: 384, r: 24 },
       ];
     }
     return [
@@ -333,7 +336,7 @@
   }
 
   function saveGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v083";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v084";
     const data = {
       version: CFG.version,
       zone: state.zone,
@@ -346,11 +349,11 @@
   }
 
   function loadGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v083";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v084";
     let raw;
     try { raw = localStorage.getItem(key); } catch (_) { raw = null; }
     if (!raw) {
-      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v082"); } catch (_) { raw = null; }
+      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v083"); } catch (_) { raw = null; }
     }
     if (!raw) return false;
     let data;
