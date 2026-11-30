@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.8.0 — hold to walk, short story beats, Camp to Forest; color comic originals; player uses color idle for all poses; no combat */
+/* Cat Clan RPG light v0.8.2 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp wide bg 2880, Forest 2880 worlds; color comic originals; player uses color idle for all poses; no combat */
 (() => {
   "use strict";
 
@@ -27,23 +27,24 @@
 
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
-  const ASSET_VER = "0.8.0";
+  const WORLD_W = 2880;
+  const ASSET_VER = "0.8.2";
 
   const PATHS = {
     Camp: [
-      { x: 140, y: 300 },
-      { x: 300, y: 250, beat: { id: "mama", cutscene: "1" } },
-      { x: 430, y: 330, beat: { id: "moss", cutscene: "2" } },
-      { x: 580, y: 260, beat: { id: "bug", keys: ["bug_0"], speaker: "bug" } },
-      { x: 700, y: 330, beat: { id: "mouse", keys: ["mouse_0"], speaker: "mouse" } },
-      { x: 920, y: 270 },
+      { x: 320, y: 372 },
+      { x: 900, y: 372, beat: { id: "mama", cutscene: "1" } },
+      { x: 1290, y: 376, beat: { id: "moss", cutscene: "2" } },
+      { x: 1740, y: 372, beat: { id: "bug", keys: ["bug_0"], speaker: "bug" } },
+      { x: 2100, y: 376, beat: { id: "mouse", keys: ["mouse_0"], speaker: "mouse" } },
+      { x: 2720, y: 384 },
     ],
     Forest: [
-      { x: 80, y: 270 },
-      { x: 280, y: 230, beat: { id: "oldGrey", cutscene: "3" } },
-      { x: 420, y: 320, beat: { id: "pebble", cutscene: "4" } },
-      { x: 660, y: 260, beat: { id: "foxCub", cutscene: "5" } },
-      { x: 900, y: 300 },
+      { x: 240, y: 270 },
+      { x: 840, y: 230, beat: { id: "oldGrey", cutscene: "3" } },
+      { x: 1260, y: 320, beat: { id: "pebble", cutscene: "4" } },
+      { x: 1980, y: 260, beat: { id: "foxCub", cutscene: "5" } },
+      { x: 2700, y: 300 },
     ],
   };
 
@@ -62,6 +63,7 @@
     pathI: 0,
     talked: {},
     zoneCoolUntil: 0,
+    camX: 0,
     anim: { walkT: 0, walkFlip: 0 },
   };
 
@@ -80,19 +82,68 @@
     return PATHS[zone || state.zone] || PATHS.Camp;
   }
 
+  function worldWidth(zone) {
+    return WORLD_W;
+  }
+
+  function targetCameraX() {
+    return clamp(state.player.x - W / 2, 0, Math.max(0, worldWidth() - W));
+  }
+
+  function cameraX() {
+    return state.camX;
+  }
+
+  function updateCamera() {
+    const target = targetCameraX();
+    state.camX += (target - state.camX) * 0.12;
+    if (Math.abs(target - state.camX) < 0.4) state.camX = target;
+  }
+
+  function drawParallaxLayer(img, parallax, cam, ww) {
+    const dw = img.naturalWidth >= ww * 0.8 ? img.naturalWidth : ww;
+    const sx = cam * parallax;
+    ctx.drawImage(img, -sx, 0, dw, H);
+  }
+
+  function drawWorldBg(cam) {
+    const ww = worldWidth();
+    const prefix = state.zone === "Camp" ? "bgCamp" : state.zone === "Forest" ? "bgForest" : "bgCreek";
+    const layers = [
+      { key: prefix + "Far", par: 0.25 },
+      { key: prefix + "Mid", par: 0.55 },
+      { key: prefix + "Ground", par: 1 },
+    ];
+    let painted = false;
+    for (const layer of layers) {
+      if (artLoaded(layer.key)) {
+        drawParallaxLayer(artImages[layer.key], layer.par, cam, ww);
+        painted = true;
+      }
+    }
+    if (!painted && artLoaded(prefix)) {
+      drawParallaxLayer(artImages[prefix], 1, cam, ww);
+      painted = true;
+    }
+    if (!painted) {
+      ctx.fillStyle = zoneBgColor(state.zone);
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
   function npcDef(zone) {
     if (zone === "Camp") {
       return [
-        { id: "mama", kind: "mamaCat", name: "Mama Cat", x: 300, y: 250, r: 30 },
-        { id: "moss", kind: "littleMoss", name: "Little Moss", x: 430, y: 330, r: 28 },
-        { id: "bug", kind: "bug", name: "Bug", x: 580, y: 260, r: 22 },
-        { id: "mouse", kind: "mouse", name: "Mouse", x: 700, y: 330, r: 24 },
+        { id: "mama", kind: "mamaCat", name: "Mama Cat", x: 900, y: 372, r: 30 },
+        { id: "moss", kind: "littleMoss", name: "Little Moss", x: 1290, y: 376, r: 28 },
+        { id: "bug", kind: "bug", name: "Bug", x: 1740, y: 372, r: 22 },
+        { id: "mouse", kind: "mouse", name: "Mouse", x: 2100, y: 376, r: 24 },
       ];
     }
     return [
-      { id: "oldGrey", kind: "oldGrey", name: "Old Grey", x: 280, y: 230, r: 30 },
-      { id: "pebble", kind: "pebble", name: "Pebble", x: 420, y: 320, r: 26 },
-      { id: "foxCub", kind: "foxCub", name: "Fox Cub", x: 660, y: 260, r: 34 },
+      { id: "oldGrey", kind: "oldGrey", name: "Old Grey", x: 840, y: 230, r: 30 },
+      { id: "pebble", kind: "pebble", name: "Pebble", x: 1260, y: 320, r: 26 },
+      { id: "foxCub", kind: "foxCub", name: "Fox Cub", x: 1980, y: 260, r: 34 },
     ];
   }
 
@@ -107,6 +158,7 @@
     state.player.facing = 1;
     state.companion.x = state.player.x - 40;
     state.companion.y = state.player.y + 20;
+    state.camX = targetCameraX();
     state.zoneCoolUntil = performance.now() + 400;
     updateQuestHud();
     saveGame();
@@ -281,7 +333,7 @@
   }
 
   function saveGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v08";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v082";
     const data = {
       version: CFG.version,
       zone: state.zone,
@@ -294,11 +346,11 @@
   }
 
   function loadGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v08";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v082";
     let raw;
     try { raw = localStorage.getItem(key); } catch (_) { raw = null; }
     if (!raw) {
-      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v07"); } catch (_) { raw = null; }
+      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v081"); } catch (_) { raw = null; }
     }
     if (!raw) return false;
     let data;
@@ -317,6 +369,7 @@
         state.player.y = node.y;
         state.companion.x = state.player.x - 40;
         state.companion.y = state.player.y + 20;
+        state.camX = targetCameraX();
       }
       updateQuestHud();
       return true;
@@ -386,6 +439,15 @@
     return "idle";
   }
 
+  function drawGroundShadow(x, y, r) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + r * 0.72, r * 0.85, r * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawPlaceholder(kind, x, y, r, pose) {
     const usePose = pose || "idle";
     const key = resolveArtKey(kind, usePose);
@@ -423,46 +485,28 @@
   }
 
   function draw() {
-    const bgKey = state.zone === "Camp" ? "bgCamp" : state.zone === "Forest" ? "bgForest" : "bgCreek";
-    const bgImg = artImages[bgKey];
-    if (bgImg && bgImg.complete && bgImg.naturalWidth) {
-      ctx.drawImage(bgImg, 0, 0, W, H);
-    } else {
-      ctx.fillStyle = zoneBgColor(state.zone);
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "rgba(255,255,255,0.08)";
-      for (let i = 0; i < 8; i++) {
-        ctx.fillRect(0, i * 70, W, 30);
-      }
-    }
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.font = "bold 20px sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText(state.zone, 16, H - 16);
+    const cam = cameraX();
+    drawWorldBg(cam);
 
     for (const n of state.npcs) {
-      drawPlaceholder(n.kind, n.x, n.y, n.r, "idle");
+      drawGroundShadow(n.x - cam, n.y, n.r);
+    }
+    drawGroundShadow(state.companion.x - cam, state.companion.y, state.companion.r);
+    drawGroundShadow(state.player.x - cam, state.player.y, state.player.r);
+
+    for (const n of state.npcs) {
+      drawPlaceholder(n.kind, n.x - cam, n.y, n.r, "idle");
     }
 
     const c = state.companion;
     const cMoving = Math.hypot(c.x - (state.player.x - 40), c.y - (state.player.y + 20)) > 4;
-    drawPlaceholder("companion", c.x, c.y, c.r, pickPose(cMoving, false));
+    drawPlaceholder("companion", c.x - cam, c.y, c.r, pickPose(cMoving, false));
 
     const pMoving = !!state.holding && state.mode === "explore";
-    drawPlaceholder("player", state.player.x, state.player.y, state.player.r, pickPose(pMoving, false));
+    drawPlaceholder("player", state.player.x - cam, state.player.y, state.player.r, pickPose(pMoving, false));
 
     const arrow = $("arrow");
-    if (state.targetArrow && state.mode === "explore") {
-      const rect = canvas.getBoundingClientRect();
-      const app = $("app").getBoundingClientRect();
-      const sx = rect.left + (state.targetArrow.x / W) * rect.width - app.left;
-      const sy = rect.top + (state.targetArrow.y / H) * rect.height - app.top;
-      arrow.style.display = "block";
-      arrow.style.left = sx + "px";
-      arrow.style.top = sy + "px";
-    } else {
-      arrow.style.display = "none";
-    }
+    if (arrow) arrow.style.display = "none";
   }
 
   function moveAlongPath(dt) {
@@ -504,15 +548,19 @@
       state.anim.walkT = 0;
       state.anim.walkFlip = state.anim.walkFlip ? 0 : 1;
     }
-    if (state.mode !== "explore") return;
+    if (state.mode !== "explore") {
+      updateCamera();
+      return;
+    }
     if (state.holding && performance.now() >= state.zoneCoolUntil) {
       moveAlongPath(dt);
     }
+    updateCamera();
     const p = state.player;
     const c = state.companion;
     const tx = p.x - 40, ty = p.y + 20;
-    c.x += (tx - c.x) * 0.08;
-    c.y += (ty - c.y) * 0.08;
+    c.x += (tx - c.x) * 0.12;
+    c.y += (ty - c.y) * 0.12;
   }
 
   let last = performance.now();
