@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.7.0 — walk and talk; color comic originals; player uses color idle for all poses; no combat */
+/* Cat Clan RPG light v0.8.0 — hold to walk, short story beats, Camp to Forest; color comic originals; player uses color idle for all poses; no combat */
 (() => {
   "use strict";
 
@@ -25,8 +25,27 @@
   }
   function replay() { speak(lastSpoken); }
 
-  const ZONES = ["Camp", "Forest", "Creek"];
+  const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
+  const ASSET_VER = "0.8.0";
+
+  const PATHS = {
+    Camp: [
+      { x: 140, y: 300 },
+      { x: 300, y: 250, beat: { id: "mama", cutscene: "1" } },
+      { x: 430, y: 330, beat: { id: "moss", cutscene: "2" } },
+      { x: 580, y: 260, beat: { id: "bug", keys: ["bug_0"], speaker: "bug" } },
+      { x: 700, y: 330, beat: { id: "mouse", keys: ["mouse_0"], speaker: "mouse" } },
+      { x: 920, y: 270 },
+    ],
+    Forest: [
+      { x: 80, y: 270 },
+      { x: 280, y: 230, beat: { id: "oldGrey", cutscene: "3" } },
+      { x: 420, y: 320, beat: { id: "pebble", cutscene: "4" } },
+      { x: 660, y: 260, beat: { id: "foxCub", cutscene: "5" } },
+      { x: 900, y: 300 },
+    ],
+  };
 
   const state = {
     mode: "title", // title | explore | dialogue | ending | pause
@@ -39,9 +58,9 @@
     dialogueSpeaker: null,
     _cutsceneLines: null,
     targetArrow: null,
-    moveTarget: null,
+    holding: false,
+    pathI: 0,
     talked: {},
-    talkStage: {},
     zoneCoolUntil: 0,
     anim: { walkT: 0, walkFlip: 0 },
   };
@@ -57,45 +76,38 @@
     return i < 0 ? 0 : i;
   }
 
+  function zonePath(zone) {
+    return PATHS[zone || state.zone] || PATHS.Camp;
+  }
+
   function npcDef(zone) {
     if (zone === "Camp") {
       return [
-        { id: "mama", kind: "mamaCat", name: "Mama Cat", x: 300, y: 240, r: 30, cutscene: "1" },
-        { id: "moss", kind: "littleMoss", name: "Little Moss", x: 430, y: 330, r: 28, cutscene: "2" },
-        { id: "bug", kind: "bug", name: "Bug", x: 580, y: 250, r: 22, keys: ["bug_0"] },
-        { id: "mouse", kind: "mouse", name: "Mouse", x: 700, y: 340, r: 24, keys: ["mouse_0"] },
-      ];
-    }
-    if (zone === "Forest") {
-      return [
-        { id: "oldGrey", kind: "oldGrey", name: "Old Grey", x: 280, y: 220, r: 30, cutscene: "3" },
-        { id: "pebble", kind: "pebble", name: "Pebble", x: 420, y: 320, r: 26, cutscene: "4" },
-        { id: "foxCub", kind: "foxCub", name: "Fox Cub", x: 660, y: 260, r: 34, cutscene: "5" },
+        { id: "mama", kind: "mamaCat", name: "Mama Cat", x: 300, y: 250, r: 30 },
+        { id: "moss", kind: "littleMoss", name: "Little Moss", x: 430, y: 330, r: 28 },
+        { id: "bug", kind: "bug", name: "Bug", x: 580, y: 260, r: 22 },
+        { id: "mouse", kind: "mouse", name: "Mouse", x: 700, y: 330, r: 24 },
       ];
     }
     return [
-      { id: "oldGreyCreek", kind: "oldGrey", name: "Old Grey", x: 320, y: 250, r: 30, keys: ["creek_teaser_0", "creek_teaser_1"] },
-      { id: "pebbleCreek", kind: "pebble", name: "Pebble", x: 520, y: 320, r: 26, keys: ["lv5_post_3"] },
+      { id: "oldGrey", kind: "oldGrey", name: "Old Grey", x: 280, y: 230, r: 30 },
+      { id: "pebble", kind: "pebble", name: "Pebble", x: 420, y: 320, r: 26 },
+      { id: "foxCub", kind: "foxCub", name: "Fox Cub", x: 660, y: 260, r: 34 },
     ];
   }
 
   function spawnZone(zone, enterFrom) {
     state.zone = zone;
     state.npcs = npcDef(zone).map((n) => ({ ...n }));
-    state.moveTarget = null;
-    if (enterFrom === "left") {
-      state.player.x = 80;
-      state.player.y = H / 2;
-    } else if (enterFrom === "right") {
-      state.player.x = W - 80;
-      state.player.y = H / 2;
-    } else {
-      state.player.x = 160;
-      state.player.y = 300;
-    }
+    const path = zonePath(zone);
+    state.pathI = 0;
+    const start = path[0];
+    state.player.x = start.x;
+    state.player.y = start.y;
+    state.player.facing = 1;
     state.companion.x = state.player.x - 40;
     state.companion.y = state.player.y + 20;
-    state.zoneCoolUntil = performance.now() + 600;
+    state.zoneCoolUntil = performance.now() + 400;
     updateQuestHud();
     saveGame();
   }
@@ -117,23 +129,25 @@
   function updateQuestHud() {
     const q = $("quest-text");
     const ico = $("quest-icon");
-    const icons = { Camp: "⛺", Forest: "🌲", Creek: "💧" };
+    const icons = { Camp: "⛺", Forest: "🌲" };
     ico.textContent = icons[state.zone] || "🐱";
-    const key = state.zone === "Camp" ? "camp" : state.zone === "Forest" ? "forest" : "creek";
-    q.textContent = (STR.quest && STR.quest[key]) || STR.ui.hint_talk;
+    const key = state.zone === "Forest" ? "forest" : "camp";
+    q.textContent = (STR.quest && STR.quest[key]) || STR.ui.hint_walk;
     updateHud();
     updateArrowTarget();
   }
 
   function updateArrowTarget() {
-    const unread = state.npcs.find((n) => !state.talked[n.id]);
-    if (unread) {
-      state.targetArrow = { x: unread.x, y: unread.y - 50 };
-      return;
+    const path = zonePath();
+    for (let i = state.pathI + 1; i < path.length; i++) {
+      if (path[i].beat && !state.talked[path[i].beat.id]) {
+        state.targetArrow = { x: path[i].x, y: path[i].y - 50 };
+        return;
+      }
     }
-    const i = zoneIndex();
-    if (i < ZONES.length - 1) {
-      state.targetArrow = { x: W - 28, y: H / 2 };
+    const last = path[path.length - 1];
+    if (last && state.pathI < path.length - 1) {
+      state.targetArrow = { x: last.x, y: last.y - 20 };
     } else {
       state.targetArrow = null;
     }
@@ -241,45 +255,50 @@
     speak(text);
   }
 
-  function startNpcTalk(npc) {
+  function playBeat(beat) {
+    if (!beat || state.talked[beat.id]) return false;
     const after = () => {
-      state.talked[npc.id] = true;
+      state.talked[beat.id] = true;
       updateArrowTarget();
       saveGame();
     };
-    if (npc.cutscene) {
-      const block = CFG.CUTSCENES[String(npc.cutscene)] || {};
-      const stage = state.talkStage[npc.id] || 0;
-      const kind = stage === 0 ? "pre" : "post";
-      const lines = block[kind] || block.pre || [];
-      playCutsceneBlock(lines, () => {
-        state.talkStage[npc.id] = stage === 0 ? 1 : 0;
+    if (beat.cutscene) {
+      const block = CFG.CUTSCENES[String(beat.cutscene)] || {};
+      const lines = block.pre || [];
+      if (!lines.length) {
         after();
-      });
-      return;
+        return false;
+      }
+      playCutsceneBlock(lines, after);
+      return true;
     }
-    showDialogue(npc.keys || [], after, npc.kind);
+    if (beat.keys && beat.keys.length) {
+      showDialogue(beat.keys, after, beat.speaker);
+      return true;
+    }
+    after();
+    return false;
   }
 
   function saveGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v07";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v08";
     const data = {
       version: CFG.version,
       zone: state.zone,
+      pathI: state.pathI,
       player: { x: state.player.x, y: state.player.y },
       talked: { ...state.talked },
-      talkStage: { ...state.talkStage },
       muted,
     };
     try { localStorage.setItem(key, JSON.stringify(data)); } catch (_) {}
   }
 
   function loadGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v07";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v08";
     let raw;
     try { raw = localStorage.getItem(key); } catch (_) { raw = null; }
     if (!raw) {
-      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v04"); } catch (_) { raw = null; }
+      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v07"); } catch (_) { raw = null; }
     }
     if (!raw) return false;
     let data;
@@ -287,56 +306,66 @@
     try {
       muted = !!data.muted;
       state.talked = data.talked || {};
-      state.talkStage = data.talkStage || {};
       const zone = ZONES.includes(data.zone) ? data.zone : "Camp";
       updateMuteBtn();
       spawnZone(zone, "start");
-      if (data.player && Number.isFinite(data.player.x)) {
-        state.player.x = clamp(data.player.x, 40, W - 40);
-        state.player.y = clamp(data.player.y || 300, 60, H - 40);
+      const path = zonePath(zone);
+      if (Number.isFinite(data.pathI)) {
+        state.pathI = clamp(data.pathI, 0, path.length - 1);
+        const node = path[state.pathI];
+        state.player.x = node.x;
+        state.player.y = node.y;
+        state.companion.x = state.player.x - 40;
+        state.companion.y = state.player.y + 20;
       }
+      updateQuestHud();
       return true;
     } catch (_) { return false; }
   }
 
   function newGame() {
     state.talked = {};
-    state.talkStage = {};
+    state.holding = false;
     spawnZone("Camp", "start");
     setMode("explore");
-    showToast(STR.ui.hint_talk);
-    speak(STR.ui.hint_talk);
+    showToast(STR.ui.hint_walk);
+    speak(STR.ui.hint_walk);
   }
 
-  function canvasPos(evt) {
-    const rect = canvas.getBoundingClientRect();
-    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-    return {
-      x: ((clientX - rect.left) / rect.width) * W,
-      y: ((clientY - rect.top) / rect.height) * H,
-    };
+  function finishForest() {
+    state.holding = false;
+    setMode("ending");
+    speak(STR.ui.ending_1);
+    saveGame();
   }
 
-  function dist(a, b) {
-    const dx = a.x - b.x, dy = a.y - b.y;
-    return Math.hypot(dx, dy);
+  function maybeArriveEnd() {
+    const path = zonePath();
+    if (state.pathI < path.length - 1) return;
+    if (performance.now() < state.zoneCoolUntil) return;
+    if (state.zone === "Camp") {
+      spawnZone("Forest", "left");
+      showToast(STR.ui.go_forest);
+      speak(STR.ui.go_forest);
+    } else {
+      finishForest();
+    }
   }
 
-  function onTap(evt) {
+  function onHoldStart(evt) {
     if (state.mode !== "explore") return;
     evt.preventDefault();
-    const p = canvasPos(evt);
-    for (const n of state.npcs) {
-      if (dist(p, n) < n.r + 20) {
-        startNpcTalk(n);
-        return;
-      }
-    }
-    state.moveTarget = { x: clamp(p.x, 40, W - 40), y: clamp(p.y, 60, H - 40) };
+    try { canvas.setPointerCapture(evt.pointerId); } catch (_) {}
+    state.holding = true;
   }
 
-  canvas.addEventListener("pointerdown", onTap);
+  function onHoldEnd() {
+    state.holding = false;
+  }
+
+  canvas.addEventListener("pointerdown", onHoldStart);
+  canvas.addEventListener("pointerup", onHoldEnd);
+  canvas.addEventListener("pointercancel", onHoldEnd);
 
   function artLoaded(key) {
     const img = artImages[key];
@@ -415,12 +444,11 @@
       drawPlaceholder(n.kind, n.x, n.y, n.r, "idle");
     }
 
-    const now = performance.now();
     const c = state.companion;
     const cMoving = Math.hypot(c.x - (state.player.x - 40), c.y - (state.player.y + 20)) > 4;
     drawPlaceholder("companion", c.x, c.y, c.r, pickPose(cMoving, false));
 
-    const pMoving = !!state.moveTarget && state.mode === "explore";
+    const pMoving = !!state.holding && state.mode === "explore";
     drawPlaceholder("player", state.player.x, state.player.y, state.player.r, pickPose(pMoving, false));
 
     const arrow = $("arrow");
@@ -437,22 +465,37 @@
     }
   }
 
-  function maybeChangeZone() {
-    if (state.mode !== "explore") return;
-    if (performance.now() < state.zoneCoolUntil) return;
+  function moveAlongPath(dt) {
+    const path = zonePath();
     const p = state.player;
-    const i = zoneIndex();
-    if (p.x > W - 42 && i < ZONES.length - 1) {
-      const next = ZONES[i + 1];
-      spawnZone(next, "left");
-      showToast(next);
-      speak(next);
-    } else if (p.x < 42 && i > 0) {
-      const prev = ZONES[i - 1];
-      spawnZone(prev, "right");
-      showToast(prev);
-      speak(prev);
+    let remain = 200 * dt;
+    while (remain > 0 && state.pathI < path.length - 1) {
+      const b = path[state.pathI + 1];
+      const dx = b.x - p.x;
+      const dy = b.y - p.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 2) {
+        p.x = b.x;
+        p.y = b.y;
+        state.pathI += 1;
+        if (b.beat && playBeat(b.beat)) return;
+        continue;
+      }
+      if (d <= remain) {
+        p.x = b.x;
+        p.y = b.y;
+        p.facing = dx >= 0 ? 1 : -1;
+        remain -= d;
+        state.pathI += 1;
+        if (b.beat && playBeat(b.beat)) return;
+      } else {
+        p.x += (dx / d) * remain;
+        p.y += (dy / d) * remain;
+        p.facing = dx >= 0 ? 1 : -1;
+        remain = 0;
+      }
     }
+    maybeArriveEnd();
   }
 
   function update(dt) {
@@ -462,25 +505,14 @@
       state.anim.walkFlip = state.anim.walkFlip ? 0 : 1;
     }
     if (state.mode !== "explore") return;
-    const p = state.player;
-    if (state.moveTarget) {
-      const dx = state.moveTarget.x - p.x;
-      const dy = state.moveTarget.y - p.y;
-      const d = Math.hypot(dx, dy);
-      const speed = 220;
-      if (d < 4) {
-        state.moveTarget = null;
-      } else {
-        p.x += (dx / d) * speed * dt;
-        p.y += (dy / d) * speed * dt;
-        p.facing = dx >= 0 ? 1 : -1;
-      }
+    if (state.holding && performance.now() >= state.zoneCoolUntil) {
+      moveAlongPath(dt);
     }
+    const p = state.player;
     const c = state.companion;
     const tx = p.x - 40, ty = p.y + 20;
     c.x += (tx - c.x) * 0.08;
     c.y += (ty - c.y) * 0.08;
-    maybeChangeZone();
   }
 
   let last = performance.now();
@@ -506,7 +538,10 @@
       saveGame();
     };
     $("btn-pause").onclick = () => {
-      if (state.mode === "explore") setMode("pause");
+      if (state.mode === "explore") {
+        state.holding = false;
+        setMode("pause");
+      }
     };
     $("btn-resume").onclick = () => { setMode("explore"); };
     $("btn-restart").onclick = () => { newGame(); };
@@ -527,8 +562,8 @@
 
   async function boot() {
     const [cRes, sRes] = await Promise.all([
-      fetch("config.json"),
-      fetch("strings.en.json"),
+      fetch("config.json?v=" + ASSET_VER),
+      fetch("strings.en.json?v=" + ASSET_VER),
     ]);
     CFG = await cRes.json();
     STR = await sRes.json();

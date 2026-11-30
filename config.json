@@ -1,9 +1,8 @@
 {
-  "version": "v0.7.0",
+  "version": "v0.8.0",
   "ZONES": [
     "Camp",
-    "Forest",
-    "Creek"
+    "Forest"
   ],
   "LEVEL_MAX": 5,
   "STORY_LEVEL_MAX": 5,
@@ -55,8 +54,8 @@
   "ASSIST_ON_FAIL_ENEMY_HP_PCT": 0.2,
   "TTS_RATE": 0.85,
   "TTS_LANG": "en-US",
-  "LOCALSTORAGE_KEY": "mao_zu_v07",
-  "LOCALSTORAGE_LEGACY_KEY": "mao_zu_v04",
+  "LOCALSTORAGE_KEY": "mao_zu_v08",
+  "LOCALSTORAGE_LEGACY_KEY": "mao_zu_v07",
   "ENEMIES": {
     "Bug": {
       "hp": 18,

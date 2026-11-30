@@ -1,8 +1,8 @@
 {
   "ui": {
     "title": "Cat Clan",
-    "subtitle": "Tap to start!",
-    "version": "v0.7.0",
+    "subtitle": "Hold to walk!",
+    "version": "v0.8.0",
     "pause": "Pause",
     "continue": "Continue",
     "mute": "Mute",
@@ -16,10 +16,11 @@
     "go_camp": "Go to Camp",
     "go_forest": "Go to Forest",
     "go_creek": "Go to Creek",
-    "quest_tut": "Tap a friend to talk",
+    "quest_tut": "Hold to walk",
     "new_game": "New Game",
     "continue_save": "Continue",
-    "hint_talk": "Tap a friend to talk"
+    "hint_talk": "Hold to walk",
+    "hint_walk": "Hold to walk"
   },
   "dialogue": {
     "bug_0": "Hello! I am a little bug.",
@@ -63,8 +64,8 @@
     "fox_1": "Hello, cats!"
   },
   "quest": {
-    "camp": "Say hi at Camp",
-    "forest": "Meet friends in Forest",
+    "camp": "Walk to the woods",
+    "forest": "Walk with friends",
     "creek": "Visit the quiet creek",
     "done": "Nice walk today!"
   },
