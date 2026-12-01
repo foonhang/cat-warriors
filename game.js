@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.0 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion idle 4 + walk 8 frames; TTS off, walk-and-talk captions; short Camp combat + clan pick */
+/* Cat Clan RPG light v0.9.1 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8 (rise not shipped); TTS off, walk-and-talk captions; short Camp combat + clan pick */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.0";
+  const ASSET_VER = "0.9.1";
 
   const PATHS = {
     Camp: [
