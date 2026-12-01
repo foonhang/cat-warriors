@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.1 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8 (rise not shipped); TTS off, walk-and-talk captions; short Camp combat + clan pick */
+/* Cat Clan RPG light v0.9.2 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.1";
+  const ASSET_VER = "0.9.2";
 
   const PATHS = {
     Camp: [
@@ -60,7 +60,7 @@
     talked: {},
     zoneCoolUntil: 0,
     camX: 0,
-    anim: { walkT: 0, walkFlip: 0, walkI: 0, idleT: 0, idleI: 0 },
+    anim: { walkT: 0, walkFlip: 0, walkI: 0, idleT: 0, idleI: 0, riseT: 0, riseI: 0, compRise: false, compWalkI: 0, compWalkT: 0, compWasWalk: false },
     pounce: 3,
     fur: 2,
     spark: 2,
@@ -186,6 +186,10 @@
     state.player.facing = 1;
     state.companion.x = state.player.x - 40;
     state.companion.y = state.player.y + 20;
+    state.anim.compRise = false;
+    state.anim.riseI = 0;
+    state.anim.riseT = 0;
+    state.anim.compWalkI = 0;
     state.camX = targetCameraX();
     state.zoneCoolUntil = performance.now() + 400;
     updateQuestHud();
@@ -666,7 +670,7 @@
   }
 
   function cycleKeys(kind, action, max) {
-    const prefix = kind + (action === "walk" ? "Walk" : "Idle");
+    const prefix = kind + (action === "walk" ? "Walk" : action === "rise" ? "Rise" : "Idle");
     const keys = [];
     for (let i = 1; i <= max; i++) {
       const k = prefix + i;
@@ -676,10 +680,19 @@
   }
 
   function resolveArtKey(kind, pose) {
+    if (pose === "rise") {
+      const frames = cycleKeys(kind, "rise", 4);
+      if (frames.length) {
+        const i = Math.max(0, Math.min(state.anim.riseI, frames.length - 1));
+        return frames[i];
+      }
+    }
     if (pose === "idle" || pose === "walk") {
       const frames = cycleKeys(kind, pose, pose === "walk" ? 8 : 4);
       if (frames.length >= 2) {
-        const i = pose === "walk" ? state.anim.walkI : state.anim.idleI;
+        const i = pose === "walk"
+          ? (kind === "companion" ? state.anim.compWalkI : state.anim.walkI)
+          : state.anim.idleI;
         return frames[i % frames.length];
       }
     }
@@ -692,6 +705,9 @@
 
   function pickPose(kind, moving, attacking) {
     if (attacking) return "atk";
+    if (kind === "companion" && state.anim.compRise && cycleKeys("companion", "rise", 4).length >= 4) {
+      return "rise";
+    }
     if (moving) {
       if (cycleKeys(kind, "walk", 8).length >= 2) return "walk";
       return state.anim.walkFlip ? "walkB" : "walkA";
@@ -817,6 +833,9 @@
       state.anim.walkFlip = state.anim.walkFlip ? 0 : 1;
     }
     if (state.mode !== "explore") {
+      state.anim.compRise = false;
+      state.anim.riseI = 0;
+      state.anim.riseT = 0;
       updateCamera();
       return;
     }
@@ -836,6 +855,43 @@
     const tx = p.x - 40, ty = p.y + 20;
     c.x += (tx - c.x) * 0.12;
     c.y += (ty - c.y) * 0.12;
+    const wantCompWalk = (state.holding && performance.now() >= state.zoneCoolUntil)
+      || Math.hypot(c.x - tx, c.y - ty) > 4;
+    const riseReady = cycleKeys("companion", "rise", 4).length >= 4;
+    if (wantCompWalk) {
+      if (riseReady && !state.anim.compRise && state.anim.compWalkI === 0 && !state.anim.compWasWalk) {
+        state.anim.compRise = true;
+        state.anim.riseI = 0;
+        state.anim.riseT = 0;
+      }
+      if (state.anim.compRise) {
+        state.anim.riseT += dt;
+        if (state.anim.riseT >= 0.11) {
+          state.anim.riseT = 0;
+          if (state.anim.riseI < 3) {
+            state.anim.riseI += 1;
+          } else {
+            state.anim.compRise = false;
+            state.anim.compWalkI = 1;
+            state.anim.compWasWalk = true;
+          }
+        }
+      } else {
+        state.anim.compWalkT = (state.anim.compWalkT || 0) + dt;
+        if (state.anim.compWalkT >= 0.11) {
+          state.anim.compWalkT = 0;
+          state.anim.compWalkI += 1;
+        }
+        state.anim.compWasWalk = true;
+      }
+    } else {
+      state.anim.compRise = false;
+      state.anim.riseI = 0;
+      state.anim.riseT = 0;
+      state.anim.compWalkI = 0;
+      state.anim.compWalkT = 0;
+      state.anim.compWasWalk = false;
+    }
   }
 
   let last = performance.now();
@@ -906,6 +962,13 @@
         }
       });
     });
+    // Qualified Companion sit-to-walk rise only (v088b). Do not load player rise or the rejected v088 rise.
+    for (let i = 1; i <= 4; i++) {
+      const key = "companionRise" + i;
+      const img = new Image();
+      img.onload = () => { if (img.naturalWidth) artImages[key] = img; };
+      img.src = "art/companion_rise_" + i + ".png?v=" + ASSET_VER;
+    }
   }
 
   async function boot() {
