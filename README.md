@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.9.4 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; no combat)
+**Version:** v0.9.5 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; no combat)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 
@@ -53,3 +53,6 @@ In battle, a mouse click or tap is one Pounce. The next click waits until that a
 
 ## v0.9.4
 Click or tap in battle is still one Pounce. Landing 3 normal Pounces fills a 3-pip meter (kept across fights, cleared on New Game). When full, Big Pounce deals 2× current Pounce damage, does not add a pip, then clears the meter. Camp Bug/Mouse numbers and 3-round rules are unchanged. Combat art still waits for 貓族 QA.
+
+## v0.9.5
+Qualified Kit combat frames only: standing battle idle 4, pounce 4 (contact on frame 3), hit 2 on the foe’s frame 3. Bug/Mouse combat art is not shipped. Numbers, click-to-Pounce, and Big Pounce are unchanged.

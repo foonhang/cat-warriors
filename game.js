@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.4 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
+/* Cat Clan RPG light v0.9.5 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.4";
+  const ASSET_VER = "0.9.5";
 
   const PATHS = {
     Camp: [
@@ -774,8 +774,18 @@
     return !!(img && img.complete && img.naturalWidth);
   }
 
+  function cyclePrefix(action) {
+    return ({
+      walk: "Walk",
+      rise: "Rise",
+      pounce: "Pounce",
+      hit: "Hit",
+      battleIdle: "BattleIdle",
+    })[action] || "Idle";
+  }
+
   function cycleKeys(kind, action, max) {
-    const prefix = kind + (action === "walk" ? "Walk" : action === "rise" ? "Rise" : "Idle");
+    const prefix = kind + cyclePrefix(action);
     const keys = [];
     for (let i = 1; i <= max; i++) {
       const k = prefix + i;
@@ -791,6 +801,25 @@
         const i = Math.max(0, Math.min(state.anim.riseI, frames.length - 1));
         return frames[i];
       }
+    }
+    if (pose === "pounce") {
+      const frames = cycleKeys(kind, "pounce", 4);
+      if (frames.length) {
+        const i = state.battle ? Math.max(0, Math.min(state.battle.frameI, frames.length - 1)) : 0;
+        return frames[i];
+      }
+    }
+    if (pose === "hit") {
+      const frames = cycleKeys(kind, "hit", 2);
+      if (frames.length) {
+        const raw = state.battle ? state.battle.frameI - BATTLE_CONTACT_I : 0;
+        const i = Math.max(0, Math.min(raw, frames.length - 1));
+        return frames[i];
+      }
+    }
+    if (pose === "battleIdle") {
+      const frames = cycleKeys(kind, "battleIdle", 4);
+      if (frames.length >= 2) return frames[state.anim.idleI % frames.length];
     }
     if (pose === "idle" || pose === "walk") {
       const frames = cycleKeys(kind, pose, pose === "walk" ? 8 : 4);
@@ -809,6 +838,12 @@
   }
 
   function pickPose(kind, moving, attacking) {
+    if (kind === "player" && state.mode === "battle") {
+      const b = state.battle;
+      if (b && b.busy && b.phase === "pounce" && cycleKeys("player", "pounce", 4).length >= 4) return "pounce";
+      if (b && b.busy && b.phase === "foeAtk" && b.frameI >= BATTLE_CONTACT_I && cycleKeys("player", "hit", 2).length >= 2) return "hit";
+      if (cycleKeys("player", "battleIdle", 4).length >= 2) return "battleIdle";
+    }
     if (attacking) return "atk";
     if (kind === "companion" && state.anim.compRise && cycleKeys("companion", "rise", 4).length >= 4) {
       return "rise";
@@ -1081,6 +1116,15 @@
       img.onload = () => { if (img.naturalWidth) artImages[key] = img; };
       img.src = "art/companion_rise_" + i + ".png?v=" + ASSET_VER;
     }
+    // Qualified Kit combat frames only (貓族 2026-12-01). Do not preload un-QAd Bug/Mouse atk or hit.
+    [["BattleIdle", "battle_idle", 4], ["Pounce", "pounce", 4], ["Hit", "hit", 2]].forEach(([suf, action, max]) => {
+      for (let i = 1; i <= max; i++) {
+        const key = "player" + suf + i;
+        const img = new Image();
+        img.onload = () => { if (img.naturalWidth) artImages[key] = img; };
+        img.src = "art/player_" + action + "_" + i + ".png?v=" + ASSET_VER;
+      }
+    });
   }
 
   async function boot() {
