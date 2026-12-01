@@ -2,7 +2,7 @@
   "ui": {
     "title": "Cat Clan",
     "subtitle": "Hold to walk!",
-    "version": "v0.9.3",
+    "version": "v0.9.4",
     "pause": "Pause",
     "continue": "Continue",
     "mute": "Mute",
@@ -28,7 +28,8 @@
     "clan_driftmoss": "Driftmoss Clan",
     "clan_driftmoss_body": "Calm and clever.",
     "clan_stonepatch": "Stonepatch Clan",
-    "clan_stonepatch_body": "Sturdy and loyal."
+    "clan_stonepatch_body": "Sturdy and loyal.",
+    "big_pounce": "Big Pounce"
   },
   "dialogue": {
     "bug_0": "Hello! I am a little bug.",

@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.3 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
+/* Cat Clan RPG light v0.9.4 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.3";
+  const ASSET_VER = "0.9.4";
 
   const PATHS = {
     Camp: [
@@ -70,6 +70,7 @@
     mouseFightWon: false,
     l1PounceAwarded: false,
     l2FurAwarded: false,
+    pounceCharge: 0,
     battle: null,
     blockWalk: false,
     prevMode: "explore",
@@ -90,6 +91,7 @@
     state.mouseFightWon = false;
     state.l1PounceAwarded = false;
     state.l2FurAwarded = false;
+    state.pounceCharge = 0;
     state.battle = null;
     state.blockWalk = false;
     state.prevMode = "explore";
@@ -453,6 +455,7 @@
       frameI: 0,
       frameT: 0,
       contactDone: false,
+      big: false,
     };
     state.holding = false;
     state.blockWalk = true;
@@ -477,28 +480,56 @@
       const label = STR.ui.pounce || "Pounce";
       btn.innerHTML = '<span class="ico">🐾</span>' + label;
     }
+    const maxC = (CFG && CFG.POUNCE_CHARGE_MAX) || 3;
+    const charge = clamp(state.pounceCharge || 0, 0, maxC);
+    document.querySelectorAll("#pounce-meter .pip").forEach((el) => {
+      const n = Number(el.getAttribute("data-pip"));
+      el.classList.toggle("filled", n <= charge);
+    });
+    const bigBtn = $("btn-big-pounce");
+    if (bigBtn) {
+      bigBtn.disabled = !!b.busy || charge < maxC;
+      const label = STR.ui.big_pounce || "Big Pounce";
+      bigBtn.innerHTML = '<span class="ico">🐾</span>' + label;
+    }
   }
 
   const BATTLE_FRAME_T = 0.11;
   const BATTLE_FRAMES = 4;
   const BATTLE_CONTACT_I = 2; // 3rd frame: apply damage / hit, then finish the 4-frame attack
 
-  function onPounce() {
+  function startPlayerAttack(isBig) {
     const b = state.battle;
     if (state.mode !== "battle" || !b || b.busy) return;
+    const maxC = (CFG && CFG.POUNCE_CHARGE_MAX) || 3;
+    if (isBig && (state.pounceCharge || 0) < maxC) return;
     b.busy = true;
     b.phase = "pounce";
     b.frameI = 0;
     b.frameT = 0;
     b.contactDone = false;
+    b.big = !!isBig;
     updateBattleUi();
+  }
+
+  function onPounce() {
+    startPlayerAttack(false);
+  }
+
+  function onBigPounce() {
+    startPlayerAttack(true);
   }
 
   function applyPounceContact() {
     const b = state.battle;
     if (!b) return;
-    b.enemyHp -= state.pounce;
+    const maxC = (CFG && CFG.POUNCE_CHARGE_MAX) || 3;
+    const mult = b.big ? ((CFG && CFG.BIG_POUNCE_MULT) || 2) : 1;
+    b.enemyHp -= state.pounce * mult;
     if (b.enemyHp <= 0) b.enemyHp = 0;
+    if (b.big) state.pounceCharge = 0;
+    else state.pounceCharge = Math.min(maxC, (state.pounceCharge || 0) + 1);
+    saveGame();
     updateBattleUi();
   }
 
@@ -566,7 +597,8 @@
     const t = evt.target;
     if (t && t.closest && t.closest("#top-tools")) return;
     evt.preventDefault();
-    onPounce();
+    if (t && t.closest && t.closest("#btn-big-pounce")) onBigPounce();
+    else onPounce();
   }
 
   function endBattleWin() {
@@ -633,6 +665,7 @@
       mouseFightWon: state.mouseFightWon,
       l1PounceAwarded: state.l1PounceAwarded,
       l2FurAwarded: state.l2FurAwarded,
+      pounceCharge: clamp(state.pounceCharge || 0, 0, (CFG && CFG.POUNCE_CHARGE_MAX) || 3),
     };
     try { localStorage.setItem(key, JSON.stringify(data)); } catch (_) {}
   }
@@ -664,6 +697,7 @@
       state.mouseFightWon = !!data.mouseFightWon;
       state.l1PounceAwarded = !!data.l1PounceAwarded;
       state.l2FurAwarded = !!data.l2FurAwarded;
+      state.pounceCharge = Number.isFinite(data.pounceCharge) ? clamp(data.pounceCharge, 0, (CFG && CFG.POUNCE_CHARGE_MAX) || 3) : 0;
       state.hp = Number.isFinite(data.hp) ? clamp(data.hp, 0, hpMax()) : hpMax();
       const zone = ZONES.includes(data.zone) ? data.zone : "Camp";
       updateMuteBtn();
@@ -1002,6 +1036,8 @@
     };
     const pounceBtn = $("btn-pounce");
     if (pounceBtn) pounceBtn.onclick = () => onPounce();
+    const bigPounceBtn = $("btn-big-pounce");
+    if (bigPounceBtn) bigPounceBtn.onclick = () => onBigPounce();
     const battleUi = $("battle-ui");
     if (battleUi) {
       battleUi.addEventListener("pointerdown", onBattleUiPointer);
