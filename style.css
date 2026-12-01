@@ -147,3 +147,50 @@ html, body {
 
 
 #hud.hidden, #arrow.hidden { display: none !important; }
+
+#battle-ui {
+  pointer-events: auto;
+}
+#battle-ui #hp-wrap {
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+#enemy-hp { margin-left: 8px; }
+#clan-screen {
+  background: rgba(40, 60, 50, 0.94);
+  gap: 20px;
+}
+#clan-ask { font-size: 28px; margin: 0 12px; }
+#clan-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  max-width: 920px;
+}
+.clan-card {
+  min-width: 200px;
+  min-height: 140px;
+  padding: 20px 18px;
+  border: 3px solid #333;
+  border-radius: 16px;
+  background: #fff8e7;
+  color: #222;
+  font-size: 20px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.clan-card span { font-size: 18px; font-weight: 700; }
+.clan-card:active { transform: scale(0.96); background: #ffe0a0; }
+@media (max-width: 700px) {
+  .clan-card { min-width: 160px; min-height: 120px; font-size: 16px; }
+  #clan-ask { font-size: 22px; }
+}

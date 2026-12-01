@@ -2,7 +2,7 @@
   "ui": {
     "title": "Cat Clan",
     "subtitle": "Hold to walk!",
-    "version": "v0.8.6",
+    "version": "v0.9.0",
     "pause": "Pause",
     "continue": "Continue",
     "mute": "Mute",
@@ -20,7 +20,15 @@
     "new_game": "New Game",
     "continue_save": "Continue",
     "hint_talk": "Hold to walk",
-    "hint_walk": "Hold to walk"
+    "hint_walk": "Hold to walk",
+    "pounce": "Pounce",
+    "round": "Round",
+    "clan_goldenback": "Goldenback Clan",
+    "clan_goldenback_body": "Bold and quick.",
+    "clan_driftmoss": "Driftmoss Clan",
+    "clan_driftmoss_body": "Calm and clever.",
+    "clan_stonepatch": "Stonepatch Clan",
+    "clan_stonepatch_body": "Sturdy and loyal."
   },
   "dialogue": {
     "bug_0": "Hello! I am a little bug.",
@@ -61,7 +69,13 @@
     "lv5_post_1": "Where did FoxCub go?",
     "lv5_post_2": "Fox Cub will play later.",
     "lv5_post_3": "The creek is close.",
-    "fox_1": "Hello, cats!"
+    "fox_1": "Hello, cats!",
+    "l1_try_bug": "Every cat starts small — try a bug!",
+    "l1_tap_pounce": "Tap Pounce!",
+    "l1_nice_catch": "Nice catch!",
+    "l2_clan_ask": "What kind of cat are you?",
+    "l2_mouse_careful": "A mouse — be careful!",
+    "l2_forest_open": "The Forest path is open!"
   },
   "quest": {
     "camp": "Walk to the woods",

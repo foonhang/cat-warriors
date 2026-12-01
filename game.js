@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.8.6 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion idle 4 + walk 8 frames; TTS off, walk-and-talk captions only; no combat */
+/* Cat Clan RPG light v0.9.0 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion idle 4 + walk 8 frames; TTS off, walk-and-talk captions; short Camp combat + clan pick */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.8.6";
+  const ASSET_VER = "0.9.0";
 
   const PATHS = {
     Camp: [
@@ -61,7 +61,39 @@
     zoneCoolUntil: 0,
     camX: 0,
     anim: { walkT: 0, walkFlip: 0, walkI: 0, idleT: 0, idleI: 0 },
+    pounce: 3,
+    fur: 2,
+    spark: 2,
+    hp: 8,
+    clan: null,
+    bugFightWon: false,
+    mouseFightWon: false,
+    l1PounceAwarded: false,
+    l2FurAwarded: false,
+    battle: null,
+    blockWalk: false,
+    prevMode: "explore",
   };
+
+
+  function hpMax() {
+    return (CFG && CFG.HP_BASE != null ? CFG.HP_BASE : 6) + (state.fur || 0);
+  }
+
+  function resetProgress() {
+    state.pounce = (CFG && CFG.START_POUNCE != null) ? CFG.START_POUNCE : 3;
+    state.fur = (CFG && CFG.START_FUR != null) ? CFG.START_FUR : 2;
+    state.spark = (CFG && CFG.START_SPARK != null) ? CFG.START_SPARK : 2;
+    state.hp = hpMax();
+    state.clan = null;
+    state.bugFightWon = false;
+    state.mouseFightWon = false;
+    state.l1PounceAwarded = false;
+    state.l2FurAwarded = false;
+    state.battle = null;
+    state.blockWalk = false;
+    state.prevMode = "explore";
+  }
 
   function zoneBgColor(zone) {
     return CFG.placeholderColors[
@@ -215,11 +247,15 @@
 
   function setMode(m) {
     state.mode = m;
-    const showCaption = m === "explore" && state.captionOpen;
+    const showCaption = (m === "explore" || m === "battle") && state.captionOpen;
     $("dialogue").classList.toggle("hidden", !showCaption);
     $("ending-screen").classList.toggle("hidden", m !== "ending");
     $("pause-screen").classList.toggle("hidden", m !== "pause");
     $("title-screen").classList.toggle("hidden", m !== "title");
+    const battleUi = $("battle-ui");
+    if (battleUi) battleUi.classList.toggle("hidden", m !== "battle");
+    const clanScreen = $("clan-screen");
+    if (clanScreen) clanScreen.classList.toggle("hidden", m !== "clan");
   }
 
   function showCaptionOverlay() {
@@ -326,7 +362,24 @@
   }
 
   function playBeat(beat) {
-    if (!beat || state.talked[beat.id]) return false;
+    if (!beat) return false;
+    if (beat.id === "bug") {
+      if (state.bugFightWon) {
+        state.talked.bug = true;
+        return false;
+      }
+      beginBugFight();
+      return true;
+    }
+    if (beat.id === "mouse") {
+      if (state.mouseFightWon) {
+        state.talked.mouse = true;
+        return false;
+      }
+      beginMouseFlow();
+      return true;
+    }
+    if (state.talked[beat.id]) return false;
     state.talked[beat.id] = true;
     updateArrowTarget();
     saveGame();
@@ -334,6 +387,7 @@
       const block = CFG.CUTSCENES[String(beat.cutscene)] || {};
       const lines = block.pre || [];
       if (lines.length) playCutsceneBlock(lines, null);
+      if (beat.id === "mama") showDialogue(["l1_try_bug"], null, "mamaCat");
       return false;
     }
     if (beat.keys && beat.keys.length) {
@@ -342,8 +396,158 @@
     return false;
   }
 
+  function beginBugFight() {
+    state.holding = false;
+    state.blockWalk = true;
+    showDialogue(["l1_tap_pounce"], () => startBattle("Bug"), "mamaCat");
+  }
+
+  function beginMouseFlow() {
+    state.holding = false;
+    state.blockWalk = true;
+    if (!state.clan) {
+      openClanPick();
+      return;
+    }
+    showDialogue(["l2_mouse_careful"], () => startBattle("Mouse"), "mamaCat");
+  }
+
+  function openClanPick() {
+    const ask = $("clan-ask");
+    if (ask) ask.textContent = STR.dialogue.l2_clan_ask || STR.ui.clan_ask || "What kind of cat are you?";
+    setMode("clan");
+  }
+
+  function applyClan(id) {
+    if (state.clan) return;
+    const def = (CFG.CLANS || {})[id];
+    if (!def) return;
+    state.clan = id;
+    const stat = def.stat;
+    const bonus = def.bonus || 1;
+    if (stat === "pounce") state.pounce += bonus;
+    else if (stat === "spark") state.spark += bonus;
+    else if (stat === "fur") {
+      state.fur += bonus;
+      state.hp = hpMax();
+    }
+    saveGame();
+    setMode("explore");
+    showDialogue(["l2_mouse_careful"], () => startBattle("Mouse"), "mamaCat");
+  }
+
+  function startBattle(type) {
+    const e = (CFG.ENEMIES || {})[type] || { hp: 1, atk: 1 };
+    state.battle = {
+      type,
+      enemyHp: e.hp,
+      enemyMax: e.hp,
+      enemyAtk: e.atk,
+      round: 1,
+      busy: false,
+    };
+    state.holding = false;
+    state.blockWalk = true;
+    setMode("battle");
+    updateBattleUi();
+  }
+
+  function updateBattleUi() {
+    const b = state.battle;
+    if (!b) return;
+    const fill = $("hp-fill");
+    const max = hpMax();
+    if (fill) fill.style.width = (max ? (100 * state.hp / max) : 0) + "%";
+    const enemy = $("enemy-hp");
+    if (enemy) enemy.textContent = b.type + " " + Math.max(0, b.enemyHp) + "/" + b.enemyMax;
+    const status = $("battle-status");
+    const maxR = CFG.MAX_ROUNDS || 3;
+    if (status) status.textContent = (STR.ui.round || "Round") + " " + b.round + "/" + maxR;
+    const btn = $("btn-pounce");
+    if (btn) {
+      btn.disabled = !!b.busy;
+      const label = STR.ui.pounce || "Pounce";
+      btn.innerHTML = '<span class="ico">🐾</span>' + label;
+    }
+  }
+
+  function onPounce() {
+    const b = state.battle;
+    if (state.mode !== "battle" || !b || b.busy) return;
+    b.busy = true;
+    b.enemyHp -= state.pounce;
+    if (b.enemyHp <= 0) {
+      b.enemyHp = 0;
+      updateBattleUi();
+      endBattleWin();
+      return;
+    }
+    state.hp -= b.enemyAtk;
+    if (state.hp <= 0) {
+      state.hp = 0;
+      updateBattleUi();
+      endBattleLose();
+      return;
+    }
+    const maxR = CFG.MAX_ROUNDS || 3;
+    if (b.round >= maxR) {
+      updateBattleUi();
+      endBattleLose();
+      return;
+    }
+    b.round += 1;
+    b.busy = false;
+    updateBattleUi();
+  }
+
+  function endBattleWin() {
+    const type = state.battle && state.battle.type;
+    state.battle = null;
+    setMode("explore");
+    if (type === "Bug") {
+      if (!state.l1PounceAwarded) {
+        state.pounce += (CFG.L1_WIN_BONUS && CFG.L1_WIN_BONUS.bonus) || 1;
+        state.l1PounceAwarded = true;
+      }
+      state.bugFightWon = true;
+      state.talked.bug = true;
+      state.blockWalk = false;
+      showDialogue(["l1_nice_catch"], null, "mamaCat");
+    } else if (type === "Mouse") {
+      if (!state.l2FurAwarded) {
+        state.fur += (CFG.L2_WIN_BONUS && CFG.L2_WIN_BONUS.bonus) || 1;
+        state.l2FurAwarded = true;
+        state.hp = hpMax();
+      }
+      state.mouseFightWon = true;
+      state.talked.mouse = true;
+      state.blockWalk = false;
+      showDialogue(["l2_forest_open"], null, "mamaCat");
+    } else {
+      state.blockWalk = false;
+    }
+    updateArrowTarget();
+    saveGame();
+  }
+
+  function endBattleLose() {
+    const type = state.battle && state.battle.type;
+    state.hp = hpMax();
+    startBattle(type);
+  }
+
+  function resumePendingBeat() {
+    if (state.mode === "battle" || state.mode === "clan") return;
+    const node = zonePath()[state.pathI];
+    const beat = node && node.beat;
+    if (!beat) return;
+    if (beat.id === "bug" && !state.bugFightWon) beginBugFight();
+    else if (beat.id === "mouse" && !state.mouseFightWon) beginMouseFlow();
+  }
+
+
   function saveGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v086";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v090";
     const data = {
       version: CFG.version,
       zone: state.zone,
@@ -351,12 +555,21 @@
       player: { x: state.player.x, y: state.player.y },
       talked: { ...state.talked },
       muted,
+      pounce: state.pounce,
+      fur: state.fur,
+      spark: state.spark,
+      hp: state.hp,
+      clan: state.clan,
+      bugFightWon: state.bugFightWon,
+      mouseFightWon: state.mouseFightWon,
+      l1PounceAwarded: state.l1PounceAwarded,
+      l2FurAwarded: state.l2FurAwarded,
     };
     try { localStorage.setItem(key, JSON.stringify(data)); } catch (_) {}
   }
 
   function loadGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v086";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v090";
     let raw;
     try { raw = localStorage.getItem(key); } catch (_) { raw = null; }
     if (!raw) {
@@ -374,6 +587,15 @@
     try {
       muted = !!data.muted;
       state.talked = data.talked || {};
+      state.pounce = Number.isFinite(data.pounce) ? data.pounce : ((CFG && CFG.START_POUNCE) || 3);
+      state.fur = Number.isFinite(data.fur) ? data.fur : ((CFG && CFG.START_FUR) || 2);
+      state.spark = Number.isFinite(data.spark) ? data.spark : ((CFG && CFG.START_SPARK) || 2);
+      state.clan = data.clan || null;
+      state.bugFightWon = !!data.bugFightWon;
+      state.mouseFightWon = !!data.mouseFightWon;
+      state.l1PounceAwarded = !!data.l1PounceAwarded;
+      state.l2FurAwarded = !!data.l2FurAwarded;
+      state.hp = Number.isFinite(data.hp) ? clamp(data.hp, 0, hpMax()) : hpMax();
       const zone = ZONES.includes(data.zone) ? data.zone : "Camp";
       updateMuteBtn();
       spawnZone(zone, "start");
@@ -395,6 +617,7 @@
   function newGame() {
     state.talked = {};
     state.holding = false;
+    resetProgress();
     spawnZone("Camp", "start");
     setMode("explore");
     showToast(STR.ui.hint_walk);
@@ -413,6 +636,7 @@
     if (state.pathI < path.length - 1) return;
     if (performance.now() < state.zoneCoolUntil) return;
     if (state.zone === "Camp") {
+      if (!state.mouseFightWon) return;
       spawnZone("Forest", "left");
       showToast(STR.ui.go_forest);
       speak(STR.ui.go_forest);
@@ -547,6 +771,7 @@
   }
 
   function moveAlongPath(dt) {
+    if (state.blockWalk || state.mode === "battle" || state.mode === "clan") return;
     const path = zonePath();
     const p = state.player;
     let remain = 200 * dt;
@@ -624,9 +849,6 @@
 
   function wire() {
     $("btn-start").onclick = () => { newGame(); };
-    $("btn-continue").onclick = () => {
-      if (loadGame()) setMode("explore");
-    };
     $("btn-next").onclick = () => nextCaptionLine();
     $("btn-replay").onclick = () => replay();
     $("btn-mute").onclick = () => {
@@ -635,14 +857,32 @@
       saveGame();
     };
     $("btn-pause").onclick = () => {
-      if (state.mode === "explore") {
+      if (state.mode === "explore" || state.mode === "battle" || state.mode === "clan") {
         state.holding = false;
+        state.prevMode = state.mode;
         setMode("pause");
       }
     };
-    $("btn-resume").onclick = () => { setMode("explore"); };
+    $("btn-resume").onclick = () => { setMode(state.prevMode || "explore"); };
     $("btn-restart").onclick = () => { newGame(); };
     $("btn-end-restart").onclick = () => { newGame(); };
+    $("btn-continue").onclick = () => {
+      if (loadGame()) {
+        setMode("explore");
+        resumePendingBeat();
+      }
+    };
+    const pounceBtn = $("btn-pounce");
+    if (pounceBtn) pounceBtn.onclick = () => onPounce();
+    document.querySelectorAll(".clan-card").forEach((btn) => {
+      const id = btn.getAttribute("data-clan");
+      const nameEl = btn.querySelector("strong");
+      const bodyEl = btn.querySelector("span");
+      const def = (CFG.CLANS || {})[id] || {};
+      if (nameEl && def.nameKey && STR.ui[def.nameKey]) nameEl.textContent = STR.ui[def.nameKey];
+      if (bodyEl && def.bodyKey && STR.ui[def.bodyKey]) bodyEl.textContent = STR.ui[def.bodyKey];
+      btn.onclick = () => applyClan(id);
+    });
 
     $("end1").textContent = STR.ui.ending_1;
     $("end2").textContent = STR.ui.ending_2;

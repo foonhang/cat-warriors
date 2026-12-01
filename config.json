@@ -1,5 +1,5 @@
 {
-  "version": "v0.8.6",
+  "version": "v0.9.0",
   "ZONES": [
     "Camp",
     "Forest"
@@ -54,18 +54,18 @@
   "ASSIST_ON_FAIL_ENEMY_HP_PCT": 0.2,
   "TTS_RATE": 0.85,
   "TTS_LANG": "en-US",
-  "LOCALSTORAGE_KEY": "mao_zu_v086",
-  "LOCALSTORAGE_LEGACY_KEY": "mao_zu_v085",
+  "LOCALSTORAGE_KEY": "mao_zu_v090",
+  "LOCALSTORAGE_LEGACY_KEY": "mao_zu_v086",
   "ENEMIES": {
     "Bug": {
-      "hp": 18,
-      "atk": 3,
+      "hp": 4,
+      "atk": 1,
       "exp": 10,
       "color": "#6aaf3a"
     },
     "Mouse": {
-      "hp": 24,
-      "atk": 4,
+      "hp": 10,
+      "atk": 2,
       "exp": 15,
       "color": "#a08060"
     },
@@ -82,7 +82,7 @@
       "enemies": [
         {
           "type": "Bug",
-          "count": 3
+          "count": 1
         }
       ]
     },
@@ -397,5 +397,38 @@
     "bgForest": "#7a9e6a",
     "bgCreek": "#8ec8d8"
   },
-  "PLAYER_NAME": "Kit"
+  "PLAYER_NAME": "Kit",
+  "START_POUNCE": 3,
+  "START_FUR": 2,
+  "START_SPARK": 2,
+  "HP_BASE": 6,
+  "MAX_ROUNDS": 3,
+  "CLANS": {
+    "Goldenback": {
+      "nameKey": "clan_goldenback",
+      "bodyKey": "clan_goldenback_body",
+      "stat": "pounce",
+      "bonus": 1
+    },
+    "Driftmoss": {
+      "nameKey": "clan_driftmoss",
+      "bodyKey": "clan_driftmoss_body",
+      "stat": "spark",
+      "bonus": 1
+    },
+    "Stonepatch": {
+      "nameKey": "clan_stonepatch",
+      "bodyKey": "clan_stonepatch_body",
+      "stat": "fur",
+      "bonus": 1
+    }
+  },
+  "L1_WIN_BONUS": {
+    "stat": "pounce",
+    "bonus": 1
+  },
+  "L2_WIN_BONUS": {
+    "stat": "fur",
+    "bonus": 1
+  }
 }

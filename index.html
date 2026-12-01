@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Cat Clan v0.8.6</title>
-  <link rel="stylesheet" href="style.css?v=0.8.6" />
+  <title>Cat Clan v0.9.0</title>
+  <link rel="stylesheet" href="style.css?v=0.9.0" />
 </head>
 <body>
   <div id="app">
@@ -35,13 +35,13 @@
     <div id="top-tools">
       <button type="button" id="btn-mute" class="icon-btn" title="Mute">🔇</button>
       <button type="button" id="btn-pause" class="icon-btn" title="Pause">⏸</button>
-      <span id="ver">v0.8.6</span>
+      <span id="ver">v0.9.0</span>
     </div>
 
     <div id="title-screen">
       <h1>Cat Clan</h1>
       <p class="sub">Hold to walk!</p>
-      <p class="ver">v0.8.6</p>
+      <p class="ver">v0.9.0</p>
       <button type="button" id="btn-start" class="big-btn">New Game</button>
       <button type="button" id="btn-continue" class="big-btn hidden">Continue</button>
     </div>
@@ -58,8 +58,38 @@
       <button type="button" id="btn-end-restart" class="big-btn">New Game</button>
     </div>
 
+
+    <div id="battle-ui" class="hidden">
+      <div id="hp-wrap">
+        <span id="hp-label">HP</span>
+        <div id="hp-bar"><div id="hp-fill"></div></div>
+        <span id="enemy-hp"></span>
+      </div>
+      <div id="battle-status"></div>
+      <div id="battle-btns">
+        <button type="button" id="btn-pounce" class="battle-btn"><span class="ico">🐾</span>Pounce</button>
+      </div>
+    </div>
+
+    <div id="clan-screen" class="overlay hidden">
+      <h2 id="clan-ask">What kind of cat are you?</h2>
+      <div id="clan-cards">
+        <button type="button" class="clan-card" data-clan="Goldenback">
+          <strong id="clan-name-goldenback">Goldenback Clan</strong>
+          <span id="clan-body-goldenback">Bold and quick.</span>
+        </button>
+        <button type="button" class="clan-card" data-clan="Driftmoss">
+          <strong id="clan-name-driftmoss">Driftmoss Clan</strong>
+          <span id="clan-body-driftmoss">Calm and clever.</span>
+        </button>
+        <button type="button" class="clan-card" data-clan="Stonepatch">
+          <strong id="clan-name-stonepatch">Stonepatch Clan</strong>
+          <span id="clan-body-stonepatch">Sturdy and loyal.</span>
+        </button>
+      </div>
+    </div>
     <div id="toast" class="hidden"></div>
   </div>
-  <script src="game.js?v=0.8.6"></script>
+  <script src="game.js?v=0.9.0"></script>
 </body>
 </html>
