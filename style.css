@@ -91,6 +91,18 @@ html, body {
   color: #fff; font-weight: 700; font-size: 18px;
   text-shadow: 0 1px 3px #000;
 }
+#pounce-meter {
+  display: flex; gap: 8px; align-items: center; justify-content: center;
+}
+#pounce-meter .pip {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 3px solid #fff;
+  background: rgba(255,255,255,0.25);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+#pounce-meter .pip.filled { background: #ffd54f; }
+
 #battle-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .battle-btn {
   min-width: 120px; min-height: 88px;
