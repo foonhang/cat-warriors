@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.8.5 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; player/companion ready for idle 4 + walk 6-8 frames; fallback to current stills until Art delivers; TTS off, walk-and-talk captions only; no combat */
+/* Cat Clan RPG light v0.8.6 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion idle 4 + walk 8 frames; TTS off, walk-and-talk captions only; no combat */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.8.5";
+  const ASSET_VER = "0.8.6";
 
   const PATHS = {
     Camp: [
@@ -343,7 +343,7 @@
   }
 
   function saveGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v085";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v086";
     const data = {
       version: CFG.version,
       zone: state.zone,
@@ -356,11 +356,14 @@
   }
 
   function loadGame() {
-    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v085";
+    const key = CFG.LOCALSTORAGE_KEY || "mao_zu_v086";
     let raw;
     try { raw = localStorage.getItem(key); } catch (_) { raw = null; }
     if (!raw) {
-      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v084"); } catch (_) { raw = null; }
+      try { raw = localStorage.getItem(CFG.LOCALSTORAGE_LEGACY_KEY || "mao_zu_v085"); } catch (_) { raw = null; }
+    }
+    if (!raw) {
+      try { raw = localStorage.getItem("mao_zu_v084"); } catch (_) { raw = null; }
     }
     if (!raw) {
       try { raw = localStorage.getItem("mao_zu_v083"); } catch (_) { raw = null; }
