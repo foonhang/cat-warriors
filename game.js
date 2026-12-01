@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.2 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
+/* Cat Clan RPG light v0.9.3 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.2";
+  const ASSET_VER = "0.9.3";
 
   const PATHS = {
     Camp: [
@@ -449,6 +449,10 @@
       enemyAtk: e.atk,
       round: 1,
       busy: false,
+      phase: null,
+      frameI: 0,
+      frameT: 0,
+      contactDone: false,
     };
     state.holding = false;
     state.blockWalk = true;
@@ -475,33 +479,94 @@
     }
   }
 
+  const BATTLE_FRAME_T = 0.11;
+  const BATTLE_FRAMES = 4;
+  const BATTLE_CONTACT_I = 2; // 3rd frame: apply damage / hit, then finish the 4-frame attack
+
   function onPounce() {
     const b = state.battle;
     if (state.mode !== "battle" || !b || b.busy) return;
     b.busy = true;
+    b.phase = "pounce";
+    b.frameI = 0;
+    b.frameT = 0;
+    b.contactDone = false;
+    updateBattleUi();
+  }
+
+  function applyPounceContact() {
+    const b = state.battle;
+    if (!b) return;
     b.enemyHp -= state.pounce;
+    if (b.enemyHp <= 0) b.enemyHp = 0;
+    updateBattleUi();
+  }
+
+  function applyFoeContact() {
+    const b = state.battle;
+    if (!b) return;
+    state.hp -= b.enemyAtk;
+    if (state.hp <= 0) state.hp = 0;
+    updateBattleUi();
+  }
+
+  function finishPouncePhase() {
+    const b = state.battle;
+    if (!b) return;
     if (b.enemyHp <= 0) {
-      b.enemyHp = 0;
-      updateBattleUi();
       endBattleWin();
       return;
     }
-    state.hp -= b.enemyAtk;
-    if (state.hp <= 0) {
-      state.hp = 0;
-      updateBattleUi();
-      endBattleLose();
-      return;
-    }
+    b.phase = "foeAtk";
+    b.frameI = 0;
+    b.frameT = 0;
+    b.contactDone = false;
+    updateBattleUi();
+  }
+
+  function finishFoePhase() {
+    const b = state.battle;
+    if (!b) return;
     const maxR = CFG.MAX_ROUNDS || 3;
-    if (b.round >= maxR) {
-      updateBattleUi();
+    if (state.hp <= 0 || b.round >= maxR) {
       endBattleLose();
       return;
     }
     b.round += 1;
     b.busy = false;
+    b.phase = null;
+    b.frameI = 0;
+    b.frameT = 0;
+    b.contactDone = false;
     updateBattleUi();
+  }
+
+  function tickBattle(dt) {
+    const b = state.battle;
+    if (!b || !b.busy || (b.phase !== "pounce" && b.phase !== "foeAtk")) return;
+    b.frameT += dt;
+    if (b.frameT < BATTLE_FRAME_T) return;
+    b.frameT -= BATTLE_FRAME_T;
+    b.frameI += 1;
+    if (!b.contactDone && b.frameI === BATTLE_CONTACT_I) {
+      b.contactDone = true;
+      if (b.phase === "pounce") applyPounceContact();
+      else applyFoeContact();
+      if (!state.battle) return;
+    }
+    if (b.frameI >= BATTLE_FRAMES) {
+      if (b.phase === "pounce") finishPouncePhase();
+      else finishFoePhase();
+    }
+  }
+
+  function onBattleUiPointer(evt) {
+    if (state.mode !== "battle") return;
+    if (evt.button != null && evt.button !== 0) return;
+    const t = evt.target;
+    if (t && t.closest && t.closest("#top-tools")) return;
+    evt.preventDefault();
+    onPounce();
   }
 
   function endBattleWin() {
@@ -650,6 +715,12 @@
   }
 
   function onHoldStart(evt) {
+    if (state.mode === "battle") {
+      if (evt.button != null && evt.button !== 0) return;
+      evt.preventDefault();
+      onPounce();
+      return;
+    }
     if (state.mode !== "explore") return;
     evt.preventDefault();
     try { canvas.setPointerCapture(evt.pointerId); } catch (_) {}
@@ -836,6 +907,7 @@
       state.anim.compRise = false;
       state.anim.riseI = 0;
       state.anim.riseT = 0;
+      if (state.mode === "battle") tickBattle(dt);
       updateCamera();
       return;
     }
@@ -930,6 +1002,10 @@
     };
     const pounceBtn = $("btn-pounce");
     if (pounceBtn) pounceBtn.onclick = () => onPounce();
+    const battleUi = $("battle-ui");
+    if (battleUi) {
+      battleUi.addEventListener("pointerdown", onBattleUiPointer);
+    }
     document.querySelectorAll(".clan-card").forEach((btn) => {
       const id = btn.getAttribute("data-clan");
       const nameEl = btn.querySelector("strong");
