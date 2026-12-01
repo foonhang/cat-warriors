@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.8.6 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; no combat)
+**Version:** v0.9.0 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; no combat)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 
@@ -15,7 +15,7 @@ cd mao-zu-proto && python3 -m http.server 8765
 node smoke_test.mjs
 ```
 
-## v0.8.6 locks
+## v0.9.0 locks
 - Player (Kit) and Companion use official comiclock idle 4 + walk 8 frames (128×128, shared foot baseline). Do not point Player walk at `player_idle.png`. Do not use the rejected flash-look pack.
 - TTS off and walk-and-talk captions from v0.8.5 stay. Camp far/mid/ground and Forest wide stay.
 
@@ -39,3 +39,5 @@ Pages: parent CloudAgent push — do not self-push.
 
 
 Local v0.8.4 preps hold-to-walk-right, 2880 Camp side-scroll and parallax layer hooks. Live Pages: apply Camp volume + far and Forest wide backgrounds.
+
+Camp first slice (v0.9.0): keep walk-and-talk and comiclock frames. Add short Camp fights (1 Bug, then clan pick, then 1 Mouse), Pounce only, max 3 rounds. Forest stays walk-and-talk until the Mouse fight is won.
