@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.9.2 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; no combat)
+**Version:** v0.9.3 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; no combat)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 
@@ -47,3 +47,6 @@ Qualified v088 Kit/Companion idle 4 + walk 8 only. Rise frames are not shipped u
 
 ## v0.9.2
 Companion sit-to-walk uses qualified v088b rise 1–4, then the walk cycle. Kit has no rise pack. Old v088 rise is not used.
+
+## v0.9.3
+In battle, a mouse click or tap is one Pounce. The next click waits until that attack finishes (player contact on frame 3, then foe attack if still up). Numbers and win/lose rules are unchanged. Combat art waits for 貓族 QA.
