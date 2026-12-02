@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.5 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
+/* Cat Clan RPG light v0.9.6 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.5";
+  const ASSET_VER = "0.9.6";
 
   const PATHS = {
     Camp: [
@@ -781,6 +781,7 @@
       pounce: "Pounce",
       hit: "Hit",
       battleIdle: "BattleIdle",
+      atk: "Atk",
     })[action] || "Idle";
   }
 
@@ -802,12 +803,18 @@
         return frames[i];
       }
     }
-    if (pose === "pounce") {
-      const frames = cycleKeys(kind, "pounce", 4);
+    if (pose === "pounce" || pose === "foeAtk") {
+      const action = pose === "foeAtk" ? "atk" : "pounce";
+      const frames = cycleKeys(kind, action, 4);
       if (frames.length) {
         const i = state.battle ? Math.max(0, Math.min(state.battle.frameI, frames.length - 1)) : 0;
         return frames[i];
       }
+    }
+    if (pose === "foeStand") {
+      // No foe battle idle yet: stand on atk_1 (foot_y 117). Do not use field idle.
+      const frames = cycleKeys(kind, "atk", 4);
+      if (frames.length) return frames[0];
     }
     if (pose === "hit") {
       const frames = cycleKeys(kind, "hit", 2);
@@ -837,12 +844,23 @@
     return null;
   }
 
+  function foeKind() {
+    const t = state.battle && state.battle.type;
+    return t ? String(t).toLowerCase() : "";
+  }
+
   function pickPose(kind, moving, attacking) {
     if (kind === "player" && state.mode === "battle") {
       const b = state.battle;
       if (b && b.busy && b.phase === "pounce" && cycleKeys("player", "pounce", 4).length >= 4) return "pounce";
       if (b && b.busy && b.phase === "foeAtk" && b.frameI >= BATTLE_CONTACT_I && cycleKeys("player", "hit", 2).length >= 2) return "hit";
       if (cycleKeys("player", "battleIdle", 4).length >= 2) return "battleIdle";
+    }
+    if (state.mode === "battle" && kind === foeKind()) {
+      const b = state.battle;
+      if (b && b.busy && b.phase === "foeAtk" && cycleKeys(kind, "atk", 4).length >= 4) return "foeAtk";
+      if (b && b.busy && b.phase === "pounce" && b.frameI >= BATTLE_CONTACT_I && cycleKeys(kind, "hit", 2).length >= 2) return "hit";
+      if (cycleKeys(kind, "atk", 4).length >= 4) return "foeStand";
     }
     if (attacking) return "atk";
     if (kind === "companion" && state.anim.compRise && cycleKeys("companion", "rise", 4).length >= 4) {
@@ -912,7 +930,11 @@
     drawGroundShadow(state.player.x - cam, state.player.y, state.player.r);
 
     for (const n of state.npcs) {
-      drawPlaceholder(n.kind, n.x - cam, n.y, n.r, "idle");
+      // In battle, the current foe uses the combat pack (atk/hit/stand). Never mix field idle (bug_idle foot ~105).
+      const pose = (state.mode === "battle" && n.kind === foeKind())
+        ? pickPose(n.kind, false, false)
+        : "idle";
+      drawPlaceholder(n.kind, n.x - cam, n.y, n.r, pose);
     }
 
     const c = state.companion;
@@ -1116,7 +1138,7 @@
       img.onload = () => { if (img.naturalWidth) artImages[key] = img; };
       img.src = "art/companion_rise_" + i + ".png?v=" + ASSET_VER;
     }
-    // Qualified Kit combat frames only (貓族 2026-12-01). Do not preload un-QAd Bug/Mouse atk or hit.
+    // Qualified Kit combat frames (貓族 2026-12-01).
     [["BattleIdle", "battle_idle", 4], ["Pounce", "pounce", 4], ["Hit", "hit", 2]].forEach(([suf, action, max]) => {
       for (let i = 1; i <= max; i++) {
         const key = "player" + suf + i;
@@ -1124,6 +1146,17 @@
         img.onload = () => { if (img.naturalWidth) artImages[key] = img; };
         img.src = "art/player_" + action + "_" + i + ".png?v=" + ASSET_VER;
       }
+    });
+    // Qualified Bug/Mouse combat pack v091. Do not preload field idle as battle stand.
+    [["bug", "bug"], ["mouse", "mouse"]].forEach(([kind, file]) => {
+      [["Atk", "atk", 4], ["Hit", "hit", 2]].forEach(([suf, action, max]) => {
+        for (let i = 1; i <= max; i++) {
+          const key = kind + suf + i;
+          const img = new Image();
+          img.onload = () => { if (img.naturalWidth) artImages[key] = img; };
+          img.src = "art/" + file + "_" + action + "_" + i + ".png?v=" + ASSET_VER;
+        }
+      });
     });
   }
 
