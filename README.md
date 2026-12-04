@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.9.7 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; no combat)
+**Version:** v0.9.8 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; no combat)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 
@@ -64,3 +64,7 @@ Qualified Bug/Mouse combat frames (atk 4 + hit 2, pack v091). In battle, the cur
 ## v0.9.7
 
 Qualified Camp field idle 4 (v093) for Mama, Little Moss, Bug, and Mouse. On the field these use the 4-frame idle cycle (foot_y Mama 120 / Moss 119 / Bug 105 / Mouse 116). Combat still uses the v091 pack (foot 117); field idle is not used for the current foe in battle. Kit combat, click / Big Pounce, and Camp numbers are unchanged.
+
+## v0.9.8
+
+Qualified Forest field idle 4 (v094) for Old Grey, Pebble, and Fox Cub. On the field these use the 4-frame idle cycle (foot_y 120). Camp field idle 4 (v093) is unchanged. Combat still uses the v091 pack; field idle is not used for the current foe in battle. Kit combat, click / Big Pounce, and Camp numbers are unchanged.
