@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.7 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick */
+/* Cat Clan RPG light v0.9.8 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4 */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.7";
+  const ASSET_VER = "0.9.8";
 
   const PATHS = {
     Camp: [
@@ -1158,8 +1158,8 @@
         }
       });
     });
-    // Qualified Camp field idle 4 (v093). Field only; battle foe still uses atk/hit/stand, not these frames.
-    [["mamaCat", "mama_cat"], ["littleMoss", "little_moss"], ["bug", "bug"], ["mouse", "mouse"]].forEach(([kind, file]) => {
+    // Qualified Camp field idle 4 (v093) and Forest field idle 4 (v094). Field only; battle foe still uses atk/hit/stand, not these frames.
+    [["mamaCat", "mama_cat"], ["littleMoss", "little_moss"], ["bug", "bug"], ["mouse", "mouse"], ["oldGrey", "old_grey"], ["pebble", "pebble"], ["foxCub", "fox_cub"]].forEach(([kind, file]) => {
       for (let i = 1; i <= 4; i++) {
         const key = kind + "Idle" + i;
         const img = new Image();
