@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.8 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4 */
+/* Cat Clan RPG light v0.9.9 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.8";
+  const ASSET_VER = "0.9.9";
 
   const PATHS = {
     Camp: [
@@ -56,6 +56,7 @@
     captionT: 0,
     targetArrow: null,
     holding: false,
+    holdX: null,
     pathI: 0,
     talked: {},
     zoneCoolUntil: 0,
@@ -367,11 +368,32 @@
     showCaptionOverlay();
   }
 
+  function captionsBusy() {
+    return !!(state.captionOpen || (state.dialogueQueue && state.dialogueQueue.length));
+  }
+
+  function playBeatLines(beat) {
+    if (!beat) return;
+    if (beat.cutscene) {
+      const block = CFG.CUTSCENES[String(beat.cutscene)] || {};
+      const lines = block.pre || [];
+      if (lines.length) playCutsceneBlock(lines, null);
+      if (beat.id === "mama") showDialogue(["l1_try_bug"], null, "mamaCat");
+      return;
+    }
+    if (beat.keys && beat.keys.length) {
+      showDialogue(beat.keys, null, beat.speaker);
+    }
+  }
+
   function playBeat(beat) {
     if (!beat) return false;
+    const heard = !!state.talked[beat.id];
     if (beat.id === "bug") {
       if (state.bugFightWon) {
         state.talked.bug = true;
+        // After a win, replay the existing victory line only; never force the fight again.
+        if (heard && !captionsBusy()) showDialogue(["l1_nice_catch"], null, "mamaCat");
         return false;
       }
       beginBugFight();
@@ -380,25 +402,21 @@
     if (beat.id === "mouse") {
       if (state.mouseFightWon) {
         state.talked.mouse = true;
+        if (heard && !captionsBusy()) showDialogue(["l2_forest_open"], null, "mamaCat");
         return false;
       }
       beginMouseFlow();
       return true;
     }
-    if (state.talked[beat.id]) return false;
+    if (heard) {
+      // Re-approach after the last lines finished: replay the same existing lines, no new story.
+      if (!captionsBusy()) playBeatLines(beat);
+      return false;
+    }
     state.talked[beat.id] = true;
     updateArrowTarget();
     saveGame();
-    if (beat.cutscene) {
-      const block = CFG.CUTSCENES[String(beat.cutscene)] || {};
-      const lines = block.pre || [];
-      if (lines.length) playCutsceneBlock(lines, null);
-      if (beat.id === "mama") showDialogue(["l1_try_bug"], null, "mamaCat");
-      return false;
-    }
-    if (beat.keys && beat.keys.length) {
-      showDialogue(beat.keys, null, beat.speaker);
-    }
+    playBeatLines(beat);
     return false;
   }
 
@@ -748,6 +766,12 @@
     }
   }
 
+  function pointerCanvasX(evt) {
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || canvas.width;
+    return ((evt.clientX - rect.left) / w) * canvas.width;
+  }
+
   function onHoldStart(evt) {
     if (state.mode === "battle") {
       if (evt.button != null && evt.button !== 0) return;
@@ -759,13 +783,31 @@
     evt.preventDefault();
     try { canvas.setPointerCapture(evt.pointerId); } catch (_) {}
     state.holding = true;
+    state.holdX = pointerCanvasX(evt);
+  }
+
+  function onHoldMove(evt) {
+    if (!state.holding) return;
+    state.holdX = pointerCanvasX(evt);
   }
 
   function onHoldEnd() {
     state.holding = false;
+    state.holdX = null;
+  }
+
+  function walkDir() {
+    if (!state.holding) return 0;
+    if (state.holdX == null) return 1;
+    const mid = canvas.width / 2;
+    const dead = 40;
+    if (state.holdX < mid - dead) return -1;
+    if (state.holdX > mid + dead) return 1;
+    return 0;
   }
 
   canvas.addEventListener("pointerdown", onHoldStart);
+  canvas.addEventListener("pointermove", onHoldMove);
   canvas.addEventListener("pointerup", onHoldEnd);
   canvas.addEventListener("pointercancel", onHoldEnd);
 
@@ -950,18 +992,50 @@
 
   function moveAlongPath(dt) {
     if (state.blockWalk || state.mode === "battle" || state.mode === "clan") return;
+    const dir = walkDir();
+    if (!dir) return;
     const path = zonePath();
     const p = state.player;
     let remain = 200 * dt;
-    while (remain > 0 && state.pathI < path.length - 1) {
-      const b = path[state.pathI + 1];
+    if (dir > 0) {
+      while (remain > 0 && state.pathI < path.length - 1) {
+        const b = path[state.pathI + 1];
+        const dx = b.x - p.x;
+        const dy = b.y - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 2) {
+          p.x = b.x;
+          p.y = b.y;
+          state.pathI += 1;
+          if (b.beat && playBeat(b.beat)) return;
+          continue;
+        }
+        if (d <= remain) {
+          p.x = b.x;
+          p.y = b.y;
+          p.facing = dx >= 0 ? 1 : -1;
+          remain -= d;
+          state.pathI += 1;
+          if (b.beat && playBeat(b.beat)) return;
+        } else {
+          p.x += (dx / d) * remain;
+          p.y += (dy / d) * remain;
+          p.facing = dx >= 0 ? 1 : -1;
+          remain = 0;
+        }
+      }
+      maybeArriveEnd();
+      return;
+    }
+    while (remain > 0 && state.pathI > 0) {
+      const b = path[state.pathI - 1];
       const dx = b.x - p.x;
       const dy = b.y - p.y;
       const d = Math.hypot(dx, dy);
       if (d < 2) {
         p.x = b.x;
         p.y = b.y;
-        state.pathI += 1;
+        state.pathI -= 1;
         if (b.beat && playBeat(b.beat)) return;
         continue;
       }
@@ -970,7 +1044,7 @@
         p.y = b.y;
         p.facing = dx >= 0 ? 1 : -1;
         remain -= d;
-        state.pathI += 1;
+        state.pathI -= 1;
         if (b.beat && playBeat(b.beat)) return;
       } else {
         p.x += (dx / d) * remain;
@@ -979,7 +1053,6 @@
         remain = 0;
       }
     }
-    maybeArriveEnd();
   }
 
   function update(dt) {
