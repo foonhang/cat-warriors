@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.9 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch */
+/* Cat Clan RPG light v0.9.10 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095) */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.9";
+  const ASSET_VER = "0.9.10";
 
   const PATHS = {
     Camp: [
@@ -515,6 +515,32 @@
   const BATTLE_FRAME_T = 0.11;
   const BATTLE_FRAMES = 4;
   const BATTLE_CONTACT_I = 2; // 3rd frame: apply damage / hit, then finish the 4-frame attack
+  const BATTLE_STAND_GAP = 280; // locked: Kit left / foe right foot points at least 280px apart
+  const BATTLE_LUNGE_PX = 48; // contact-frame lean toward opponent, then return to stand
+
+  function battleStandScreen() {
+    const mid = W / 2;
+    const half = BATTLE_STAND_GAP / 2;
+    const playerX = mid - half; // 340
+    const foeX = mid + half; // 620
+    const foe = state.npcs.find((n) => n.kind === foeKind());
+    const playerY = state.player.y;
+    const foeY = foe ? foe.y : playerY;
+    // Companion: keep visible, parked further left of Kit (no locked combat stand)
+    const compX = playerX - 56;
+    const compY = playerY + 20;
+    return { playerX, foeX, playerY, foeY, compX, compY };
+  }
+
+  function battleLunge(side) {
+    const b = state.battle;
+    if (!b || !b.busy) return 0;
+    // CONTACT frame and remaining attack frames lean; after the attack phase ends they return to stand
+    if (side === "player" && b.phase === "pounce" && b.frameI >= BATTLE_CONTACT_I) return BATTLE_LUNGE_PX;
+    if (side === "foe" && b.phase === "foeAtk" && b.frameI >= BATTLE_CONTACT_I) return -BATTLE_LUNGE_PX;
+    return 0;
+  }
+
 
   function startPlayerAttack(isBig) {
     const b = state.battle;
@@ -854,7 +880,9 @@
       }
     }
     if (pose === "foeStand") {
-      // No foe battle idle yet: stand on atk_1 (foot_y 117). Do not use field idle.
+      // Prefer qualified battle idle 4 (v095). Fallback atk_1 (foot_y 117). Do not use field idle.
+      const idle = cycleKeys(kind, "battleIdle", 4);
+      if (idle.length >= 2) return idle[state.anim.idleI % idle.length];
       const frames = cycleKeys(kind, "atk", 4);
       if (frames.length) return frames[0];
     }
@@ -902,6 +930,7 @@
       const b = state.battle;
       if (b && b.busy && b.phase === "foeAtk" && cycleKeys(kind, "atk", 4).length >= 4) return "foeAtk";
       if (b && b.busy && b.phase === "pounce" && b.frameI >= BATTLE_CONTACT_I && cycleKeys(kind, "hit", 2).length >= 2) return "hit";
+      if (cycleKeys(kind, "battleIdle", 4).length >= 2) return "battleIdle";
       if (cycleKeys(kind, "atk", 4).length >= 4) return "foeStand";
     }
     if (attacking) return "atk";
@@ -965,26 +994,47 @@
     const cam = cameraX();
     drawWorldBg(cam);
 
+    const inBattle = state.mode === "battle";
+    const fk = inBattle ? foeKind() : "";
+    const stands = inBattle ? battleStandScreen() : null;
+
     for (const n of state.npcs) {
+      if (inBattle && n.kind === fk) {
+        // Current foe: battle stand (not field x) so Kit/foe do not overlap
+        drawGroundShadow(stands.foeX + battleLunge("foe"), stands.foeY, n.r);
+        continue;
+      }
       drawGroundShadow(n.x - cam, n.y, n.r);
     }
-    drawGroundShadow(state.companion.x - cam, state.companion.y, state.companion.r);
-    drawGroundShadow(state.player.x - cam, state.player.y, state.player.r);
-
-    for (const n of state.npcs) {
-      // In battle, the current foe uses the combat pack (atk/hit/stand). Never mix field idle (bug_idle foot ~105).
-      const pose = (state.mode === "battle" && n.kind === foeKind())
-        ? pickPose(n.kind, false, false)
-        : "idle";
-      drawPlaceholder(n.kind, n.x - cam, n.y, n.r, pose);
+    if (inBattle) {
+      drawGroundShadow(stands.compX, stands.compY, state.companion.r);
+      drawGroundShadow(stands.playerX + battleLunge("player"), stands.playerY, state.player.r);
+    } else {
+      drawGroundShadow(state.companion.x - cam, state.companion.y, state.companion.r);
+      drawGroundShadow(state.player.x - cam, state.player.y, state.player.r);
     }
 
-    const c = state.companion;
-    const cMoving = Math.hypot(c.x - (state.player.x - 40), c.y - (state.player.y + 20)) > 4;
-    drawPlaceholder("companion", c.x - cam, c.y, c.r, pickPose("companion", cMoving, false));
+    for (const n of state.npcs) {
+      if (inBattle && n.kind === fk) {
+        // Combat pack only (battleIdle / atk / hit). Never mix field idle (bug_idle foot ~105).
+        const pose = pickPose(n.kind, false, false);
+        drawPlaceholder(n.kind, stands.foeX + battleLunge("foe"), stands.foeY, n.r, pose);
+        continue;
+      }
+      drawPlaceholder(n.kind, n.x - cam, n.y, n.r, "idle");
+    }
 
-    const pMoving = !!state.holding && state.mode === "explore";
-    drawPlaceholder("player", state.player.x - cam, state.player.y, state.player.r, pickPose("player", pMoving, false));
+    if (inBattle) {
+      drawPlaceholder("companion", stands.compX, stands.compY, state.companion.r, pickPose("companion", false, false));
+      drawPlaceholder("player", stands.playerX + battleLunge("player"), stands.playerY, state.player.r, pickPose("player", false, false));
+    } else {
+      const c = state.companion;
+      const cMoving = Math.hypot(c.x - (state.player.x - 40), c.y - (state.player.y + 20)) > 4;
+      drawPlaceholder("companion", c.x - cam, c.y, c.r, pickPose("companion", cMoving, false));
+
+      const pMoving = !!state.holding && state.mode === "explore";
+      drawPlaceholder("player", state.player.x - cam, state.player.y, state.player.r, pickPose("player", pMoving, false));
+    }
 
     const arrow = $("arrow");
     if (arrow) arrow.style.display = "none";
@@ -1220,9 +1270,9 @@
         img.src = "art/player_" + action + "_" + i + ".png?v=" + ASSET_VER;
       }
     });
-    // Qualified Bug/Mouse combat pack v091. Do not preload field idle as battle stand.
+    // Qualified Bug/Mouse combat pack v091 atk/hit + v095 battle idle 4. Do not preload field idle as battle stand.
     [["bug", "bug"], ["mouse", "mouse"]].forEach(([kind, file]) => {
-      [["Atk", "atk", 4], ["Hit", "hit", 2]].forEach(([suf, action, max]) => {
+      [["BattleIdle", "battle_idle", 4], ["Atk", "atk", 4], ["Hit", "hit", 2]].forEach(([suf, action, max]) => {
         for (let i = 1; i <= max; i++) {
           const key = kind + suf + i;
           const img = new Image();
