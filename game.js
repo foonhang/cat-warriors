@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.10 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095) */
+/* Cat Clan RPG light v0.9.11 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003 flip left; BUG-004 companion behind facing; BUG-005 ~80px NPC standoff; BUG-006 caption-gate Forest ending */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.10";
+  const ASSET_VER = "0.9.11";
 
   const PATHS = {
     Camp: [
@@ -46,7 +46,7 @@
     mode: "title", // title | explore | ending | pause
     zone: "Camp",
     player: { x: 160, y: 300, r: 28, facing: 1 },
-    companion: { x: 120, y: 320, r: 22 },
+    companion: { x: 120, y: 320, r: 22, facing: 1 },
     npcs: [],
     dialogueQueue: [],
     dialogueCb: null,
@@ -178,6 +178,42 @@
     ];
   }
 
+
+  function companionFollowX(p) {
+    const face = p && p.facing === -1 ? -1 : 1;
+    return p.x - 40 * face;
+  }
+
+  function syncCompanionBehind() {
+    const p = state.player;
+    const face = p.facing === -1 ? -1 : 1;
+    state.companion.x = companionFollowX(p);
+    state.companion.y = p.y + 20;
+    state.companion.facing = face;
+  }
+
+  function applyBeatStandoff(node, approachFacing) {
+    if (!node || !node.beat) return;
+    const face = approachFacing === -1 ? -1 : 1;
+    const beat = node.beat;
+    const npc = state.npcs.find((n) => n.id === beat.id || n.kind === beat.id);
+    const nx = npc ? npc.x : node.x;
+    // Approached from left (facing 1): npc.x - 80; from right (facing -1): npc.x + 80
+    state.player.x = nx - 80 * face;
+    state.player.facing = face;
+    syncCompanionBehind();
+  }
+
+  function maybeFinishForestAfterCaptions() {
+    if (state.zone !== "Forest") return;
+    if (state.mode !== "explore") return;
+    if (captionsBusy()) return;
+    const path = zonePath();
+    if (state.pathI < path.length - 1) return;
+    if (performance.now() < state.zoneCoolUntil) return;
+    finishForest();
+  }
+
   function spawnZone(zone, enterFrom) {
     state.zone = zone;
     state.npcs = npcDef(zone).map((n) => ({ ...n }));
@@ -187,8 +223,7 @@
     state.player.x = start.x;
     state.player.y = start.y;
     state.player.facing = 1;
-    state.companion.x = state.player.x - 40;
-    state.companion.y = state.player.y + 20;
+    syncCompanionBehind();
     state.anim.compRise = false;
     state.anim.riseI = 0;
     state.anim.riseT = 0;
@@ -353,6 +388,8 @@
       if (cb) cb();
       updateArrowTarget();
       saveGame();
+      // BUG-006: captions just finished — if already at Forest path end, enter existing ending
+      maybeFinishForestAfterCaptions();
       return;
     }
     const key = state.dialogueQueue.shift();
@@ -752,8 +789,9 @@
         const node = path[state.pathI];
         state.player.x = node.x;
         state.player.y = node.y;
-        state.companion.x = state.player.x - 40;
-        state.companion.y = state.player.y + 20;
+        // keep facing from explore; default right if missing
+        if (state.player.facing !== -1) state.player.facing = 1;
+        syncCompanionBehind();
         state.camX = targetCameraX();
       }
       updateQuestHud();
@@ -788,6 +826,8 @@
       showToast(STR.ui.go_forest);
       speak(STR.ui.go_forest);
     } else {
+      // BUG-006: do not enter Forest ending while captions/dialogue still play
+      if (captionsBusy()) return;
       finishForest();
     }
   }
@@ -954,15 +994,30 @@
     ctx.restore();
   }
 
-  function drawPlaceholder(kind, x, y, r, pose) {
+  function drawPlaceholder(kind, x, y, r, pose, facing) {
     const usePose = pose || "idle";
+    const flip = facing === -1; // BUG-003: horizontal flip when facing left; foot point stays at x
     const key = resolveArtKey(kind, usePose);
     if (key) {
       const img = artImages[key];
-      ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
+      if (flip) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, -r, -r, r * 2, r * 2);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
+      }
       return;
     }
     const color = CFG.placeholderColors[kind] || "#888";
+    ctx.save();
+    if (flip) {
+      ctx.translate(x, y);
+      ctx.scale(-1, 1);
+      ctx.translate(-x, -y);
+    }
     ctx.beginPath();
     ctx.fillStyle = color;
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -988,6 +1043,7 @@
     ctx.textAlign = "center";
     const label = kind === "foxCub" ? "Fox" : kind === "oldGrey" ? "Grey" : kind === "littleMoss" ? "Moss" : kind === "mamaCat" ? "Mama" : "";
     if (label) ctx.fillText(label, x, y + 4);
+    ctx.restore();
   }
 
   function draw() {
@@ -1025,15 +1081,18 @@
     }
 
     if (inBattle) {
-      drawPlaceholder("companion", stands.compX, stands.compY, state.companion.r, pickPose("companion", false, false));
-      drawPlaceholder("player", stands.playerX + battleLunge("player"), stands.playerY, state.player.r, pickPose("player", false, false));
+      // Battle staging: Kit left facing foe right — facing 1, do not flip left on stand
+      drawPlaceholder("companion", stands.compX, stands.compY, state.companion.r, pickPose("companion", false, false), 1);
+      drawPlaceholder("player", stands.playerX + battleLunge("player"), stands.playerY, state.player.r, pickPose("player", false, false), 1);
     } else {
       const c = state.companion;
-      const cMoving = Math.hypot(c.x - (state.player.x - 40), c.y - (state.player.y + 20)) > 4;
-      drawPlaceholder("companion", c.x - cam, c.y, c.r, pickPose("companion", cMoving, false));
+      const face = state.player.facing === -1 ? -1 : 1;
+      const followX = companionFollowX(state.player);
+      const cMoving = Math.hypot(c.x - followX, c.y - (state.player.y + 20)) > 4;
+      drawPlaceholder("companion", c.x - cam, c.y, c.r, pickPose("companion", cMoving, false), face);
 
       const pMoving = !!state.holding && state.mode === "explore";
-      drawPlaceholder("player", state.player.x - cam, state.player.y, state.player.r, pickPose("player", pMoving, false));
+      drawPlaceholder("player", state.player.x - cam, state.player.y, state.player.r, pickPose("player", pMoving, false), face);
     }
 
     const arrow = $("arrow");
@@ -1057,7 +1116,11 @@
           p.x = b.x;
           p.y = b.y;
           state.pathI += 1;
-          if (b.beat && playBeat(b.beat)) return;
+          if (b.beat) {
+            // Keep approach facing (walking right / last facing); stand beside NPC ~80px
+            applyBeatStandoff(b, p.facing === -1 ? -1 : 1);
+            if (playBeat(b.beat)) return;
+          }
           continue;
         }
         if (d <= remain) {
@@ -1066,7 +1129,10 @@
           p.facing = dx >= 0 ? 1 : -1;
           remain -= d;
           state.pathI += 1;
-          if (b.beat && playBeat(b.beat)) return;
+          if (b.beat) {
+            applyBeatStandoff(b, p.facing);
+            if (playBeat(b.beat)) return;
+          }
         } else {
           p.x += (dx / d) * remain;
           p.y += (dy / d) * remain;
@@ -1086,7 +1152,10 @@
         p.x = b.x;
         p.y = b.y;
         state.pathI -= 1;
-        if (b.beat && playBeat(b.beat)) return;
+        if (b.beat) {
+          applyBeatStandoff(b, p.facing === -1 ? -1 : 1);
+          if (playBeat(b.beat)) return;
+        }
         continue;
       }
       if (d <= remain) {
@@ -1095,7 +1164,10 @@
         p.facing = dx >= 0 ? 1 : -1;
         remain -= d;
         state.pathI -= 1;
-        if (b.beat && playBeat(b.beat)) return;
+        if (b.beat) {
+          applyBeatStandoff(b, p.facing);
+          if (playBeat(b.beat)) return;
+        }
       } else {
         p.x += (dx / d) * remain;
         p.y += (dy / d) * remain;
@@ -1138,7 +1210,10 @@
     updateCamera();
     const p = state.player;
     const c = state.companion;
-    const tx = p.x - 40, ty = p.y + 20;
+    // BUG-004: companion follows behind move/facing direction (right: x-40, left: x+40)
+    const face = p.facing === -1 ? -1 : 1;
+    c.facing = face;
+    const tx = companionFollowX(p), ty = p.y + 20;
     c.x += (tx - c.x) * 0.12;
     c.y += (ty - c.y) * 0.12;
     const wantCompWalk = (state.holding && performance.now() >= state.zoneCoolUntil)

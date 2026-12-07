@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.9.10 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; battle staging + Bug/Mouse battle idle 4)
+**Version:** v0.9.11 (hold to walk; walk-and-talk captions, TTS off; official comiclock Kit/Companion idle 4 + walk 8; Camp to Forest; battle staging + Bug/Mouse battle idle 4; BUG-003–006 flip / companion behind / NPC standoff / caption-gate ending)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 
@@ -76,3 +76,8 @@ After an NPC’s existing lines finish, walking near that same Camp or Forest fi
 ## v0.9.10
 
 Battle staging: Kit left / current foe right with foot points at least 280px apart (screen mid ±140). Contact frame (BATTLE_CONTACT_I) may lunge 48px toward the opponent, then return to stand. Current foe is not drawn at field x during battle. Companion parks further left of Kit (no new combat moves). Qualified Bug/Mouse battle idle 4 (v095, foot_y 117) plays on stand; atk/hit stay v091. Numbers, story, and save key `mao_zu_v090` are unchanged.
+
+## v0.9.11
+
+BUG-003: Kit and Companion draw horizontally flipped when facing left (`facing === -1`); battle stand stays facing right (no left flip). BUG-004: companion follows behind the move/facing direction (right: player.x−40, left: player.x+40), same y+20 lerp. BUG-005: on dialogue/battle beat trigger, stand beside the NPC (~80px on the approach side), then existing battle staging (≥280px) still applies. BUG-006: Forest ending (“Creek awaits next!”) waits until captions finish if they are still playing at the path end. Quest HUD (BUG-007) unchanged. Numbers, story, and save key `mao_zu_v090` are unchanged.
+
