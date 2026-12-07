@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.11 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003 flip left; BUG-004 companion behind facing; BUG-005 ~80px NPC standoff; BUG-006 caption-gate Forest ending */
+/* Cat Clan RPG light v0.9.12 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003 flip left; BUG-004 companion behind facing; BUG-005 ~80px NPC standoff + no walk-into talking NPC until captions end; BUG-006 caption-gate Forest ending */
 (() => {
   "use strict";
 
@@ -19,7 +19,8 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.11";
+  const ASSET_VER = "0.9.12";
+  const TALK_STAND_GAP = 80; // locked: stand / stay at least 80px from the NPC you are talking to
 
   const PATHS = {
     Camp: [
@@ -75,6 +76,7 @@
     battle: null,
     blockWalk: false,
     prevMode: "explore",
+    talkStand: null, // { nx, side } side 1 = stand left of NPC (cannot pass nx-80 until captions end)
   };
 
 
@@ -96,6 +98,7 @@
     state.battle = null;
     state.blockWalk = false;
     state.prevMode = "explore";
+    state.talkStand = null;
   }
 
   function zoneBgColor(zone) {
@@ -199,9 +202,33 @@
     const npc = state.npcs.find((n) => n.id === beat.id || n.kind === beat.id);
     const nx = npc ? npc.x : node.x;
     // Approached from left (facing 1): npc.x - 80; from right (facing -1): npc.x + 80
-    state.player.x = nx - 80 * face;
+    state.player.x = nx - TALK_STAND_GAP * face;
     state.player.facing = face;
+    state.talkStand = { nx: nx, side: face };
     syncCompanionBehind();
+  }
+
+  function clearTalkStand() {
+    state.talkStand = null;
+  }
+
+  function talkStandLimitX() {
+    const t = state.talkStand;
+    if (!t || !captionsBusy()) {
+      if (!captionsBusy()) state.talkStand = null;
+      return null;
+    }
+    return t.nx - TALK_STAND_GAP * t.side;
+  }
+
+  // During captions, block walking into / past the NPC you are talking to; walking away is allowed.
+  function clampTalkStandX(destX) {
+    const limit = talkStandLimitX();
+    if (limit == null) return destX;
+    const t = state.talkStand;
+    if (t.side === 1 && destX > limit) return limit;
+    if (t.side === -1 && destX < limit) return limit;
+    return destX;
   }
 
   function maybeFinishForestAfterCaptions() {
@@ -223,6 +250,7 @@
     state.player.x = start.x;
     state.player.y = start.y;
     state.player.facing = 1;
+    state.talkStand = null;
     syncCompanionBehind();
     state.anim.compRise = false;
     state.anim.riseI = 0;
@@ -385,6 +413,7 @@
       state.dialogueSpeaker = null;
       state._cutsceneLines = null;
       hideCaptionOverlay();
+      clearTalkStand();
       if (cb) cb();
       updateArrowTarget();
       saveGame();
@@ -1099,6 +1128,21 @@
     if (arrow) arrow.style.display = "none";
   }
 
+  function applyTalkStandStep(p, b, remain) {
+    const dx = b.x - p.x;
+    const dy = b.y - p.y;
+    const d = Math.hypot(dx, dy);
+    const destX = d < 2 || d <= remain ? b.x : p.x + (dx / d) * remain;
+    const cx = clampTalkStandX(destX);
+    if (cx === destX) return remain;
+    const span = b.x - p.x;
+    const frac = span !== 0 ? (cx - p.x) / span : 0;
+    p.x = cx;
+    p.y = p.y + (b.y - p.y) * frac;
+    if (dx !== 0) p.facing = dx >= 0 ? 1 : -1;
+    return 0;
+  }
+
   function moveAlongPath(dt) {
     if (state.blockWalk || state.mode === "battle" || state.mode === "clan") return;
     const dir = walkDir();
@@ -1109,6 +1153,8 @@
     if (dir > 0) {
       while (remain > 0 && state.pathI < path.length - 1) {
         const b = path[state.pathI + 1];
+        remain = applyTalkStandStep(p, b, remain);
+        if (remain <= 0) break;
         const dx = b.x - p.x;
         const dy = b.y - p.y;
         const d = Math.hypot(dx, dy);
@@ -1145,6 +1191,8 @@
     }
     while (remain > 0 && state.pathI > 0) {
       const b = path[state.pathI - 1];
+      remain = applyTalkStandStep(p, b, remain);
+      if (remain <= 0) break;
       const dx = b.x - p.x;
       const dy = b.y - p.y;
       const d = Math.hypot(dx, dy);
