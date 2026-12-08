@@ -1,5 +1,5 @@
 {
-  "version": "v0.9.12",
+  "version": "v0.9.13",
   "ZONES": [
     "Camp",
     "Forest"
@@ -432,5 +432,28 @@
     "bonus": 1
   },
   "POUNCE_CHARGE_MAX": 3,
-  "BIG_POUNCE_MULT": 2
+  "BIG_POUNCE_MULT": 2,
+  "JOBS": {
+    "Dasher": {
+      "nameKey": "job_dasher",
+      "bodyKey": "job_dasher_body",
+      "stat": "pounce",
+      "bonus": 1,
+      "body": "Fast and bold."
+    },
+    "Mender": {
+      "nameKey": "job_mender",
+      "bodyKey": "job_mender_body",
+      "stat": "fur",
+      "bonus": 1,
+      "body": "Steady and kind."
+    },
+    "Growler": {
+      "nameKey": "job_growler",
+      "bodyKey": "job_growler_body",
+      "stat": "spark",
+      "bonus": 1,
+      "body": "Loud and brave."
+    }
+  }
 }

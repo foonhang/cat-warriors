@@ -2,7 +2,7 @@
   "ui": {
     "title": "Cat Clan",
     "subtitle": "Hold to walk!",
-    "version": "v0.9.12",
+    "version": "v0.9.13",
     "pause": "Pause",
     "continue": "Continue",
     "mute": "Mute",
@@ -29,7 +29,14 @@
     "clan_driftmoss_body": "Calm and clever.",
     "clan_stonepatch": "Stonepatch Clan",
     "clan_stonepatch_body": "Sturdy and loyal.",
-    "big_pounce": "Big Pounce"
+    "big_pounce": "Big Pounce",
+    "job_ask": "Choose a job.",
+    "job_dasher": "Dasher",
+    "job_dasher_body": "Fast and bold.",
+    "job_mender": "Mender",
+    "job_mender_body": "Steady and kind.",
+    "job_growler": "Growler",
+    "job_growler_body": "Loud and brave."
   },
   "dialogue": {
     "bug_0": "Hello! I am a little bug.",
@@ -76,7 +83,9 @@
     "l1_nice_catch": "Nice catch!",
     "l2_clan_ask": "What kind of cat are you?",
     "l2_mouse_careful": "A mouse — be careful!",
-    "l2_forest_open": "The Forest path is open!"
+    "l2_forest_open": "The Forest path is open!",
+    "job_ask": "Choose a job.",
+    "forest_another_bug": "Another bug!"
   },
   "quest": {
     "camp": "Walk to the woods",

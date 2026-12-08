@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.12 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003 flip left; BUG-004 companion behind facing; BUG-005 ~80px NPC standoff + no walk-into talking NPC until captions end; BUG-006 caption-gate Forest ending */
+/* Cat Clan RPG light v0.9.13 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003–006 + talkStand; Forest first cut: Old Grey job pick (Dasher/Mender/Growler) + Pebble reuse Bug (no bonus) */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.12";
+  const ASSET_VER = "0.9.13";
   const TALK_STAND_GAP = 80; // locked: stand / stay at least 80px from the NPC you are talking to
 
   const PATHS = {
@@ -68,8 +68,11 @@
     spark: 2,
     hp: 8,
     clan: null,
+    job: null, // Forest one-time: Dasher | Mender | Growler
+    pickKind: "clan", // clan | job — reused clan-screen cards
     bugFightWon: false,
     mouseFightWon: false,
+    forestBugWon: false, // Forest Pebble reuse Bug; win awards no ability
     l1PounceAwarded: false,
     l2FurAwarded: false,
     pounceCharge: 0,
@@ -90,8 +93,11 @@
     state.spark = (CFG && CFG.START_SPARK != null) ? CFG.START_SPARK : 2;
     state.hp = hpMax();
     state.clan = null;
+    state.job = null;
+    state.pickKind = "clan";
     state.bugFightWon = false;
     state.mouseFightWon = false;
+    state.forestBugWon = false;
     state.l1PounceAwarded = false;
     state.l2FurAwarded = false;
     state.pounceCharge = 0;
@@ -477,11 +483,20 @@
     if (heard) {
       // Re-approach after the last lines finished: replay the same existing lines, no new story.
       if (!captionsBusy()) playBeatLines(beat);
+      // If Forest Bug was interrupted before a win, resume after replaying is not forced — resumePendingBeat handles continue.
       return false;
     }
     state.talked[beat.id] = true;
     updateArrowTarget();
     saveGame();
+    if (beat.id === "oldGrey") {
+      playOldGreyFirst(beat);
+      return false;
+    }
+    if (beat.id === "pebble") {
+      playPebbleFirst(beat);
+      return false;
+    }
     playBeatLines(beat);
     return false;
   }
@@ -489,7 +504,34 @@
   function beginBugFight() {
     state.holding = false;
     state.blockWalk = true;
-    showDialogue(["l1_tap_pounce"], () => startBattle("Bug"), "mamaCat");
+    showDialogue(["l1_tap_pounce"], () => startBattle("Bug", "camp"), "mamaCat");
+  }
+
+  function beginForestBugFight() {
+    if (state.forestBugWon) return;
+    state.holding = false;
+    state.blockWalk = true;
+    showDialogue(["forest_another_bug"], () => startBattle("Bug", "forest"), "pebble");
+  }
+
+  function playOldGreyFirst(beat) {
+    const block = CFG.CUTSCENES[String(beat.cutscene)] || {};
+    const lines = block.pre || [];
+    const after = () => {
+      if (!state.job) openJobPick();
+    };
+    if (lines.length) playCutsceneBlock(lines, after);
+    else after();
+  }
+
+  function playPebbleFirst(beat) {
+    const block = CFG.CUTSCENES[String(beat.cutscene)] || {};
+    const lines = block.pre || [];
+    const after = () => {
+      if (!state.forestBugWon) beginForestBugFight();
+    };
+    if (lines.length) playCutsceneBlock(lines, after);
+    else after();
   }
 
   function beginMouseFlow() {
@@ -499,13 +541,67 @@
       openClanPick();
       return;
     }
-    showDialogue(["l2_mouse_careful"], () => startBattle("Mouse"), "mamaCat");
+    showDialogue(["l2_mouse_careful"], () => startBattle("Mouse", "camp"), "mamaCat");
+  }
+
+  function fillClanCardsFromConfig() {
+    document.querySelectorAll(".clan-card").forEach((btn) => {
+      const id = btn.getAttribute("data-clan");
+      const nameEl = btn.querySelector("strong");
+      const bodyEl = btn.querySelector("span");
+      const def = (CFG.CLANS || {})[id] || {};
+      if (nameEl && def.nameKey && STR.ui[def.nameKey]) nameEl.textContent = STR.ui[def.nameKey];
+      if (bodyEl && def.bodyKey && STR.ui[def.bodyKey]) bodyEl.textContent = STR.ui[def.bodyKey];
+    });
+  }
+
+  function fillJobCards() {
+    const order = ["Dasher", "Mender", "Growler"];
+    const cards = document.querySelectorAll(".clan-card");
+    cards.forEach((btn, i) => {
+      const id = order[i];
+      if (!id) return;
+      const def = (CFG.JOBS || {})[id] || {};
+      btn.setAttribute("data-pick", id);
+      const nameEl = btn.querySelector("strong");
+      const bodyEl = btn.querySelector("span");
+      if (nameEl) nameEl.textContent = (STR.ui && STR.ui[def.nameKey]) || id;
+      if (bodyEl) bodyEl.textContent = (STR.ui && STR.ui[def.bodyKey]) || def.body || "";
+    });
   }
 
   function openClanPick() {
+    state.pickKind = "clan";
+    // restore clan card labels + data-clan ids
+    const order = ["Goldenback", "Driftmoss", "Stonepatch"];
+    document.querySelectorAll(".clan-card").forEach((btn, i) => {
+      if (order[i]) btn.setAttribute("data-clan", order[i]);
+      btn.removeAttribute("data-pick");
+    });
+    fillClanCardsFromConfig();
     const ask = $("clan-ask");
     if (ask) ask.textContent = STR.dialogue.l2_clan_ask || STR.ui.clan_ask || "What kind of cat are you?";
     setMode("clan");
+  }
+
+  function openJobPick() {
+    if (state.job) return;
+    state.pickKind = "job";
+    state.holding = false;
+    fillJobCards();
+    const ask = $("clan-ask");
+    if (ask) ask.textContent = STR.dialogue.job_ask || STR.ui.job_ask || "Choose a job.";
+    setMode("clan");
+  }
+
+  function applyStatBonus(stat, bonus) {
+    const b = bonus || 1;
+    if (stat === "pounce") state.pounce += b;
+    else if (stat === "spark") state.spark += b;
+    else if (stat === "fur") {
+      state.fur += b;
+      state.hp = hpMax();
+    }
   }
 
   function applyClan(id) {
@@ -513,23 +609,37 @@
     const def = (CFG.CLANS || {})[id];
     if (!def) return;
     state.clan = id;
-    const stat = def.stat;
-    const bonus = def.bonus || 1;
-    if (stat === "pounce") state.pounce += bonus;
-    else if (stat === "spark") state.spark += bonus;
-    else if (stat === "fur") {
-      state.fur += bonus;
-      state.hp = hpMax();
-    }
+    applyStatBonus(def.stat, def.bonus || 1);
     saveGame();
     setMode("explore");
-    showDialogue(["l2_mouse_careful"], () => startBattle("Mouse"), "mamaCat");
+    showDialogue(["l2_mouse_careful"], () => startBattle("Mouse", "camp"), "mamaCat");
   }
 
-  function startBattle(type) {
+  function applyJob(id) {
+    if (state.job) return;
+    const def = (CFG.JOBS || {})[id];
+    if (!def) return;
+    state.job = id;
+    applyStatBonus(def.stat, def.bonus || 1);
+    state.blockWalk = false;
+    saveGame();
+    setMode("explore");
+  }
+
+  function onPickCard(btn) {
+    if (state.pickKind === "job") {
+      const id = btn.getAttribute("data-pick") || btn.getAttribute("data-clan");
+      applyJob(id);
+      return;
+    }
+    applyClan(btn.getAttribute("data-clan"));
+  }
+
+  function startBattle(type, source) {
     const e = (CFG.ENEMIES || {})[type] || { hp: 1, atk: 1 };
     state.battle = {
       type,
+      source: source || "camp",
       enemyHp: e.hp,
       enemyMax: e.hp,
       enemyAtk: e.atk,
@@ -713,17 +823,26 @@
 
   function endBattleWin() {
     const type = state.battle && state.battle.type;
+    state._lastBattleSource = state.battle && state.battle.source;
     state.battle = null;
     setMode("explore");
     if (type === "Bug") {
-      if (!state.l1PounceAwarded) {
-        state.pounce += (CFG.L1_WIN_BONUS && CFG.L1_WIN_BONUS.bonus) || 1;
-        state.l1PounceAwarded = true;
+      const src = state._lastBattleSource || "camp";
+      state._lastBattleSource = null;
+      if (src === "forest") {
+        // Forest Pebble reuse Bug: same HP/ATK, no ability award
+        state.forestBugWon = true;
+        state.blockWalk = false;
+      } else {
+        if (!state.l1PounceAwarded) {
+          state.pounce += (CFG.L1_WIN_BONUS && CFG.L1_WIN_BONUS.bonus) || 1;
+          state.l1PounceAwarded = true;
+        }
+        state.bugFightWon = true;
+        state.talked.bug = true;
+        state.blockWalk = false;
+        showDialogue(["l1_nice_catch"], null, "mamaCat");
       }
-      state.bugFightWon = true;
-      state.talked.bug = true;
-      state.blockWalk = false;
-      showDialogue(["l1_nice_catch"], null, "mamaCat");
     } else if (type === "Mouse") {
       if (!state.l2FurAwarded) {
         state.fur += (CFG.L2_WIN_BONUS && CFG.L2_WIN_BONUS.bonus) || 1;
@@ -743,8 +862,9 @@
 
   function endBattleLose() {
     const type = state.battle && state.battle.type;
+    const source = state.battle && state.battle.source;
     state.hp = hpMax();
-    startBattle(type);
+    startBattle(type, source || "camp");
   }
 
   function resumePendingBeat() {
@@ -754,6 +874,8 @@
     if (!beat) return;
     if (beat.id === "bug" && !state.bugFightWon) beginBugFight();
     else if (beat.id === "mouse" && !state.mouseFightWon) beginMouseFlow();
+    else if (beat.id === "oldGrey" && !state.job) openJobPick();
+    else if (beat.id === "pebble" && state.talked.pebble && !state.forestBugWon) beginForestBugFight();
   }
 
 
@@ -771,8 +893,10 @@
       spark: state.spark,
       hp: state.hp,
       clan: state.clan,
+      job: state.job,
       bugFightWon: state.bugFightWon,
       mouseFightWon: state.mouseFightWon,
+      forestBugWon: state.forestBugWon,
       l1PounceAwarded: state.l1PounceAwarded,
       l2FurAwarded: state.l2FurAwarded,
       pounceCharge: clamp(state.pounceCharge || 0, 0, (CFG && CFG.POUNCE_CHARGE_MAX) || 3),
@@ -803,8 +927,10 @@
       state.fur = Number.isFinite(data.fur) ? data.fur : ((CFG && CFG.START_FUR) || 2);
       state.spark = Number.isFinite(data.spark) ? data.spark : ((CFG && CFG.START_SPARK) || 2);
       state.clan = data.clan || null;
+      state.job = data.job || null;
       state.bugFightWon = !!data.bugFightWon;
       state.mouseFightWon = !!data.mouseFightWon;
+      state.forestBugWon = !!data.forestBugWon;
       state.l1PounceAwarded = !!data.l1PounceAwarded;
       state.l2FurAwarded = !!data.l2FurAwarded;
       state.pounceCharge = Number.isFinite(data.pounceCharge) ? clamp(data.pounceCharge, 0, (CFG && CFG.POUNCE_CHARGE_MAX) || 3) : 0;
@@ -1346,14 +1472,10 @@
       battleUi.addEventListener("pointerdown", onBattleUiPointer);
     }
     document.querySelectorAll(".clan-card").forEach((btn) => {
-      const id = btn.getAttribute("data-clan");
-      const nameEl = btn.querySelector("strong");
-      const bodyEl = btn.querySelector("span");
-      const def = (CFG.CLANS || {})[id] || {};
-      if (nameEl && def.nameKey && STR.ui[def.nameKey]) nameEl.textContent = STR.ui[def.nameKey];
-      if (bodyEl && def.bodyKey && STR.ui[def.bodyKey]) bodyEl.textContent = STR.ui[def.bodyKey];
-      btn.onclick = () => applyClan(id);
+      fillClanCardsFromConfig();
+      btn.onclick = () => onPickCard(btn);
     });
+    fillClanCardsFromConfig();
 
     $("end1").textContent = STR.ui.ending_1;
     $("end2").textContent = STR.ui.ending_2;
