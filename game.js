@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.13 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003–006 + talkStand; Forest first cut: Old Grey job pick (Dasher/Mender/Growler) + Pebble reuse Bug (no bonus) */
+/* Cat Clan RPG light v0.9.14 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003–006 + talkStand; Forest job pick + Pebble Bug; BUG-008 draw current battle foe at stand even without field NPC */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.13";
+  const ASSET_VER = "0.9.14";
   const TALK_STAND_GAP = 80; // locked: stand / stay at least 80px from the NPC you are talking to
 
   const PATHS = {
@@ -694,6 +694,16 @@
   const BATTLE_STAND_GAP = 280; // locked: Kit left / foe right foot points at least 280px apart
   const BATTLE_LUNGE_PX = 48; // contact-frame lean toward opponent, then return to stand
 
+  function battleFoeRadius() {
+    const fk = foeKind();
+    const foe = state.npcs.find((n) => n.kind === fk);
+    if (foe && foe.r) return foe.r;
+    // Camp Bug / Mouse field radii when Forest (or any zone) has no matching field NPC
+    if (fk === "bug") return 22;
+    if (fk === "mouse") return 24;
+    return 28;
+  }
+
   function battleStandScreen() {
     const mid = W / 2;
     const half = BATTLE_STAND_GAP / 2;
@@ -705,7 +715,7 @@
     // Companion: keep visible, parked further left of Kit (no locked combat stand)
     const compX = playerX - 56;
     const compY = playerY + 20;
-    return { playerX, foeX, playerY, foeY, compX, compY };
+    return { playerX, foeX, playerY, foeY, compX, compY, foeR: battleFoeRadius() };
   }
 
   function battleLunge(side) {
@@ -1209,15 +1219,14 @@
     const fk = inBattle ? foeKind() : "";
     const stands = inBattle ? battleStandScreen() : null;
 
+    // Field NPCs: skip drawing the current battle foe at field x (drawn at stand below)
     for (const n of state.npcs) {
-      if (inBattle && n.kind === fk) {
-        // Current foe: battle stand (not field x) so Kit/foe do not overlap
-        drawGroundShadow(stands.foeX + battleLunge("foe"), stands.foeY, n.r);
-        continue;
-      }
+      if (inBattle && fk && n.kind === fk) continue;
       drawGroundShadow(n.x - cam, n.y, n.r);
     }
     if (inBattle) {
+      // BUG-008: always draw current foe at battle stand, even when Forest has no field Bug/Mouse NPC
+      drawGroundShadow(stands.foeX + battleLunge("foe"), stands.foeY, stands.foeR);
       drawGroundShadow(stands.compX, stands.compY, state.companion.r);
       drawGroundShadow(stands.playerX + battleLunge("player"), stands.playerY, state.player.r);
     } else {
@@ -1226,16 +1235,14 @@
     }
 
     for (const n of state.npcs) {
-      if (inBattle && n.kind === fk) {
-        // Combat pack only (battleIdle / atk / hit). Never mix field idle (bug_idle foot ~105).
-        const pose = pickPose(n.kind, false, false);
-        drawPlaceholder(n.kind, stands.foeX + battleLunge("foe"), stands.foeY, n.r, pose);
-        continue;
-      }
+      if (inBattle && fk && n.kind === fk) continue;
       drawPlaceholder(n.kind, n.x - cam, n.y, n.r, "idle");
     }
 
     if (inBattle) {
+      // Combat pack only (battleIdle / atk / hit). Never mix field idle.
+      const pose = pickPose(fk, false, false);
+      drawPlaceholder(fk, stands.foeX + battleLunge("foe"), stands.foeY, stands.foeR, pose, 1);
       // Battle staging: Kit left facing foe right — facing 1, do not flip left on stand
       drawPlaceholder("companion", stands.compX, stands.compY, state.companion.r, pickPose("companion", false, false), 1);
       drawPlaceholder("player", stands.playerX + battleLunge("player"), stands.playerY, state.player.r, pickPose("player", false, false), 1);

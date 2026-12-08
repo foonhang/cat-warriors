@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.9.13 (Forest first cut: Old Grey job pick Dasher/Mender/Growler; Pebble reuse Bug no bonus; talkStand + BUG-003–006; battle staging + v095 idle)
+**Version:** v0.9.14 (Forest first cut: Old Grey job pick Dasher/Mender/Growler; Pebble reuse Bug no bonus; talkStand + BUG-003–006; battle staging + v095 idle)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 
@@ -82,7 +82,7 @@ Battle staging: Kit left / current foe right with foot points at least 280px apa
 BUG-003: Kit and Companion draw horizontally flipped when facing left (`facing === -1`); battle stand stays facing right (no left flip). BUG-004: companion follows behind the move/facing direction (right: player.x−40, left: player.x+40), same y+20 lerp. BUG-005: on dialogue/battle beat trigger, stand beside the NPC (~80px on the approach side), then existing battle staging (≥280px) still applies. BUG-006: Forest ending (“Creek awaits next!”) waits until captions finish if they are still playing at the path end. Quest HUD (BUG-007) unchanged. Numbers, story, and save key `mao_zu_v090` are unchanged.
 
 
-## v0.9.13
+## v0.9.14
 
 BUG-005 residual: while captions/dialogue are playing for the NPC you just triggered, you may keep walking away, but you cannot walk into or past that NPC (stay at least `TALK_STAND_GAP` 80px on the approach side). After captions finish, walking past is allowed again. Quest HUD (BUG-007) unchanged. Numbers, story, and save key `mao_zu_v090` are unchanged.
 
