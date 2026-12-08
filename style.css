@@ -64,7 +64,7 @@ html, body {
   z-index: 20; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
   pointer-events: none;
 }
-#dlg-actions { display: none; }
+
 #dlg-avatar {
   width: 72px; height: 72px; min-width: 72px;
   border-radius: 50%; background: #9a9a9a;
@@ -74,7 +74,13 @@ html, body {
   background-repeat: no-repeat;
 }
 #dlg-text { margin: 0; font-size: 22px; font-weight: 700; min-height: 1.2em; }
-#dlg-actions { display: none; gap: 8px; margin-top: 8px; align-items: center; }
+#dlg-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+#dlg-actions {
+  display: flex; gap: 8px; margin-top: 8px; align-items: center; justify-content: flex-end;
+  pointer-events: auto;
+}
+#dlg-actions .big-btn, #dlg-actions .icon-btn { pointer-events: auto; cursor: pointer; }
+
 #battle-ui {
   position: absolute; left: 0; right: 0; bottom: 0;
   z-index: 15; padding: 12px;
@@ -156,7 +162,6 @@ html, body {
   #dlg-text { font-size: 18px; }
   #hp-bar { width: 80px; }
 }
-
 
 #hud.hidden, #arrow.hidden { display: none !important; }
 

@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.14 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003–006 + talkStand; Forest job pick + Pebble Bug; BUG-008 draw current battle foe at stand even without field NPC */
+/* Cat Clan RPG light v0.9.15 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003–006 + talkStand; Forest job pick + Pebble Bug; BUG-008 draw current battle foe at stand even without field NPC; BUG-009 show clickable OK/Next during captions (2s auto backup); BUG-010 drop unused btn_*.png config keys */
 (() => {
   "use strict";
 
@@ -19,7 +19,7 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.14";
+  const ASSET_VER = "0.9.15";
   const TALK_STAND_GAP = 80; // locked: stand / stay at least 80px from the NPC you are talking to
 
   const PATHS = {
@@ -1358,6 +1358,16 @@
     }
   }
 
+  function tickCaptionAuto(dt) {
+    // BUG-009: 2s auto remains backup; OK/Next is primary
+    if (!state.captionOpen) return;
+    state.captionT += dt;
+    if (state.captionT >= 2) {
+      state.captionT = 0;
+      nextCaptionLine();
+    }
+  }
+
   function update(dt) {
     state.anim.idleT += dt;
     if (state.anim.idleT >= 0.22) {
@@ -1374,17 +1384,12 @@
       state.anim.compRise = false;
       state.anim.riseI = 0;
       state.anim.riseT = 0;
+      tickCaptionAuto(dt);
       if (state.mode === "battle") tickBattle(dt);
       updateCamera();
       return;
     }
-    if (state.captionOpen) {
-      state.captionT += dt;
-      if (state.captionT >= 2) {
-        state.captionT = 0;
-        nextCaptionLine();
-      }
-    }
+    tickCaptionAuto(dt);
     if (state.holding && performance.now() >= state.zoneCoolUntil) {
       moveAlongPath(dt);
     }
@@ -1447,7 +1452,7 @@
 
   function wire() {
     $("btn-start").onclick = () => { newGame(); };
-    $("btn-next").onclick = () => nextCaptionLine();
+    $("btn-next").onclick = () => { state.captionT = 0; nextCaptionLine(); };
     $("btn-replay").onclick = () => replay();
     $("btn-mute").onclick = () => {
       muted = !muted;

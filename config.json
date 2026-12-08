@@ -1,5 +1,5 @@
 {
-  "version": "v0.9.14",
+  "version": "v0.9.15",
   "ZONES": [
     "Camp",
     "Forest"
@@ -309,12 +309,6 @@
     "bgCamp": "art/bg_camp_wide_vol.png",
     "bgForest": "art/bg_forest_wide.png",
     "bgCreek": "art/bg_creek.png",
-    "btnClaw": "art/btn_claw.png",
-    "btnPounce": "art/btn_pounce.png",
-    "btnGroom": "art/btn_groom.png",
-    "btnScratchWave": "art/btn_scratch_wave.png",
-    "btnContinue": "art/btn_continue.png",
-    "btnRetry": "art/btn_retry.png",
     "playerIdle": "art/player_idle.png",
     "playerWalkA": "art/player_walk_1.png",
     "playerWalkB": "art/player_walk_5.png",
