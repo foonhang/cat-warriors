@@ -1,6 +1,6 @@
 # Cat Clan (貓族) — web prototype
 
-**Version:** v0.9.15 (BUG-009 clickable OK/Next + 2s auto backup; BUG-010 drop unused btn_*.png; Forest first cut + BUG-003–008 retained)
+**Version:** v0.9.16 (Forest second cut: path reuse Mouse HP 10/ATK 2 after Pebble Bug, before Fox Cub; no bonus; no field NPC)
 
 Kids ~7.5 journey walk, Getting There style. Hold to walk Camp → Forest. Short talks along the path. Junction changes the scene. Bug, Mouse, and Fox Cub are story characters only. New vehicles later.
 

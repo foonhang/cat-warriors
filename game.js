@@ -1,4 +1,4 @@
-/* Cat Clan RPG light v0.9.15 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003–006 + talkStand; Forest job pick + Pebble Bug; BUG-008 draw current battle foe at stand even without field NPC; BUG-009 show clickable OK/Next during captions (2s auto backup); BUG-010 drop unused btn_*.png config keys */
+/* Cat Clan RPG light v0.9.16 — hold to walk right, side-scroll + parallax, eased camera, slim HUD, Camp far/mid/ground parallax, Forest wide 2880; color comic originals; official comiclock Kit/Companion; v088 QAd idle 4 + walk 8; Companion v088b sit-to-walk rise 1–4 then walk; TTS off, walk-and-talk captions; short Camp combat + clan pick; Camp v093 + Forest v094 field idle 4; re-approach replays existing lines, no forced rematch; battle staging left/right + Bug/Mouse battle idle 4 (v095); BUG-003–006 + talkStand; Forest job pick + Pebble Bug; BUG-008 draw current battle foe at stand even without field NPC; BUG-009 show clickable OK/Next during captions (2s auto backup); BUG-010 drop unused btn_*.png config keys; Forest second cut: reuse Mouse after Pebble Bug, before Fox Cub, no bonus, no field NPC */
 (() => {
   "use strict";
 
@@ -19,8 +19,9 @@
   const ZONES = ["Camp", "Forest"];
   const W = 960, H = 540;
   const WORLD_W = 2880;
-  const ASSET_VER = "0.9.15";
+  const ASSET_VER = "0.9.16";
   const TALK_STAND_GAP = 80; // locked: stand / stay at least 80px from the NPC you are talking to
+  const FOREST_MOUSE_X = 1620; // path point between Pebble (1260) and Fox Cub (1980); no field NPC
 
   const PATHS = {
     Camp: [
@@ -73,6 +74,7 @@
     bugFightWon: false,
     mouseFightWon: false,
     forestBugWon: false, // Forest Pebble reuse Bug; win awards no ability
+    forestMouseWon: false, // Forest path reuse Mouse after Pebble Bug; win awards no ability
     l1PounceAwarded: false,
     l2FurAwarded: false,
     pounceCharge: 0,
@@ -98,6 +100,7 @@
     state.bugFightWon = false;
     state.mouseFightWon = false;
     state.forestBugWon = false;
+    state.forestMouseWon = false;
     state.l1PounceAwarded = false;
     state.l2FurAwarded = false;
     state.pounceCharge = 0;
@@ -514,6 +517,39 @@
     showDialogue(["forest_another_bug"], () => startBattle("Bug", "forest"), "pebble");
   }
 
+  function beginForestMouseFight() {
+    if (!state.forestBugWon || state.forestMouseWon) return;
+    if (state.mode === "battle" || state.mode === "clan") return;
+    if (state.blockWalk) return; // already prompting / in a locked beat
+    state.holding = false;
+    state.blockWalk = true;
+    showDialogue(["l2_mouse_careful"], () => startBattle("Mouse", "forest"), "mamaCat");
+  }
+
+  function maybeForestMouseEncounter(prevX, nextX) {
+    if (state.zone !== "Forest") return false;
+    if (!state.forestBugWon || state.forestMouseWon) return false;
+    if (state.mode !== "explore") return false;
+    if (state.blockWalk) return false;
+    const crossed =
+      (prevX < FOREST_MOUSE_X && nextX >= FOREST_MOUSE_X) ||
+      (prevX > FOREST_MOUSE_X && nextX <= FOREST_MOUSE_X) ||
+      (prevX === FOREST_MOUSE_X && nextX !== FOREST_MOUSE_X);
+    if (!crossed) return false;
+    state.player.x = FOREST_MOUSE_X;
+    beginForestMouseFight();
+    return true;
+  }
+
+  function maybeResumeForestMouse() {
+    if (state.zone !== "Forest") return;
+    if (!state.forestBugWon || state.forestMouseWon) return;
+    if (state.mode !== "explore") return;
+    if (state.talked.foxCub) return; // already past Fox Cub story; do not insert Mouse after it
+    if (state.player.x + 1 < FOREST_MOUSE_X) return;
+    beginForestMouseFight();
+  }
+
   function playOldGreyFirst(beat) {
     const block = CFG.CUTSCENES[String(beat.cutscene)] || {};
     const lines = block.pre || [];
@@ -854,15 +890,23 @@
         showDialogue(["l1_nice_catch"], null, "mamaCat");
       }
     } else if (type === "Mouse") {
-      if (!state.l2FurAwarded) {
-        state.fur += (CFG.L2_WIN_BONUS && CFG.L2_WIN_BONUS.bonus) || 1;
-        state.l2FurAwarded = true;
-        state.hp = hpMax();
+      const src = state._lastBattleSource || "camp";
+      state._lastBattleSource = null;
+      if (src === "forest") {
+        // Forest path reuse Mouse: same HP/ATK, no ability award
+        state.forestMouseWon = true;
+        state.blockWalk = false;
+      } else {
+        if (!state.l2FurAwarded) {
+          state.fur += (CFG.L2_WIN_BONUS && CFG.L2_WIN_BONUS.bonus) || 1;
+          state.l2FurAwarded = true;
+          state.hp = hpMax();
+        }
+        state.mouseFightWon = true;
+        state.talked.mouse = true;
+        state.blockWalk = false;
+        showDialogue(["l2_forest_open"], null, "mamaCat");
       }
-      state.mouseFightWon = true;
-      state.talked.mouse = true;
-      state.blockWalk = false;
-      showDialogue(["l2_forest_open"], null, "mamaCat");
     } else {
       state.blockWalk = false;
     }
@@ -879,6 +923,8 @@
 
   function resumePendingBeat() {
     if (state.mode === "battle" || state.mode === "clan") return;
+    maybeResumeForestMouse();
+    if (state.blockWalk) return;
     const node = zonePath()[state.pathI];
     const beat = node && node.beat;
     if (!beat) return;
@@ -907,6 +953,7 @@
       bugFightWon: state.bugFightWon,
       mouseFightWon: state.mouseFightWon,
       forestBugWon: state.forestBugWon,
+      forestMouseWon: state.forestMouseWon,
       l1PounceAwarded: state.l1PounceAwarded,
       l2FurAwarded: state.l2FurAwarded,
       pounceCharge: clamp(state.pounceCharge || 0, 0, (CFG && CFG.POUNCE_CHARGE_MAX) || 3),
@@ -941,6 +988,7 @@
       state.bugFightWon = !!data.bugFightWon;
       state.mouseFightWon = !!data.mouseFightWon;
       state.forestBugWon = !!data.forestBugWon;
+      state.forestMouseWon = !!data.forestMouseWon;
       state.l1PounceAwarded = !!data.l1PounceAwarded;
       state.l2FurAwarded = !!data.l2FurAwarded;
       state.pounceCharge = Number.isFinite(data.pounceCharge) ? clamp(data.pounceCharge, 0, (CFG && CFG.POUNCE_CHARGE_MAX) || 3) : 0;
@@ -1286,7 +1334,9 @@
     if (dir > 0) {
       while (remain > 0 && state.pathI < path.length - 1) {
         const b = path[state.pathI + 1];
+        const prevX = p.x;
         remain = applyTalkStandStep(p, b, remain);
+        if (maybeForestMouseEncounter(prevX, p.x)) return;
         if (remain <= 0) break;
         const dx = b.x - p.x;
         const dy = b.y - p.y;
@@ -1295,6 +1345,7 @@
           p.x = b.x;
           p.y = b.y;
           state.pathI += 1;
+          if (maybeForestMouseEncounter(prevX, p.x)) return;
           if (b.beat) {
             // Keep approach facing (walking right / last facing); stand beside NPC ~80px
             applyBeatStandoff(b, p.facing === -1 ? -1 : 1);
@@ -1308,6 +1359,7 @@
           p.facing = dx >= 0 ? 1 : -1;
           remain -= d;
           state.pathI += 1;
+          if (maybeForestMouseEncounter(prevX, p.x)) return;
           if (b.beat) {
             applyBeatStandoff(b, p.facing);
             if (playBeat(b.beat)) return;
@@ -1317,6 +1369,7 @@
           p.y += (dy / d) * remain;
           p.facing = dx >= 0 ? 1 : -1;
           remain = 0;
+          if (maybeForestMouseEncounter(prevX, p.x)) return;
         }
       }
       maybeArriveEnd();
@@ -1324,7 +1377,9 @@
     }
     while (remain > 0 && state.pathI > 0) {
       const b = path[state.pathI - 1];
+      const prevX = p.x;
       remain = applyTalkStandStep(p, b, remain);
+      if (maybeForestMouseEncounter(prevX, p.x)) return;
       if (remain <= 0) break;
       const dx = b.x - p.x;
       const dy = b.y - p.y;
@@ -1333,6 +1388,7 @@
         p.x = b.x;
         p.y = b.y;
         state.pathI -= 1;
+        if (maybeForestMouseEncounter(prevX, p.x)) return;
         if (b.beat) {
           applyBeatStandoff(b, p.facing === -1 ? -1 : 1);
           if (playBeat(b.beat)) return;
@@ -1345,6 +1401,7 @@
         p.facing = dx >= 0 ? 1 : -1;
         remain -= d;
         state.pathI -= 1;
+        if (maybeForestMouseEncounter(prevX, p.x)) return;
         if (b.beat) {
           applyBeatStandoff(b, p.facing);
           if (playBeat(b.beat)) return;
@@ -1354,6 +1411,7 @@
         p.y += (dy / d) * remain;
         p.facing = dx >= 0 ? 1 : -1;
         remain = 0;
+        if (maybeForestMouseEncounter(prevX, p.x)) return;
       }
     }
   }
