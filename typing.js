@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.31 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.32 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.31";
+  const ASSET_VER = "0.9.32";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -127,7 +127,7 @@
     ["Crystal Shield", "equip_18_crystal_shield"], ["Lightning Boots", "equip_19_lightning_boots"],
     ["Hero Medal", "equip_20_hero_medal"],
   ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5, slot: EQUIP_SLOTS[i] }));
-  // Gear is per-run (v0.9.31): every game starts with no equipment;
+  // Gear is per-run (v0.9.32): every game starts with no equipment;
   // saved value is only the collection record shown on the title.
   let gearCount = 0;
   let savedGearMax = 0;
@@ -135,7 +135,7 @@
   let rewardItem = null;
   let rewardNextIndex = null;
   let endingRewardPending = false;
-  // Typing stats (v0.9.31): per-level accuracy/stars, problem keys.
+  // Typing stats (v0.9.32): per-level accuracy/stars, problem keys.
   let levelCorrect = 0;
   let levelWrong = 0;
   let lastResult = null;
@@ -156,7 +156,7 @@
   earnedBadges = [];
   let bestAccuracy = 0;
   bestAccuracy = 0;
-  // v0.9.31: every visit starts from zero — clear old records.
+  // v0.9.32: every visit starts from zero — clear old records.
   try {
     for (const key of ["catClanGear", "catClanStars", "catClanBadges", "catClanBestAccuracy"]) {
       localStorage.removeItem(key);
@@ -165,7 +165,7 @@
   let threeStarStreak = 0;
   let certificateOpen = false;
   let resultAt = 0;
-  // Auto flow (v0.9.31): only the title Start button; story countdown
+  // Auto flow (v0.9.32): only the title Start button; story countdown
   // 3-2-1-Go then typing starts; rewards auto-advance after ~4s.
   let countdown = null;
   let flowTimer = null;
@@ -340,7 +340,7 @@
     if (label) label.textContent = `★ ${totalStars()}/300`;
   }
 
-  // Slot replacement (v0.9.31): a new item replaces only the same-slot
+  // Slot replacement (v0.9.32): a new item replaces only the same-slot
   // old item; everything else stays worn, so the player always wears a
   // full set that upgrades piece by piece. Star Badge has its own
   // badge slot. Old saved gearCount derives the same worn set.
@@ -437,7 +437,7 @@
     return slot >= 4;
   }
 
-  // Multi-enemy groups (v0.9.31): 2-3 enemies on screen, each with its
+  // Multi-enemy groups (v0.9.32): 2-3 enemies on screen, each with its
   // own prompt, typed left to right. Rapid levels are exempt.
   function groupSlots(levelNum, slotNum) {
     const lv = levelNum === undefined ? index + 1 : levelNum;
@@ -619,7 +619,7 @@
   function animState(now) {
     const level = current();
     const enemyName = actionAnim ? actionAnim.enemy : (level ? level.enemy : "Bug");
-    const gone = storyOpen || !limitMs ? 0 : 1 - Math.max(0, Math.min(1, remainMs / limitMs));
+    const gone = 0; // no time pressure: enemy stays at idle distance
     let playerPose = "idle";
     let enemyPose = "idle";
     let playerFrame = Math.floor(now / IDLE_FRAME_MS) % 4;
@@ -780,9 +780,7 @@
     ctx.strokeText(label, 24, 18);
     ctx.fillText(label, 24, 18);
 
-    drawCountdown(now);
-    drawStamina();
-    if (tryAgain && !finished) {
+    if (false && tryAgain && !finished) {
       ctx.font = "700 40px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -949,7 +947,7 @@
   function countdownState(now) {
     const fraction = limitMs ? Math.max(0, Math.min(1, remainMs / limitMs)) : 1;
     return {
-      visible: playing && !storyOpen && !finished,
+      visible: false,
       running: clockOn,
       fraction,
       secondsLeft: Math.ceil(remainMs / 1000),
@@ -1031,7 +1029,7 @@
       remainMs = limitMs;
     }
     // Mid-group: keep the shared group countdown running.
-    clockOn = !advancing && !finished;
+    clockOn = false; // no per-question countdown
     lastTs = performance.now();
     ensureClock();
   }
