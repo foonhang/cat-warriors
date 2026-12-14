@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.30 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.31 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.30";
+  const ASSET_VER = "0.9.31";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -127,23 +127,21 @@
     ["Crystal Shield", "equip_18_crystal_shield"], ["Lightning Boots", "equip_19_lightning_boots"],
     ["Hero Medal", "equip_20_hero_medal"],
   ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5, slot: EQUIP_SLOTS[i] }));
-  // Gear is per-run (v0.9.30): every game starts with no equipment;
+  // Gear is per-run (v0.9.31): every game starts with no equipment;
   // saved value is only the collection record shown on the title.
   let gearCount = 0;
   let savedGearMax = 0;
-  try { savedGearMax = Math.max(0, Math.min(20, Number(localStorage.getItem("catClanGear")) || 0)); } catch (e) { savedGearMax = 0; }
   let rewardOpen = false;
   let rewardItem = null;
   let rewardNextIndex = null;
   let endingRewardPending = false;
-  // Typing stats (v0.9.30): per-level accuracy/stars, problem keys.
+  // Typing stats (v0.9.31): per-level accuracy/stars, problem keys.
   let levelCorrect = 0;
   let levelWrong = 0;
   let lastResult = null;
   const problemKeys = {};
   let bestStars = [];
-  try { bestStars = JSON.parse(localStorage.getItem("catClanStars") || "[]"); } catch (e) { bestStars = []; }
-  if (!Array.isArray(bestStars)) bestStars = [];
+  bestStars = [];
   let keyboardOn = true;
   const BADGES = [
     ["First Star", "Finish Level 1"],
@@ -155,14 +153,19 @@
     ["Sharp Claws", "3 stars in 5 levels in a row"],
   ];
   let earnedBadges = [];
-  try { earnedBadges = JSON.parse(localStorage.getItem("catClanBadges") || "[]"); } catch (e) { earnedBadges = []; }
-  if (!Array.isArray(earnedBadges)) earnedBadges = [];
+  earnedBadges = [];
   let bestAccuracy = 0;
-  try { bestAccuracy = Number(localStorage.getItem("catClanBestAccuracy") || 0) || 0; } catch (e) { bestAccuracy = 0; }
+  bestAccuracy = 0;
+  // v0.9.31: every visit starts from zero — clear old records.
+  try {
+    for (const key of ["catClanGear", "catClanStars", "catClanBadges", "catClanBestAccuracy"]) {
+      localStorage.removeItem(key);
+    }
+  } catch (e) { /* private mode */ }
   let threeStarStreak = 0;
   let certificateOpen = false;
   let resultAt = 0;
-  // Auto flow (v0.9.30): only the title Start button; story countdown
+  // Auto flow (v0.9.31): only the title Start button; story countdown
   // 3-2-1-Go then typing starts; rewards auto-advance after ~4s.
   let countdown = null;
   let flowTimer = null;
@@ -337,7 +340,7 @@
     if (label) label.textContent = `★ ${totalStars()}/300`;
   }
 
-  // Slot replacement (v0.9.30): a new item replaces only the same-slot
+  // Slot replacement (v0.9.31): a new item replaces only the same-slot
   // old item; everything else stays worn, so the player always wears a
   // full set that upgrades piece by piece. Star Badge has its own
   // badge slot. Old saved gearCount derives the same worn set.
@@ -434,7 +437,7 @@
     return slot >= 4;
   }
 
-  // Multi-enemy groups (v0.9.30): 2-3 enemies on screen, each with its
+  // Multi-enemy groups (v0.9.31): 2-3 enemies on screen, each with its
   // own prompt, typed left to right. Rapid levels are exempt.
   function groupSlots(levelNum, slotNum) {
     const lv = levelNum === undefined ? index + 1 : levelNum;
@@ -1266,6 +1269,11 @@
     levelWrong = 0;
     lastResult = null;
     gearCount = 0;
+    savedGearMax = 0;
+    bestStars = [];
+    earnedBadges = [];
+    bestAccuracy = 0;
+    threeStarStreak = 0;
     clearPausable(advanceTimer);
     hideRpgUi();
     showStory((storyLines[index] || "") + " Sit tall. Fingers on ASDF JKL;.", true);
