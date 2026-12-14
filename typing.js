@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.27 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.28 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.27";
+  const ASSET_VER = "0.9.28";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -221,7 +221,7 @@
     return slot >= 4;
   }
 
-  // Multi-enemy groups (v0.9.27): 2-3 enemies on screen, each with its
+  // Multi-enemy groups (v0.9.28): 2-3 enemies on screen, each with its
   // own prompt, typed left to right. Rapid levels are exempt.
   function groupSlots(levelNum, slotNum) {
     const lv = levelNum === undefined ? index + 1 : levelNum;
@@ -532,7 +532,8 @@
 
     if (math) {
       const shown = level.answer.slice(0, typed);
-      const slots = level.answer.split("").map((_, i) => (i < typed ? level.answer[i] : "_")).join(" ");
+      // Maths: show typed digits only, no underscore placeholders.
+      const slots = level.answer.slice(0, typed).split("").join(" ");
       ctx.font = "700 48px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";

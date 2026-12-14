@@ -1,501 +1,501 @@
 level	slot	prompt	answer	kind	timer_sec	rapid	enemy	bg_src	crop_x	flip	tint
-1	1	hen	hen	word	10	0	Bug	art/bg_camp_wide_vol.png	0	0	none
-1	2	pen	pen	word	10	0	Thorn	art/bg_camp_wide_vol.png	0	0	none
-1	3	cup	cup	word	10	0	Ember	art/bg_camp_wide_vol.png	0	0	none
-1	4	dog	dog	word	10	0	Mouse	art/bg_camp_wide_vol.png	0	0	none
-1	5	sit	sit	word	10	0	Midnight	art/bg_camp_wide_vol.png	0	0	none
-2	1	bug	bug	word	10	0	Hazel	art/bg_camp_wide_vol.png	160	0	none
-2	2	bus	bus	word	10	0	Fox Cub	art/bg_camp_wide_vol.png	160	0	none
-2	3	run	run	word	10	0	Frost	art/bg_camp_wide_vol.png	160	0	none
-2	4	red	red	word	10	0	Bug	art/bg_camp_wide_vol.png	160	0	none
-2	5	cat	cat	word	10	0	Thorn	art/bg_camp_wide_vol.png	160	0	none
-3	1	box	box	word	10	0	Ember	art/bg_camp_wide_vol.png	320	0	none
-3	2	zip	zip	word	6	1	Mouse	art/bg_camp_wide_vol.png	320	0	none
-3	3	fox	fox	word	6	1	Midnight	art/bg_camp_wide_vol.png	320	0	none
-3	4	web	web	word	6	1	Hazel	art/bg_camp_wide_vol.png	320	0	none
-3	5	sun	sun	word	10	0	Fox Cub	art/bg_camp_wide_vol.png	320	0	none
-4	1	map	map	word	10	0	Frost	art/bg_camp_wide_vol.png	480	0	none
-4	2	big	big	word	10	0	Bug	art/bg_camp_wide_vol.png	480	0	none
-4	3	hop	hop	word	10	0	Thorn	art/bg_camp_wide_vol.png	480	0	none
-4	4	hat	hat	word	10	0	Ember	art/bg_camp_wide_vol.png	480	0	none
-4	5	pig	pig	word	10	0	Mouse	art/bg_camp_wide_vol.png	480	0	none
-5	1	bed	bed	word	10	0	Midnight	art/bg_camp_wide_vol.png	640	0	none
-5	2	1 + 2	3	math	10	0	Hazel	art/bg_camp_wide_vol.png	640	0	none
-5	3	boy	boy	word	10	0	Fox Cub	art/bg_camp_wide_vol.png	640	0	none
-5	4	3 + 3	6	math	10	0	Frost	art/bg_camp_wide_vol.png	640	0	none
-5	5	leg	leg	word	10	0	Bug	art/bg_camp_wide_vol.png	640	0	none
-6	1	4 + 4	8	math	10	0	Thorn	art/bg_camp_wide_vol.png	800	0	none
-6	2	can	can	word	10	0	Ember	art/bg_camp_wide_vol.png	800	0	none
-6	3	1 + 5	6	math	10	0	Mouse	art/bg_camp_wide_vol.png	800	0	none
-6	4	jam	jam	word	10	0	Midnight	art/bg_camp_wide_vol.png	800	0	none
-6	5	2 + 6	8	math	10	0	Hazel	art/bg_camp_wide_vol.png	800	0	none
-7	1	car	car	word	10	0	Fox Cub	art/bg_camp_wide_vol.png	960	0	none
-7	2	1 + 7	8	math	10	0	Frost	art/bg_camp_wide_vol.png	960	0	none
-7	3	bat	bat	word	10	0	Bug	art/bg_camp_wide_vol.png	960	0	none
-7	4	2 + 8	10	math	10	0	Thorn	art/bg_camp_wide_vol.png	960	0	none
-7	5	cut	cut	word	10	0	Ember	art/bg_camp_wide_vol.png	960	0	none
-8	1	5 + 5	10	math	10	0	Mouse	art/bg_camp_wide_vol.png	1120	0	none
-8	2	van	van	word	6	1	Midnight	art/bg_camp_wide_vol.png	1120	0	none
-8	3	jet	jet	word	6	1	Hazel	art/bg_camp_wide_vol.png	1120	0	none
-8	4	gum	gum	word	6	1	Fox Cub	art/bg_camp_wide_vol.png	1120	0	none
-8	5	3 + 6	9	math	10	0	Frost	art/bg_camp_wide_vol.png	1120	0	none
-9	1	bun	bun	word	10	0	Bug	art/bg_camp_wide_vol.png	1280	0	none
-9	2	1 + 9	10	math	10	0	Thorn	art/bg_camp_wide_vol.png	1280	0	none
-9	3	cap	cap	word	10	0	Ember	art/bg_camp_wide_vol.png	1280	0	none
-9	4	2 + 7	9	math	10	0	Mouse	art/bg_camp_wide_vol.png	1280	0	none
-9	5	ant	ant	word	10	0	Midnight	art/bg_camp_wide_vol.png	1280	0	none
-10	1	4 + 6	10	math	10	0	Hazel	art/bg_camp_wide_vol.png	1440	0	none
-10	2	bag	bag	word	10	0	Fox Cub	art/bg_camp_wide_vol.png	1440	0	none
-10	3	3 + 7	10	math	10	0	Frost	art/bg_camp_wide_vol.png	1440	0	none
-10	4	arm	arm	word	10	0	Bug	art/bg_camp_wide_vol.png	1440	0	none
-10	5	1 + 8	9	math	10	0	Thorn	art/bg_camp_wide_vol.png	1440	0	none
-11	1	dry	dry	word	10	0	Ember	art/bg_camp_wide_vol.png	1600	0	none
-11	2	4 - 1	3	math	10	0	Mouse	art/bg_camp_wide_vol.png	1600	0	none
-11	3	bee	bee	word	10	0	Midnight	art/bg_camp_wide_vol.png	1600	0	none
-11	4	5 - 2	3	math	10	0	Hazel	art/bg_camp_wide_vol.png	1600	0	none
-11	5	fly	fly	word	10	0	Fox Cub	art/bg_camp_wide_vol.png	1600	0	none
-12	1	7 - 3	4	math	10	0	Frost	art/bg_camp_wide_vol.png	1760	0	none
-12	2	cry	cry	word	10	0	Bug	art/bg_camp_wide_vol.png	1760	0	none
-12	3	8 - 6	2	math	10	0	Thorn	art/bg_camp_wide_vol.png	1760	0	none
-12	4	shy	shy	word	10	0	Ember	art/bg_camp_wide_vol.png	1760	0	none
-12	5	9 - 1	8	math	10	0	Mouse	art/bg_camp_wide_vol.png	1760	0	none
-13	1	9 - 2	7	math	10	0	Midnight	art/bg_camp_wide_vol.png	1920	0	none
-13	2	hut	hut	word	6	1	Hazel	art/bg_camp_wide_vol.png	1920	0	none
-13	3	ink	ink	word	6	1	Fox Cub	art/bg_camp_wide_vol.png	1920	0	none
-13	4	oak	oak	word	6	1	Frost	art/bg_camp_wide_vol.png	1920	0	none
-13	5	3 + 8	11	math	10	0	Bug	art/bg_camp_wide_vol.png	1920	0	none
-14	1	5 + 7	12	math	10	0	Thorn	art/bg_camp_wide_vol.png	0	1	none
-14	2	the	the	word	10	0	Ember	art/bg_camp_wide_vol.png	0	1	none
-14	3	6 + 6	12	math	10	0	Mouse	art/bg_camp_wide_vol.png	0	1	none
-14	4	sky	sky	word	10	0	Midnight	art/bg_camp_wide_vol.png	0	1	none
-14	5	4 + 9	13	math	10	0	Hazel	art/bg_camp_wide_vol.png	0	1	none
-15	1	try	try	word	10	0	Fox Cub	art/bg_camp_wide_vol.png	160	1	none
-15	2	7 + 8	15	math	10	0	Frost	art/bg_camp_wide_vol.png	160	1	none
-15	3	she	she	word	10	0	Bug	art/bg_camp_wide_vol.png	160	1	none
-15	4	5 + 9	14	math	10	0	Thorn	art/bg_camp_wide_vol.png	160	1	none
-15	5	sea	sea	word	10	0	Ember	art/bg_camp_wide_vol.png	160	1	none
-16	1	11 - 2	9	math	12	0	Mouse	art/bg_camp_wide_vol.png	320	1	none
-16	2	card	card	word	12	0	Midnight	art/bg_camp_wide_vol.png	320	1	none
-16	3	12 - 3	9	math	12	0	Hazel	art/bg_camp_wide_vol.png	320	1	none
-16	4	blue	blue	word	12	0	Fox Cub	art/bg_camp_wide_vol.png	320	1	none
-16	5	13 - 4	9	math	12	0	Frost	art/bg_camp_wide_vol.png	320	1	none
-17	1	bone	bone	word	12	0	Bug	art/bg_camp_wide_vol.png	480	1	none
-17	2	14 - 5	9	math	12	0	Thorn	art/bg_camp_wide_vol.png	480	1	none
-17	3	bear	bear	word	12	0	Ember	art/bg_camp_wide_vol.png	480	1	none
-17	4	15 - 6	9	math	12	0	Mouse	art/bg_camp_wide_vol.png	480	1	none
-17	5	cake	cake	word	12	0	Midnight	art/bg_camp_wide_vol.png	480	1	none
-18	1	16 - 7	9	math	12	0	Hazel	art/bg_camp_wide_vol.png	640	1	none
-18	2	owl	owl	word	6	1	Fox Cub	art/bg_camp_wide_vol.png	640	1	none
-18	3	pea	pea	word	6	1	Frost	art/bg_camp_wide_vol.png	640	1	none
-18	4	rug	rug	word	6	1	Bug	art/bg_camp_wide_vol.png	640	1	none
-18	5	17 - 8	9	math	12	0	Thorn	art/bg_camp_wide_vol.png	640	1	none
-19	1	ball	ball	word	12	0	Ember	art/bg_camp_wide_vol.png	800	1	none
-19	2	18 - 9	9	math	12	0	Mouse	art/bg_camp_wide_vol.png	800	1	none
-19	3	cave	cave	word	12	0	Midnight	art/bg_camp_wide_vol.png	800	1	none
-19	4	10 + 10	20	math	12	0	Hazel	art/bg_camp_wide_vol.png	800	1	none
-19	5	boat	boat	word	12	0	Fox Cub	art/bg_camp_wide_vol.png	800	1	none
-20	1	19 - 2	17	math	12	0	Frost	art/bg_camp_wide_vol.png	960	1	none
-20	2	bird	bird	word	12	0	Bug	art/bg_camp_wide_vol.png	960	1	none
-20	3	20 - 3	17	math	12	0	Thorn	art/bg_camp_wide_vol.png	960	1	none
-20	4	camp	camp	word	12	0	Ember	art/bg_camp_wide_vol.png	960	1	none
-20	5	11 + 9	20	math	12	0	Mouse	art/bg_camp_wide_vol.png	960	1	none
-21	1	crab	crab	word	12	0	Midnight	art/bg_camp_wide_vol.png	1120	1	none
-21	2	12 + 6	18	math	12	0	Hazel	art/bg_camp_wide_vol.png	1120	1	none
-21	3	dark	dark	word	12	0	Fox Cub	art/bg_camp_wide_vol.png	1120	1	none
-21	4	21 + 5	26	math	12	0	Frost	art/bg_camp_wide_vol.png	1120	1	none
-21	5	cold	cold	word	12	0	Bug	art/bg_camp_wide_vol.png	1120	1	none
-22	1	20 + 9	29	math	12	0	Thorn	art/bg_camp_wide_vol.png	1280	1	none
-22	2	coat	coat	word	12	0	Ember	art/bg_camp_wide_vol.png	1280	1	none
-22	3	30 + 8	38	math	12	0	Mouse	art/bg_camp_wide_vol.png	1280	1	none
-22	4	claw	claw	word	12	0	Midnight	art/bg_camp_wide_vol.png	1280	1	none
-22	5	41 + 4	45	math	12	0	Hazel	art/bg_camp_wide_vol.png	1280	1	none
-23	1	42 + 7	49	math	12	0	Fox Cub	art/bg_camp_wide_vol.png	1440	1	none
-23	2	tin	tin	word	6	1	Frost	art/bg_camp_wide_vol.png	1440	1	none
-23	3	wig	wig	word	6	1	Bug	art/bg_camp_wide_vol.png	1440	1	none
-23	4	zoo	zoo	word	6	1	Thorn	art/bg_camp_wide_vol.png	1440	1	none
-23	5	54 + 3	57	math	12	0	Ember	art/bg_camp_wide_vol.png	1440	1	none
-24	1	62 + 2	64	math	12	0	Mouse	art/bg_camp_wide_vol.png	1600	1	none
-24	2	cook	cook	word	12	0	Midnight	art/bg_camp_wide_vol.png	1600	1	none
-24	3	60 + 9	69	math	12	0	Hazel	art/bg_camp_wide_vol.png	1600	1	none
-24	4	dice	dice	word	12	0	Fox Cub	art/bg_camp_wide_vol.png	1600	1	none
-24	5	70 + 7	77	math	12	0	Frost	art/bg_camp_wide_vol.png	1600	1	none
-25	1	deer	deer	word	12	0	Bug	art/bg_camp_wide_vol.png	1760	1	none
-25	2	80 + 3	83	math	12	0	Thorn	art/bg_camp_wide_vol.png	1760	1	none
-25	3	desk	desk	word	12	0	Ember	art/bg_camp_wide_vol.png	1760	1	none
-25	4	82 + 6	88	math	12	0	Mouse	art/bg_camp_wide_vol.png	1760	1	none
-25	5	corn	corn	word	12	0	Midnight	art/bg_camp_wide_vol.png	1760	1	none
-26	1	11 + 25	36	math	14	0	Hazel	art/bg_camp_wide_vol.png	1920	1	none
-26	2	fire	fire	word	12	0	Fox Cub	art/bg_camp_wide_vol.png	1920	1	none
-26	3	12 + 35	47	math	14	0	Frost	art/bg_camp_wide_vol.png	1920	1	none
-26	4	five	five	word	12	0	Bug	art/bg_camp_wide_vol.png	1920	1	none
-26	5	13 + 43	56	math	14	0	Thorn	art/bg_camp_wide_vol.png	1920	1	none
-27	1	door	door	word	12	0	Ember	art/bg_forest_wide.png	0	0	none
-27	2	21 + 42	63	math	14	0	Mouse	art/bg_forest_wide.png	0	0	none
-27	3	fork	fork	word	12	0	Midnight	art/bg_forest_wide.png	0	0	none
-27	4	14 + 54	68	math	14	0	Hazel	art/bg_forest_wide.png	0	0	none
-27	5	doll	doll	word	12	0	Fox Cub	art/bg_forest_wide.png	0	0	none
-28	1	22 + 52	74	math	14	0	Frost	art/bg_forest_wide.png	160	0	none
-28	2	jump	jump	word	7	1	Bug	art/bg_forest_wide.png	160	0	none
-28	3	kite	kite	word	7	1	Thorn	art/bg_forest_wide.png	160	0	none
-28	4	lamp	lamp	word	7	1	Ember	art/bg_forest_wide.png	160	0	none
-28	5	15 + 63	78	math	14	0	Mouse	art/bg_forest_wide.png	160	0	none
-29	1	duck	duck	word	12	0	Midnight	art/bg_forest_wide.png	320	0	none
-29	2	23 + 60	83	math	14	0	Hazel	art/bg_forest_wide.png	320	0	none
-29	3	fast	fast	word	12	0	Fox Cub	art/bg_forest_wide.png	320	0	none
-29	4	16 + 71	87	math	14	0	Frost	art/bg_forest_wide.png	320	0	none
-29	5	dust	dust	word	12	0	Bug	art/bg_forest_wide.png	320	0	none
-30	1	17 + 72	89	math	14	0	Thorn	art/bg_forest_wide.png	480	0	none
-30	2	face	face	word	12	0	Ember	art/bg_forest_wide.png	480	0	none
-30	3	20 + 75	95	math	14	0	Mouse	art/bg_forest_wide.png	480	0	none
-30	4	farm	farm	word	12	0	Midnight	art/bg_forest_wide.png	480	0	none
-30	5	24 + 74	98	math	14	0	Hazel	art/bg_forest_wide.png	480	0	none
-31	1	melon	melon	word	14	0	Fox Cub	art/bg_forest_wide.png	640	0	none
-31	2	34 - 11	23	math	14	0	Frost	art/bg_forest_wide.png	640	0	none
-31	3	lemon	lemon	word	14	0	Bug	art/bg_forest_wide.png	640	0	none
-31	4	46 - 12	34	math	14	0	Thorn	art/bg_forest_wide.png	640	0	none
-31	5	peach	peach	word	14	0	Ember	art/bg_forest_wide.png	640	0	none
-32	1	55 - 13	42	math	14	0	Mouse	art/bg_forest_wide.png	800	0	none
-32	2	grape	grape	word	14	0	Midnight	art/bg_forest_wide.png	800	0	none
-32	3	62 - 20	42	math	14	0	Hazel	art/bg_forest_wide.png	800	0	none
-32	4	mouse	mouse	word	14	0	Fox Cub	art/bg_forest_wide.png	800	0	none
-32	5	68 - 14	54	math	14	0	Frost	art/bg_forest_wide.png	800	0	none
-33	1	74 - 21	53	math	14	0	Bug	art/bg_forest_wide.png	960	0	none
-33	2	nest	nest	word	7	1	Thorn	art/bg_forest_wide.png	960	0	none
-33	3	pond	pond	word	7	1	Ember	art/bg_forest_wide.png	960	0	none
-33	4	rope	rope	word	7	1	Mouse	art/bg_forest_wide.png	960	0	none
-33	5	78 - 15	63	math	14	0	Midnight	art/bg_forest_wide.png	960	0	none
-34	1	84 - 22	62	math	14	0	Hazel	art/bg_forest_wide.png	1120	0	none
-34	2	water	water	word	14	0	Fox Cub	art/bg_forest_wide.png	1120	0	none
-34	3	87 - 16	71	math	14	0	Frost	art/bg_forest_wide.png	1120	0	none
-34	4	apple	apple	word	14	0	Bug	art/bg_forest_wide.png	1120	0	none
-34	5	91 - 30	61	math	14	0	Thorn	art/bg_forest_wide.png	1120	0	none
-35	1	house	house	word	14	0	Ember	art/bg_forest_wide.png	1280	0	none
-35	2	96 - 23	73	math	14	0	Mouse	art/bg_forest_wide.png	1280	0	none
-35	3	mango	mango	word	14	0	Midnight	art/bg_forest_wide.png	1280	0	none
-35	4	98 - 17	81	math	14	0	Hazel	art/bg_forest_wide.png	1280	0	none
-35	5	bread	bread	word	14	0	Fox Cub	art/bg_forest_wide.png	1280	0	none
-36	1	15 + 27	42	math	16	0	Frost	art/bg_forest_wide.png	1440	0	none
-36	2	stone	stone	word	14	0	Bug	art/bg_forest_wide.png	1440	0	none
-36	3	16 + 36	52	math	16	0	Thorn	art/bg_forest_wide.png	1440	0	none
-36	4	river	river	word	14	0	Ember	art/bg_forest_wide.png	1440	0	none
-36	5	17 + 43	60	math	16	0	Mouse	art/bg_forest_wide.png	1440	0	none
-37	1	cloudy	cloudy	word	16	0	Midnight	art/bg_forest_wide.png	1600	0	none
-37	2	18 + 46	64	math	16	0	Hazel	art/bg_forest_wide.png	1600	0	none
-37	3	beach	beach	word	14	0	Fox Cub	art/bg_forest_wide.png	1600	0	none
-37	4	19 + 52	71	math	16	0	Frost	art/bg_forest_wide.png	1600	0	none
-37	5	stormy	stormy	word	16	0	Bug	art/bg_forest_wide.png	1600	0	none
-38	1	25 + 49	74	math	16	0	Thorn	art/bg_forest_wide.png	1760	0	none
-38	2	sock	sock	word	7	1	Ember	art/bg_forest_wide.png	1760	0	none
-38	3	tent	tent	word	7	1	Mouse	art/bg_forest_wide.png	1760	0	none
-38	4	vest	vest	word	7	1	Midnight	art/bg_forest_wide.png	1760	0	none
-38	5	21 + 59	80	math	16	0	Hazel	art/bg_forest_wide.png	1760	0	none
-39	1	leafy	leafy	word	14	0	Fox Cub	art/bg_forest_wide.png	1920	0	none
-39	2	24 + 58	82	math	16	0	Frost	art/bg_forest_wide.png	1920	0	none
-39	3	windy	windy	word	14	0	Bug	art/bg_forest_wide.png	1920	0	none
-39	4	29 + 57	86	math	16	0	Thorn	art/bg_forest_wide.png	1920	0	none
-39	5	rainy	rainy	word	14	0	Ember	art/bg_forest_wide.png	1920	0	none
-40	1	22 + 69	91	math	16	0	Mouse	art/bg_forest_wide.png	0	1	none
-40	2	grassy	grassy	word	16	0	Midnight	art/bg_forest_wide.png	0	1	none
-40	3	26 + 67	93	math	16	0	Hazel	art/bg_forest_wide.png	0	1	none
-40	4	snowy	snowy	word	14	0	Fox Cub	art/bg_forest_wide.png	0	1	none
-40	5	39 + 56	95	math	16	0	Frost	art/bg_forest_wide.png	0	1	none
-41	1	a cup	a cup	word	22	0	Bug	art/bg_forest_wide.png	160	1	none
-41	2	32 - 13	19	math	16	0	Thorn	art/bg_forest_wide.png	160	1	none
-41	3	hot sun	hot sun	word	24	0	Ember	art/bg_forest_wide.png	160	1	none
-41	4	44 - 15	29	math	16	0	Mouse	art/bg_forest_wide.png	160	1	none
-41	5	red hat	red hat	word	24	0	Midnight	art/bg_forest_wide.png	160	1	none
-42	1	52 - 14	38	math	16	0	Hazel	art/bg_forest_wide.png	320	1	none
-42	2	the fox	the fox	word	24	0	Fox Cub	art/bg_forest_wide.png	320	1	none
-42	3	61 - 12	49	math	16	0	Frost	art/bg_forest_wide.png	320	1	none
-42	4	a cat	a cat	word	22	0	Bug	art/bg_forest_wide.png	320	1	none
-42	5	65 - 16	49	math	16	0	Thorn	art/bg_forest_wide.png	320	1	none
-43	1	71 - 17	54	math	16	0	Ember	art/bg_forest_wide.png	480	1	none
-43	2	wolf	wolf	word	7	1	Mouse	art/bg_forest_wide.png	480	1	none
-43	3	yard	yard	word	7	1	Midnight	art/bg_forest_wide.png	480	1	none
-43	4	bell	bell	word	7	1	Hazel	art/bg_forest_wide.png	480	1	none
-43	5	75 - 18	57	math	16	0	Fox Cub	art/bg_forest_wide.png	480	1	none
-44	1	81 - 19	62	math	16	0	Frost	art/bg_forest_wide.png	640	1	none
-44	2	my dog	my dog	word	23	0	Bug	art/bg_forest_wide.png	640	1	none
-44	3	84 - 25	59	math	16	0	Thorn	art/bg_forest_wide.png	640	1	none
-44	4	big sun	big sun	word	24	0	Ember	art/bg_forest_wide.png	640	1	none
-44	5	90 - 21	69	math	16	0	Mouse	art/bg_forest_wide.png	640	1	none
-45	1	red bus	red bus	word	24	0	Midnight	art/bg_forest_wide.png	800	1	none
-45	2	92 - 23	69	math	16	0	Hazel	art/bg_forest_wide.png	800	1	none
-45	3	my pen	my pen	word	23	0	Fox Cub	art/bg_forest_wide.png	800	1	none
-45	4	95 - 26	69	math	16	0	Frost	art/bg_forest_wide.png	800	1	none
-45	5	the bug	the bug	word	24	0	Bug	art/bg_forest_wide.png	800	1	none
-46	1	2 × 3	6	math	12	0	Thorn	art/bg_forest_wide.png	960	1	none
-46	2	a bee	a bee	word	22	0	Ember	art/bg_forest_wide.png	960	1	none
-46	3	2 × 5	10	math	12	0	Mouse	art/bg_forest_wide.png	960	1	none
-46	4	a dog	a dog	word	22	0	Midnight	art/bg_forest_wide.png	960	1	none
-46	5	2 × 7	14	math	12	0	Hazel	art/bg_forest_wide.png	960	1	none
-47	1	a bug	a bug	word	22	0	Fox Cub	art/bg_forest_wide.png	1120	1	none
-47	2	5 × 4	20	math	12	0	Frost	art/bg_forest_wide.png	1120	1	none
-47	3	my cat	my cat	word	23	0	Bug	art/bg_forest_wide.png	1120	1	none
-47	4	10 × 2	20	math	12	0	Thorn	art/bg_forest_wide.png	1120	1	none
-47	5	my cup	my cup	word	23	0	Ember	art/bg_forest_wide.png	1120	1	none
-48	1	10 × 3	30	math	12	0	Mouse	art/bg_forest_wide.png	1280	1	none
-48	2	drum	drum	word	7	1	Midnight	art/bg_forest_wide.png	1280	1	none
-48	3	flag	flag	word	7	1	Hazel	art/bg_forest_wide.png	1280	1	none
-48	4	goat	goat	word	7	1	Fox Cub	art/bg_forest_wide.png	1280	1	none
-48	5	5 × 6	30	math	12	0	Frost	art/bg_forest_wide.png	1280	1	none
-49	1	a hen	a hen	word	22	0	Bug	art/bg_forest_wide.png	1440	1	none
-49	2	10 × 4	40	math	12	0	Thorn	art/bg_forest_wide.png	1440	1	none
-49	3	my hat	my hat	word	23	0	Ember	art/bg_forest_wide.png	1440	1	none
-49	4	5 × 9	45	math	12	0	Mouse	art/bg_forest_wide.png	1440	1	none
-49	5	my map	my map	word	23	0	Midnight	art/bg_forest_wide.png	1440	1	none
-50	1	10 × 6	60	math	12	0	Hazel	art/bg_forest_wide.png	1600	1	none
-50	2	a fox	a fox	word	22	0	Fox Cub	art/bg_forest_wide.png	1600	1	none
-50	3	10 × 8	80	math	12	0	Frost	art/bg_forest_wide.png	1600	1	none
-50	4	a pig	a pig	word	22	0	Bug	art/bg_forest_wide.png	1600	1	none
-50	5	10 × 11	110	math	12	0	Thorn	art/bg_forest_wide.png	1600	1	none
-51	1	the sun	the sun	word	24	0	Ember	art/bg_forest_wide.png	1760	1	none
-51	2	3 × 2	6	math	12	0	Mouse	art/bg_forest_wide.png	1760	1	none
-51	3	my book	my book	word	24	0	Midnight	art/bg_forest_wide.png	1760	1	none
-51	4	4 × 2	8	math	12	0	Hazel	art/bg_forest_wide.png	1760	1	none
-51	5	the cat	the cat	word	24	0	Fox Cub	art/bg_forest_wide.png	1760	1	none
-52	1	3 × 5	15	math	12	0	Frost	art/bg_forest_wide.png	1920	1	none
-52	2	the bee	the bee	word	24	0	Bug	art/bg_forest_wide.png	1920	1	none
-52	3	4 × 4	16	math	12	0	Thorn	art/bg_forest_wide.png	1920	1	none
-52	4	my bag	my bag	word	23	0	Ember	art/bg_forest_wide.png	1920	1	none
-52	5	3 × 7	21	math	12	0	Mouse	art/bg_forest_wide.png	1920	1	none
-53	1	3 × 8	24	math	12	0	Midnight	art/bg_camp_wide.png	0	0	none
-53	2	hand	hand	word	7	1	Hazel	art/bg_camp_wide.png	0	0	none
-53	3	king	king	word	7	1	Fox Cub	art/bg_camp_wide.png	0	0	none
-53	4	lion	lion	word	7	1	Frost	art/bg_camp_wide.png	0	0	none
-53	5	4 × 6	24	math	12	0	Bug	art/bg_camp_wide.png	0	0	none
-54	1	3 × 9	27	math	12	0	Thorn	art/bg_camp_wide.png	160	0	none
-54	2	my dad	my dad	word	23	0	Ember	art/bg_camp_wide.png	160	0	none
-54	3	4 × 8	32	math	12	0	Mouse	art/bg_camp_wide.png	160	0	none
-54	4	the hen	the hen	word	24	0	Midnight	art/bg_camp_wide.png	160	0	none
-54	5	3 × 12	36	math	12	0	Hazel	art/bg_camp_wide.png	160	0	none
-55	1	the pig	the pig	word	24	0	Fox Cub	art/bg_camp_wide.png	320	0	none
-55	2	4 × 10	40	math	12	0	Frost	art/bg_camp_wide.png	320	0	none
-55	3	my mum	my mum	word	23	0	Bug	art/bg_camp_wide.png	320	0	none
-55	4	4 × 11	44	math	12	0	Thorn	art/bg_camp_wide.png	320	0	none
-55	5	the dog	the dog	word	24	0	Ember	art/bg_camp_wide.png	320	0	none
-56	1	6 × 2	12	math	12	0	Mouse	art/bg_camp_wide.png	480	0	none
-56	2	sister	sister	word	16	0	Midnight	art/bg_camp_wide.png	480	0	none
-56	3	7 × 3	21	math	12	0	Hazel	art/bg_camp_wide.png	480	0	none
-56	4	mother	mother	word	16	0	Fox Cub	art/bg_camp_wide.png	480	0	none
-56	5	6 × 4	24	math	12	0	Frost	art/bg_camp_wide.png	480	0	none
-57	1	father	father	word	16	0	Bug	art/bg_camp_wide.png	640	0	none
-57	2	6 × 5	30	math	12	0	Thorn	art/bg_camp_wide.png	640	0	none
-57	3	brother	brother	word	18	0	Ember	art/bg_camp_wide.png	640	0	none
-57	4	7 × 5	35	math	12	0	Mouse	art/bg_camp_wide.png	640	0	none
-57	5	pencil	pencil	word	16	0	Midnight	art/bg_camp_wide.png	640	0	none
-58	1	6 × 8	48	math	12	0	Hazel	art/bg_camp_wide.png	800	0	none
-58	2	frog	frog	word	8	1	Fox Cub	art/bg_camp_wide.png	800	0	none
-58	3	moon	moon	word	8	1	Frost	art/bg_camp_wide.png	800	0	none
-58	4	nose	nose	word	8	1	Bug	art/bg_camp_wide.png	800	0	none
-58	5	7 × 7	49	math	12	0	Thorn	art/bg_camp_wide.png	800	0	none
-59	1	friend	friend	word	16	0	Ember	art/bg_camp_wide.png	960	0	none
-59	2	6 × 9	54	math	12	0	Mouse	art/bg_camp_wide.png	960	0	none
-59	3	candle	candle	word	16	0	Midnight	art/bg_camp_wide.png	960	0	none
-59	4	6 × 10	60	math	12	0	Hazel	art/bg_camp_wide.png	960	0	none
-59	5	family	family	word	16	0	Fox Cub	art/bg_camp_wide.png	960	0	none
-60	1	7 × 9	63	math	12	0	Frost	art/bg_camp_wide.png	1120	0	none
-60	2	cousin	cousin	word	16	0	Bug	art/bg_camp_wide.png	1120	0	none
-60	3	6 × 12	72	math	12	0	Thorn	art/bg_camp_wide.png	1120	0	none
-60	4	school	school	word	16	0	Ember	art/bg_camp_wide.png	1120	0	none
-60	5	7 × 12	84	math	12	0	Mouse	art/bg_camp_wide.png	1120	0	none
-61	1	tomorrow	tomorrow	word	20	0	Midnight	art/bg_camp_wide.png	1280	0	none
-61	2	8 × 2	16	math	12	0	Hazel	art/bg_camp_wide.png	1280	0	none
-61	3	tuesday	tuesday	word	18	0	Fox Cub	art/bg_camp_wide.png	1280	0	none
-61	4	9 × 3	27	math	12	0	Frost	art/bg_camp_wide.png	1280	0	none
-61	5	weekend	weekend	word	18	0	Bug	art/bg_camp_wide.png	1280	0	none
-62	1	8 × 4	32	math	12	0	Thorn	art/bg_camp_wide.png	1440	0	none
-62	2	evening	evening	word	18	0	Ember	art/bg_camp_wide.png	1440	0	none
-62	3	8 × 5	40	math	12	0	Mouse	art/bg_camp_wide.png	1440	0	none
-62	4	monday	monday	word	16	0	Midnight	art/bg_camp_wide.png	1440	0	none
-62	5	9 × 5	45	math	12	0	Hazel	art/bg_camp_wide.png	1440	0	none
-63	1	9 × 6	54	math	12	0	Fox Cub	art/bg_camp_wide.png	1600	0	none
-63	2	pear	pear	word	8	1	Frost	art/bg_camp_wide.png	1600	0	none
-63	3	rain	rain	word	8	1	Bug	art/bg_camp_wide.png	1600	0	none
-63	4	star	star	word	8	1	Thorn	art/bg_camp_wide.png	1600	0	none
-63	5	9 × 7	63	math	12	0	Ember	art/bg_camp_wide.png	1600	0	none
-64	1	8 × 10	80	math	12	0	Mouse	art/bg_camp_wide.png	1760	0	none
-64	2	morning	morning	word	18	0	Midnight	art/bg_camp_wide.png	1760	0	none
-64	3	8 × 9	72	math	12	0	Hazel	art/bg_camp_wide.png	1760	0	none
-64	4	holiday	holiday	word	18	0	Fox Cub	art/bg_camp_wide.png	1760	0	none
-64	5	8 × 11	88	math	12	0	Frost	art/bg_camp_wide.png	1760	0	none
-65	1	today	today	word	14	0	Bug	art/bg_camp_wide.png	1920	0	none
-65	2	9 × 10	90	math	12	0	Thorn	art/bg_camp_wide.png	1920	0	none
-65	3	sunday	sunday	word	16	0	Ember	art/bg_camp_wide.png	1920	0	none
-65	4	8 × 12	96	math	12	0	Mouse	art/bg_camp_wide.png	1920	0	none
-65	5	friday	friday	word	16	0	Midnight	art/bg_camp_wide.png	1920	0	none
-66	1	2 × 4	8	math	15	0	Hazel	art/bg_camp_wide.png	0	1	none
-66	2	twenty	twenty	word	16	0	Fox Cub	art/bg_camp_wide.png	0	1	none
-66	3	3 × 3	9	math	15	0	Frost	art/bg_camp_wide.png	0	1	none
-66	4	sixty	sixty	word	14	0	Bug	art/bg_camp_wide.png	0	1	none
-66	5	2 × 8	16	math	15	0	Thorn	art/bg_camp_wide.png	0	1	none
-67	1	seventy	seventy	word	18	0	Ember	art/bg_camp_wide.png	160	1	none
-67	2	4 × 5	20	math	15	0	Mouse	art/bg_camp_wide.png	160	1	none
-67	3	eleven	eleven	word	16	0	Midnight	art/bg_camp_wide.png	160	1	none
-67	4	5 × 5	25	math	15	0	Hazel	art/bg_camp_wide.png	160	1	none
-67	5	fifty	fifty	word	14	0	Fox Cub	art/bg_camp_wide.png	160	1	none
-68	1	4 × 7	28	math	15	0	Frost	art/bg_camp_wide.png	320	1	none
-68	2	tree	tree	word	8	1	Bug	art/bg_camp_wide.png	320	1	none
-68	3	wind	wind	word	8	1	Thorn	art/bg_camp_wide.png	320	1	none
-68	4	book	book	word	8	1	Ember	art/bg_camp_wide.png	320	1	none
-68	5	6 × 6	36	math	15	0	Mouse	art/bg_camp_wide.png	320	1	none
-69	1	ninety	ninety	word	16	0	Midnight	art/bg_camp_wide.png	480	1	none
-69	2	6 × 7	42	math	15	0	Hazel	art/bg_camp_wide.png	480	1	none
-69	3	eighty	eighty	word	16	0	Fox Cub	art/bg_camp_wide.png	480	1	none
-69	4	10 × 5	50	math	15	0	Frost	art/bg_camp_wide.png	480	1	none
-69	5	thirty	thirty	word	16	0	Bug	art/bg_camp_wide.png	480	1	none
-70	1	7 × 8	56	math	15	0	Thorn	art/bg_camp_wide.png	640	1	none
-70	2	forty	forty	word	14	0	Ember	art/bg_camp_wide.png	640	1	none
-70	3	8 × 8	64	math	15	0	Mouse	art/bg_camp_wide.png	640	1	none
-70	4	twelve	twelve	word	16	0	Midnight	art/bg_camp_wide.png	640	1	none
-70	5	9 × 9	81	math	15	0	Hazel	art/bg_camp_wide.png	640	1	none
-71	1	monkey	monkey	word	16	0	Fox Cub	art/bg_camp_wide.png	800	1	none
-71	2	2 + 2 + 6	10	math	18	0	Frost	art/bg_camp_wide.png	800	1	none
-71	3	orange	orange	word	16	0	Bug	art/bg_camp_wide.png	800	1	none
-71	4	3 + 4 + 5	12	math	18	0	Thorn	art/bg_camp_wide.png	800	1	none
-71	5	spider	spider	word	16	0	Ember	art/bg_camp_wide.png	800	1	none
-72	1	7 + 7 - 7	7	math	18	0	Mouse	art/bg_camp_wide.png	960	1	none
-72	2	banana	banana	word	16	0	Midnight	art/bg_camp_wide.png	960	1	none
-72	3	8 + 8 - 8	8	math	18	0	Hazel	art/bg_camp_wide.png	960	1	none
-72	4	donkey	donkey	word	16	0	Fox Cub	art/bg_camp_wide.png	960	1	none
-72	5	9 + 9 - 9	9	math	18	0	Frost	art/bg_camp_wide.png	960	1	none
-73	1	10 + 6 - 3	13	math	18	0	Bug	art/bg_camp_wide.png	1120	1	none
-73	2	fish	fish	word	8	1	Thorn	art/bg_camp_wide.png	1120	1	none
-73	3	milk	milk	word	8	1	Ember	art/bg_camp_wide.png	1120	1	none
-73	4	snow	snow	word	8	1	Mouse	art/bg_camp_wide.png	1120	1	none
-73	5	12 + 5 - 4	13	math	18	0	Midnight	art/bg_camp_wide.png	1120	1	none
-74	1	11 + 11 - 2	20	math	18	0	Hazel	art/bg_camp_wide.png	1280	1	none
-74	2	rabbit	rabbit	word	16	0	Fox Cub	art/bg_camp_wide.png	1280	1	none
-74	3	13 + 6 - 3	16	math	18	0	Frost	art/bg_camp_wide.png	1280	1	none
-74	4	purple	purple	word	16	0	Bug	art/bg_camp_wide.png	1280	1	none
-74	5	10 + 10 - 4	16	math	18	0	Thorn	art/bg_camp_wide.png	1280	1	none
-75	1	kitten	kitten	word	16	0	Ember	art/bg_camp_wide.png	1440	1	none
-75	2	15 + 5 - 5	15	math	18	0	Mouse	art/bg_camp_wide.png	1440	1	none
-75	3	turtle	turtle	word	16	0	Midnight	art/bg_camp_wide.png	1440	1	none
-75	4	14 + 11 - 2	23	math	18	0	Hazel	art/bg_camp_wide.png	1440	1	none
-75	5	turkey	turkey	word	16	0	Fox Cub	art/bg_camp_wide.png	1440	1	none
-76	1	11 - ? = 2	9	math	18	0	Frost	art/bg_camp_wide.png	1600	1	none
-76	2	seahorse	seahorse	word	20	0	Bug	art/bg_camp_wide.png	1600	1	none
-76	3	10 + ? = 14	4	math	18	0	Thorn	art/bg_camp_wide.png	1600	1	none
-76	4	giraffe	giraffe	word	18	0	Ember	art/bg_camp_wide.png	1600	1	none
-76	5	12 + ? = 17	5	math	18	0	Mouse	art/bg_camp_wide.png	1600	1	none
-77	1	hamster	hamster	word	18	0	Midnight	art/bg_camp_wide.png	1760	1	none
-77	2	13 + ? = 19	6	math	18	0	Hazel	art/bg_camp_wide.png	1760	1	none
-77	3	peacock	peacock	word	18	0	Fox Cub	art/bg_camp_wide.png	1760	1	none
-77	4	15 + ? = 20	5	math	18	0	Frost	art/bg_camp_wide.png	1760	1	none
-77	5	penguin	penguin	word	18	0	Bug	art/bg_camp_wide.png	1760	1	none
-78	1	16 + ? = 22	6	math	18	0	Thorn	art/bg_camp_wide.png	1920	1	none
-78	2	candy	candy	word	8	1	Ember	art/bg_camp_wide.png	1920	1	none
-78	3	kitty	kitty	word	8	1	Mouse	art/bg_camp_wide.png	1920	1	none
-78	4	puppy	puppy	word	8	1	Midnight	art/bg_camp_wide.png	1920	1	none
-78	5	18 + ? = 24	6	math	18	0	Hazel	art/bg_camp_wide.png	1920	1	none
-79	1	ostrich	ostrich	word	18	0	Fox Cub	art/bg_creek.png	0	0	none
-79	2	21 + ? = 25	4	math	18	0	Frost	art/bg_creek.png	0	0	none
-79	3	dolphin	dolphin	word	18	0	Bug	art/bg_creek.png	0	0	none
-79	4	23 + ? = 26	3	math	18	0	Thorn	art/bg_creek.png	0	0	none
-79	5	rainbow	rainbow	word	18	0	Ember	art/bg_creek.png	0	0	none
-80	1	28 - ? = 3	25	math	18	0	Mouse	art/bg_creek.png	0	1	none
-80	2	octopus	octopus	word	18	0	Midnight	art/bg_creek.png	0	1	none
-80	3	27 + ? = 29	2	math	18	0	Hazel	art/bg_creek.png	0	1	none
-80	4	leopard	leopard	word	18	0	Fox Cub	art/bg_creek.png	0	1	none
-80	5	30 - ? = 4	26	math	18	0	Frost	art/bg_creek.png	0	1	none
-81	1	little mouse	little mouse	word	29	0	Bug	art/bg_camp.png	0	0	none
-81	2	2 × ? = 8	4	math	20	0	Thorn	art/bg_camp.png	0	0	none
-81	3	small spider	small spider	word	29	0	Ember	art/bg_camp.png	0	0	none
-81	4	3 × ? = 12	4	math	20	0	Mouse	art/bg_camp.png	0	0	none
-81	5	silver moon	silver moon	word	28	0	Midnight	art/bg_camp.png	0	0	none
-82	1	5 × ? = 15	3	math	20	0	Hazel	art/bg_camp.png	0	1	none
-82	2	yellow banana	yellow banana	word	30	0	Fox Cub	art/bg_camp.png	0	1	none
-82	3	6 × ? = 18	3	math	20	0	Frost	art/bg_camp.png	0	1	none
-82	4	purple grapes	purple grapes	word	30	0	Bug	art/bg_camp.png	0	1	none
-82	5	7 × ? = 21	3	math	20	0	Thorn	art/bg_camp.png	0	1	none
-83	1	9 × ? = 27	3	math	20	0	Ember	art/bg_forest.png	0	0	none
-83	2	bunny	bunny	word	8	1	Mouse	art/bg_forest.png	0	0	none
-83	3	zebra	zebra	word	8	1	Midnight	art/bg_forest.png	0	0	none
-83	4	panda	panda	word	8	1	Hazel	art/bg_forest.png	0	0	none
-83	5	4 × ? = 28	7	math	20	0	Fox Cub	art/bg_forest.png	0	0	none
-84	1	4 × ? = 36	9	math	20	0	Frost	art/bg_forest.png	0	1	none
-84	2	pretty flower	pretty flower	word	30	0	Bug	art/bg_forest.png	0	1	none
-84	3	6 × ? = 42	7	math	20	0	Thorn	art/bg_forest.png	0	1	none
-84	4	happy kitten	happy kitten	word	29	0	Ember	art/bg_forest.png	0	1	none
-84	5	5 × ? = 50	10	math	20	0	Mouse	art/bg_forest.png	0	1	none
-85	1	baby rabbit	baby rabbit	word	28	0	Midnight	art/bg_camp_wide_vol.png	0	0	warm
-85	2	7 × ? = 63	9	math	20	0	Hazel	art/bg_camp_wide_vol.png	0	0	warm
-85	3	orange tiger	orange tiger	word	29	0	Fox Cub	art/bg_camp_wide_vol.png	0	0	warm
-85	4	8 × ? = 80	10	math	20	0	Frost	art/bg_camp_wide_vol.png	0	0	warm
-85	5	green turtle	green turtle	word	29	0	Bug	art/bg_camp_wide_vol.png	0	0	warm
-86	1	2 × 2 + 8	12	math	20	0	Thorn	art/bg_camp_wide_vol.png	160	0	warm
-86	2	my warm bed	my warm bed	word	33	0	Ember	art/bg_camp_wide_vol.png	160	0	warm
-86	3	3 × 3 + 7	16	math	20	0	Mouse	art/bg_camp_wide_vol.png	160	0	warm
-86	4	a big cat	a big cat	word	31	0	Midnight	art/bg_camp_wide_vol.png	160	0	warm
-86	5	4 × 4 + 4	20	math	20	0	Hazel	art/bg_camp_wide_vol.png	160	0	warm
-87	1	the big bus	the big bus	word	33	0	Fox Cub	art/bg_camp_wide_vol.png	320	0	warm
-87	2	5 × 5 - 10	15	math	20	0	Frost	art/bg_camp_wide_vol.png	320	0	warm
-87	3	my red hat	my red hat	word	32	0	Bug	art/bg_camp_wide_vol.png	320	0	warm
-87	4	2 × 6 + 12	24	math	20	0	Thorn	art/bg_camp_wide_vol.png	320	0	warm
-87	5	a cute pig	a cute pig	word	32	0	Ember	art/bg_camp_wide_vol.png	320	0	warm
-88	1	3 × 8 - 11	13	math	20	0	Mouse	art/bg_camp_wide_vol.png	480	0	warm
-88	2	tiger	tiger	word	8	1	Midnight	art/bg_camp_wide_vol.png	480	0	warm
-88	3	sunny	sunny	word	8	1	Hazel	art/bg_camp_wide_vol.png	480	0	warm
-88	4	funny	funny	word	8	1	Fox Cub	art/bg_camp_wide_vol.png	480	0	warm
-88	5	5 × 6 - 13	17	math	20	0	Frost	art/bg_camp_wide_vol.png	480	0	warm
-89	1	a red ball	a red ball	word	32	0	Bug	art/bg_camp_wide_vol.png	640	0	warm
-89	2	3 × 7 + 9	30	math	20	0	Thorn	art/bg_camp_wide_vol.png	640	0	warm
-89	3	the hot sun	the hot sun	word	33	0	Ember	art/bg_camp_wide_vol.png	640	0	warm
-89	4	6 × 6 - 14	22	math	20	0	Mouse	art/bg_camp_wide_vol.png	640	0	warm
-89	5	a wet dog	a wet dog	word	31	0	Midnight	art/bg_camp_wide_vol.png	640	0	warm
-90	1	4 × 7 + 12	40	math	20	0	Hazel	art/bg_camp_wide_vol.png	800	0	warm
-90	2	the tall tree	the tall tree	word	35	0	Fox Cub	art/bg_camp_wide_vol.png	800	0	warm
-90	3	5 × 7 + 13	48	math	20	0	Frost	art/bg_camp_wide_vol.png	800	0	warm
-90	4	my blue bag	my blue bag	word	33	0	Bug	art/bg_camp_wide_vol.png	800	0	warm
-90	5	7 × 8 - 10	46	math	20	0	Thorn	art/bg_camp_wide_vol.png	800	0	warm
-91	1	a baby rabbit	a baby rabbit	word	35	0	Ember	art/bg_camp_wide_vol.png	960	0	warm
-91	2	18 + ? = 40	22	math	20	0	Mouse	art/bg_camp_wide_vol.png	960	0	warm
-91	3	the pretty flower	the pretty flower	word	39	0	Midnight	art/bg_camp_wide_vol.png	960	0	warm
-91	4	19 + ? = 48	29	math	20	0	Hazel	art/bg_camp_wide_vol.png	960	0	warm
-91	5	my orange tiger	my orange tiger	word	37	0	Fox Cub	art/bg_camp_wide_vol.png	960	0	warm
-92	1	20 + ? = 54	34	math	20	0	Frost	art/bg_camp_wide_vol.png	1120	0	warm
-92	2	my small spider	my small spider	word	37	0	Bug	art/bg_camp_wide_vol.png	1120	0	warm
-92	3	21 + ? = 59	38	math	20	0	Thorn	art/bg_camp_wide_vol.png	1120	0	warm
-92	4	a happy kitten	a happy kitten	word	36	0	Ember	art/bg_camp_wide_vol.png	1120	0	warm
-92	5	24 + ? = 63	39	math	20	0	Mouse	art/bg_camp_wide_vol.png	1120	0	warm
-93	1	28 + ? = 67	39	math	20	0	Midnight	art/bg_camp_wide_vol.png	1280	0	warm
-93	2	happy	happy	word	8	1	Hazel	art/bg_camp_wide_vol.png	1280	0	warm
-93	3	berry	berry	word	8	1	Fox Cub	art/bg_camp_wide_vol.png	1280	0	warm
-93	4	merry	merry	word	8	1	Frost	art/bg_camp_wide_vol.png	1280	0	warm
-93	5	32 + ? = 71	39	math	20	0	Bug	art/bg_camp_wide_vol.png	1280	0	warm
-94	1	37 + ? = 76	39	math	20	0	Thorn	art/bg_camp_wide_vol.png	1440	0	warm
-94	2	the silver moon	the silver moon	word	37	0	Ember	art/bg_camp_wide_vol.png	1440	0	warm
-94	3	41 + ? = 80	39	math	20	0	Mouse	art/bg_camp_wide_vol.png	1440	0	warm
-94	4	a sleepy kitten	a sleepy kitten	word	37	0	Midnight	art/bg_camp_wide_vol.png	1440	0	warm
-94	5	46 + ? = 85	39	math	20	0	Hazel	art/bg_camp_wide_vol.png	1440	0	warm
-95	1	a yellow banana	a yellow banana	word	37	0	Fox Cub	art/bg_camp_wide_vol.png	1600	0	warm
-95	2	51 + ? = 90	39	math	20	0	Frost	art/bg_camp_wide_vol.png	1600	0	warm
-95	3	the green turtle	the green turtle	word	38	0	Bug	art/bg_camp_wide_vol.png	1600	0	warm
-95	4	57 + ? = 96	39	math	20	0	Thorn	art/bg_camp_wide_vol.png	1600	0	warm
-95	5	my little mouse	my little mouse	word	37	0	Ember	art/bg_camp_wide_vol.png	1600	0	warm
-96	1	11 × 2 + 6	28	math	20	0	Mouse	art/bg_camp_wide_vol.png	1760	0	warm
-96	2	the happy little kitten	the happy little kitten	word	44	0	Midnight	art/bg_camp_wide_vol.png	1760	0	warm
-96	3	12 × 3	36	math	20	0	Hazel	art/bg_camp_wide_vol.png	1760	0	warm
-96	4	the sleepy baby rabbit	the sleepy baby rabbit	word	43	0	Fox Cub	art/bg_camp_wide_vol.png	1760	0	warm
-96	5	12 × ? = 36	3	math	20	0	Frost	art/bg_camp_wide_vol.png	1760	0	warm
-97	1	the warm golden sun	the warm golden sun	word	40	0	Bug	art/bg_camp_wide_vol.png	1920	0	warm
-97	2	11 × 4	44	math	20	0	Thorn	art/bg_camp_wide_vol.png	1920	0	warm
-97	3	my clever little mouse	my clever little mouse	word	43	0	Ember	art/bg_camp_wide_vol.png	1920	0	warm
-97	4	12 × ? = 48	4	math	20	0	Mouse	art/bg_camp_wide_vol.png	1920	0	warm
-97	5	a pretty yellow flower	a pretty yellow flower	word	43	0	Midnight	art/bg_camp_wide_vol.png	1920	0	warm
-98	1	11 × 5	55	math	20	0	Hazel	art/bg_camp_wide_vol.png	0	1	warm
-98	2	jelly	jelly	word	8	1	Fox Cub	art/bg_camp_wide_vol.png	0	1	warm
-98	3	horse	horse	word	8	1	Frost	art/bg_camp_wide_vol.png	0	1	warm
-98	4	sheep	sheep	word	8	1	Bug	art/bg_camp_wide_vol.png	0	1	warm
-98	5	12 × ? = 60	5	math	20	0	Thorn	art/bg_camp_wide_vol.png	0	1	warm
-99	1	a hungry little thorn	a hungry little thorn	word	42	0	Ember	art/bg_camp_wide_vol.png	160	1	warm
-99	2	11 × ? = 66	6	math	20	0	Mouse	art/bg_camp_wide_vol.png	160	1	warm
-99	3	my happy baby kitten	my happy baby kitten	word	41	0	Midnight	art/bg_camp_wide_vol.png	160	1	warm
-99	4	12 × ? = 72	6	math	20	0	Hazel	art/bg_camp_wide_vol.png	160	1	warm
-99	5	the brave orange tiger	the brave orange tiger	word	43	0	Fox Cub	art/bg_camp_wide_vol.png	160	1	warm
-100	1	11 × 7	77	math	20	0	Frost	art/bg_camp_wide_vol.png	320	1	warm
-100	2	a big red bus	a big red bus	word	34	0	Bug	art/bg_camp_wide_vol.png	320	1	warm
-100	3	11 × ? = 77	7	math	20	0	Thorn	art/bg_camp_wide_vol.png	320	1	warm
-100	4	my small green turtle	my small green turtle	word	42	0	Ember	art/bg_camp_wide_vol.png	320	1	warm
-100	5	12 × ? = 84	7	math	20	0	Mouse	art/bg_camp_wide_vol.png	320	1	warm
+1	1	corn	corn	word	12	0	Bug	art/bg_block01.png	960	0	none
+1	2	dog	dog	word	10	0	Thorn	art/bg_block01.png	960	0	none
+1	3	sing	sing	word	12	0	Ember	art/bg_block01.png	960	0	none
+1	4	bed	bed	word	10	0	Mouse	art/bg_block01.png	960	0	none
+1	5	bell	bell	word	12	0	Midnight	art/bg_block01.png	960	0	none
+2	1	box	box	word	10	0	Hazel	art/bg_block01.png	960	0	none
+2	2	goat	goat	word	12	0	Fox Cub	art/bg_block01.png	960	0	none
+2	3	the	the	word	10	0	Frost	art/bg_block01.png	960	0	none
+2	4	kite	kite	word	12	0	Bug	art/bg_block01.png	960	0	none
+2	5	can	can	word	10	0	Thorn	art/bg_block01.png	960	0	none
+3	1	frog	frog	word	12	0	Ember	art/bg_block01.png	960	0	none
+3	2	fly	fly	word	6	1	Mouse	art/bg_block01.png	960	0	none
+3	3	cook	cook	word	6	1	Midnight	art/bg_block01.png	960	0	none
+3	4	hen	hen	word	6	1	Hazel	art/bg_block01.png	960	0	none
+3	5	run	run	word	10	0	Fox Cub	art/bg_block01.png	960	0	none
+4	1	she	she	word	10	0	Frost	art/bg_block01.png	960	0	none
+4	2	fire	fire	word	12	0	Bug	art/bg_block01.png	960	0	none
+4	3	fox	fox	word	10	0	Thorn	art/bg_block01.png	960	0	none
+4	4	lion	lion	word	12	0	Ember	art/bg_block01.png	960	0	none
+4	5	car	car	word	10	0	Mouse	art/bg_block01.png	960	0	none
+5	1	camp	camp	word	12	0	Midnight	art/bg_block01.png	960	0	none
+5	2	1 + 2	3	math	10	0	Hazel	art/bg_block01.png	960	0	none
+5	3	map	map	word	10	0	Fox Cub	art/bg_block01.png	960	0	none
+5	4	3 + 3	6	math	10	0	Frost	art/bg_block01.png	960	0	none
+5	5	ball	ball	word	12	0	Bug	art/bg_block01.png	960	0	none
+6	1	4 + 4	8	math	10	0	Thorn	art/bg_block02.png	960	0	none
+6	2	try	try	word	10	0	Ember	art/bg_block02.png	960	0	none
+6	3	1 + 5	6	math	10	0	Mouse	art/bg_block02.png	960	0	none
+6	4	park	park	word	12	0	Midnight	art/bg_block02.png	960	0	none
+6	5	2 + 6	8	math	10	0	Hazel	art/bg_block02.png	960	0	none
+7	1	milk	milk	word	12	0	Fox Cub	art/bg_block02.png	960	0	none
+7	2	1 + 7	8	math	10	0	Frost	art/bg_block02.png	960	0	none
+7	3	rocky	rocky	word	14	0	Bug	art/bg_block02.png	960	0	none
+7	4	2 + 8	10	math	10	0	Thorn	art/bg_block02.png	960	0	none
+7	5	jet	jet	word	10	0	Ember	art/bg_block02.png	960	0	none
+8	1	5 + 5	10	math	10	0	Mouse	art/bg_block02.png	960	0	none
+8	2	cup	cup	word	6	1	Midnight	art/bg_block02.png	960	0	none
+8	3	fish	fish	word	6	1	Hazel	art/bg_block02.png	960	0	none
+8	4	cap	cap	word	6	1	Fox Cub	art/bg_block02.png	960	0	none
+8	5	3 + 6	9	math	10	0	Frost	art/bg_block02.png	960	0	none
+9	1	hut	hut	word	10	0	Bug	art/bg_block02.png	960	0	none
+9	2	1 + 9	10	math	10	0	Thorn	art/bg_block02.png	960	0	none
+9	3	five	five	word	12	0	Ember	art/bg_block02.png	960	0	none
+9	4	2 + 7	9	math	10	0	Mouse	art/bg_block02.png	960	0	none
+9	5	pasta	pasta	word	14	0	Midnight	art/bg_block02.png	960	0	none
+10	1	4 + 6	10	math	10	0	Hazel	art/bg_block02.png	960	0	none
+10	2	coat	coat	word	12	0	Fox Cub	art/bg_block02.png	960	0	none
+10	3	3 + 7	10	math	10	0	Frost	art/bg_block02.png	960	0	none
+10	4	pizza	pizza	word	14	0	Bug	art/bg_block02.png	960	0	none
+10	5	1 + 8	9	math	10	0	Thorn	art/bg_block02.png	960	0	none
+11	1	clock	clock	word	14	0	Ember	art/bg_block03.png	960	0	none
+11	2	4 - 1	3	math	10	0	Mouse	art/bg_block03.png	960	0	none
+11	3	leg	leg	word	10	0	Midnight	art/bg_block03.png	960	0	none
+11	4	5 - 2	3	math	10	0	Hazel	art/bg_block03.png	960	0	none
+11	5	boat	boat	word	12	0	Fox Cub	art/bg_block03.png	960	0	none
+12	1	7 - 3	4	math	10	0	Frost	art/bg_block03.png	960	0	none
+12	2	pea	pea	word	10	0	Bug	art/bg_block03.png	960	0	none
+12	3	8 - 6	2	math	10	0	Thorn	art/bg_block03.png	960	0	none
+12	4	book	book	word	12	0	Ember	art/bg_block03.png	960	0	none
+12	5	9 - 1	8	math	10	0	Mouse	art/bg_block03.png	960	0	none
+13	1	9 - 2	7	math	10	0	Midnight	art/bg_block03.png	960	0	none
+13	2	shy	shy	word	6	1	Hazel	art/bg_block03.png	960	0	none
+13	3	crab	crab	word	6	1	Fox Cub	art/bg_block03.png	960	0	none
+13	4	zoo	zoo	word	6	1	Frost	art/bg_block03.png	960	0	none
+13	5	3 + 8	11	math	10	0	Bug	art/bg_block03.png	960	0	none
+14	1	5 + 7	12	math	10	0	Thorn	art/bg_block03.png	960	0	none
+14	2	water	water	word	14	0	Ember	art/bg_block03.png	960	0	none
+14	3	6 + 6	12	math	10	0	Mouse	art/bg_block03.png	960	0	none
+14	4	sky	sky	word	10	0	Midnight	art/bg_block03.png	960	0	none
+14	5	4 + 9	13	math	10	0	Hazel	art/bg_block03.png	960	0	none
+15	1	sea	sea	word	10	0	Fox Cub	art/bg_block03.png	960	0	none
+15	2	7 + 8	15	math	10	0	Frost	art/bg_block03.png	960	0	none
+15	3	pond	pond	word	12	0	Bug	art/bg_block03.png	960	0	none
+15	4	5 + 9	14	math	10	0	Thorn	art/bg_block03.png	960	0	none
+15	5	muddy	muddy	word	14	0	Ember	art/bg_block03.png	960	0	none
+16	1	11 - 2	9	math	12	0	Mouse	art/bg_block04.png	960	0	none
+16	2	bike	bike	word	12	0	Midnight	art/bg_block04.png	960	0	none
+16	3	12 - 3	9	math	12	0	Hazel	art/bg_block04.png	960	0	none
+16	4	pigeon	pigeon	word	16	0	Fox Cub	art/bg_block04.png	960	0	none
+16	5	13 - 4	9	math	12	0	Frost	art/bg_block04.png	960	0	none
+17	1	school	school	word	16	0	Bug	art/bg_block04.png	960	0	none
+17	2	14 - 5	9	math	12	0	Thorn	art/bg_block04.png	960	0	none
+17	3	yard	yard	word	12	0	Ember	art/bg_block04.png	960	0	none
+17	4	15 - 6	9	math	12	0	Mouse	art/bg_block04.png	960	0	none
+17	5	windy	windy	word	14	0	Midnight	art/bg_block04.png	960	0	none
+18	1	16 - 7	9	math	12	0	Hazel	art/bg_block04.png	960	0	none
+18	2	ink	ink	word	6	1	Fox Cub	art/bg_block04.png	960	0	none
+18	3	cake	cake	word	6	1	Frost	art/bg_block04.png	960	0	none
+18	4	big	big	word	6	1	Bug	art/bg_block04.png	960	0	none
+18	5	17 - 8	9	math	12	0	Thorn	art/bg_block04.png	960	0	none
+19	1	laugh	laugh	word	14	0	Ember	art/bg_block04.png	960	0	none
+19	2	18 - 9	9	math	12	0	Mouse	art/bg_block04.png	960	0	none
+19	3	gum	gum	word	10	0	Midnight	art/bg_block04.png	960	0	none
+19	4	10 + 10	20	math	12	0	Hazel	art/bg_block04.png	960	0	none
+19	5	sugar	sugar	word	14	0	Fox Cub	art/bg_block04.png	960	0	none
+20	1	19 - 2	17	math	12	0	Frost	art/bg_block04.png	960	0	none
+20	2	van	van	word	10	0	Bug	art/bg_block04.png	960	0	none
+20	3	20 - 3	17	math	12	0	Thorn	art/bg_block04.png	960	0	none
+20	4	grape	grape	word	14	0	Ember	art/bg_block04.png	960	0	none
+20	5	11 + 9	20	math	12	0	Mouse	art/bg_block04.png	960	0	none
+21	1	chick	chick	word	14	0	Midnight	art/bg_block05.png	960	0	none
+21	2	12 + 6	18	math	12	0	Hazel	art/bg_block05.png	960	0	none
+21	3	cold	cold	word	12	0	Fox Cub	art/bg_block05.png	960	0	none
+21	4	21 + 5	26	math	12	0	Frost	art/bg_block05.png	960	0	none
+21	5	turtle	turtle	word	16	0	Bug	art/bg_block05.png	960	0	none
+22	1	20 + 9	29	math	12	0	Thorn	art/bg_block05.png	960	0	none
+22	2	dust	dust	word	12	0	Ember	art/bg_block05.png	960	0	none
+22	3	30 + 8	38	math	12	0	Mouse	art/bg_block05.png	960	0	none
+22	4	kitten	kitten	word	16	0	Midnight	art/bg_block05.png	960	0	none
+22	5	41 + 4	45	math	12	0	Hazel	art/bg_block05.png	960	0	none
+23	1	42 + 7	49	math	12	0	Fox Cub	art/bg_block05.png	960	0	none
+23	2	bug	bug	word	6	1	Frost	art/bg_block05.png	960	0	none
+23	3	lamp	lamp	word	6	1	Bug	art/bg_block05.png	960	0	none
+23	4	sit	sit	word	6	1	Thorn	art/bg_block05.png	960	0	none
+23	5	54 + 3	57	math	12	0	Ember	art/bg_block05.png	960	0	none
+24	1	62 + 2	64	math	12	0	Mouse	art/bg_block05.png	960	0	none
+24	2	shop	shop	word	12	0	Midnight	art/bg_block05.png	960	0	none
+24	3	60 + 9	69	math	12	0	Hazel	art/bg_block05.png	960	0	none
+24	4	rainy	rainy	word	14	0	Fox Cub	art/bg_block05.png	960	0	none
+24	5	70 + 7	77	math	12	0	Frost	art/bg_block05.png	960	0	none
+25	1	lemon	lemon	word	14	0	Bug	art/bg_block05.png	960	0	none
+25	2	80 + 3	83	math	12	0	Thorn	art/bg_block05.png	960	0	none
+25	3	ant	ant	word	10	0	Ember	art/bg_block05.png	960	0	none
+25	4	82 + 6	88	math	12	0	Mouse	art/bg_block05.png	960	0	none
+25	5	jelly	jelly	word	14	0	Midnight	art/bg_block05.png	960	0	none
+26	1	11 + 25	36	math	14	0	Hazel	art/bg_block06.png	960	0	none
+26	2	jam	jam	word	10	0	Fox Cub	art/bg_block06.png	960	0	none
+26	3	12 + 35	47	math	14	0	Frost	art/bg_block06.png	960	0	none
+26	4	chair	chair	word	14	0	Bug	art/bg_block06.png	960	0	none
+26	5	13 + 43	56	math	14	0	Thorn	art/bg_block06.png	960	0	none
+27	1	dance	dance	word	14	0	Ember	art/bg_block06.png	960	0	none
+27	2	21 + 42	63	math	14	0	Mouse	art/bg_block06.png	960	0	none
+27	3	bone	bone	word	12	0	Midnight	art/bg_block06.png	960	0	none
+27	4	14 + 54	68	math	14	0	Hazel	art/bg_block06.png	960	0	none
+27	5	tennis	tennis	word	16	0	Fox Cub	art/bg_block06.png	960	0	none
+28	1	22 + 52	74	math	14	0	Frost	art/bg_block06.png	960	0	none
+28	2	vest	vest	word	7	1	Bug	art/bg_block06.png	960	0	none
+28	3	berry	berry	word	7	1	Thorn	art/bg_block06.png	960	0	none
+28	4	bird	bird	word	7	1	Ember	art/bg_block06.png	960	0	none
+28	5	15 + 63	78	math	14	0	Mouse	art/bg_block06.png	960	0	none
+29	1	rabbit	rabbit	word	16	0	Midnight	art/bg_block06.png	960	0	none
+29	2	23 + 60	83	math	14	0	Hazel	art/bg_block06.png	960	0	none
+29	3	king	king	word	12	0	Fox Cub	art/bg_block06.png	960	0	none
+29	4	16 + 71	87	math	14	0	Frost	art/bg_block06.png	960	0	none
+29	5	zebra	zebra	word	14	0	Bug	art/bg_block06.png	960	0	none
+30	1	17 + 72	89	math	14	0	Thorn	art/bg_block06.png	960	0	none
+30	2	moon	moon	word	12	0	Ember	art/bg_block06.png	960	0	none
+30	3	20 + 75	95	math	14	0	Mouse	art/bg_block06.png	960	0	none
+30	4	koala	koala	word	14	0	Midnight	art/bg_block06.png	960	0	none
+30	5	24 + 74	98	math	14	0	Hazel	art/bg_block06.png	960	0	none
+31	1	sixty	sixty	word	14	0	Fox Cub	art/bg_block07.png	960	0	none
+31	2	34 - 11	23	math	14	0	Frost	art/bg_block07.png	960	0	none
+31	3	potato	potato	word	16	0	Bug	art/bg_block07.png	960	0	none
+31	4	46 - 12	34	math	14	0	Thorn	art/bg_block07.png	960	0	none
+31	5	library	library	word	18	0	Ember	art/bg_block07.png	960	0	none
+32	1	55 - 13	42	math	14	0	Mouse	art/bg_block07.png	960	0	none
+32	2	island	island	word	16	0	Midnight	art/bg_block07.png	960	0	none
+32	3	62 - 20	42	math	14	0	Hazel	art/bg_block07.png	960	0	none
+32	4	giraffe	giraffe	word	18	0	Fox Cub	art/bg_block07.png	960	0	none
+32	5	68 - 14	54	math	14	0	Frost	art/bg_block07.png	960	0	none
+33	1	74 - 21	53	math	14	0	Bug	art/bg_block07.png	960	0	none
+33	2	star	star	word	7	1	Thorn	art/bg_block07.png	960	0	none
+33	3	night	night	word	7	1	Ember	art/bg_block07.png	960	0	none
+33	4	tent	tent	word	7	1	Mouse	art/bg_block07.png	960	0	none
+33	5	78 - 15	63	math	14	0	Midnight	art/bg_block07.png	960	0	none
+34	1	84 - 22	62	math	14	0	Hazel	art/bg_block07.png	960	0	none
+34	2	peach	peach	word	14	0	Fox Cub	art/bg_block07.png	960	0	none
+34	3	87 - 16	71	math	14	0	Frost	art/bg_block07.png	960	0	none
+34	4	rain	rain	word	12	0	Bug	art/bg_block07.png	960	0	none
+34	5	91 - 30	61	math	14	0	Thorn	art/bg_block07.png	960	0	none
+35	1	rope	rope	word	12	0	Ember	art/bg_block07.png	960	0	none
+35	2	96 - 23	73	math	14	0	Mouse	art/bg_block07.png	960	0	none
+35	3	smile	smile	word	14	0	Midnight	art/bg_block07.png	960	0	none
+35	4	98 - 17	81	math	14	0	Hazel	art/bg_block07.png	960	0	none
+35	5	carrot	carrot	word	16	0	Fox Cub	art/bg_block07.png	960	0	none
+36	1	15 + 27	42	math	16	0	Frost	art/bg_block08.png	960	0	none
+36	2	watch	watch	word	14	0	Bug	art/bg_block08.png	960	0	none
+36	3	16 + 36	52	math	16	0	Thorn	art/bg_block08.png	960	0	none
+36	4	ninety	ninety	word	16	0	Ember	art/bg_block08.png	960	0	none
+36	5	17 + 43	60	math	16	0	Mouse	art/bg_block08.png	960	0	none
+37	1	winter	winter	word	16	0	Midnight	art/bg_block08.png	960	0	none
+37	2	18 + 46	64	math	16	0	Hazel	art/bg_block08.png	960	0	none
+37	3	evening	evening	word	18	0	Fox Cub	art/bg_block08.png	960	0	none
+37	4	19 + 52	71	math	16	0	Frost	art/bg_block08.png	960	0	none
+37	5	stone	stone	word	14	0	Bug	art/bg_block08.png	960	0	none
+38	1	25 + 49	74	math	16	0	Thorn	art/bg_block08.png	960	0	none
+38	2	dice	dice	word	7	1	Ember	art/bg_block08.png	960	0	none
+38	3	beach	beach	word	7	1	Mouse	art/bg_block08.png	960	0	none
+38	4	cave	cave	word	7	1	Midnight	art/bg_block08.png	960	0	none
+38	5	21 + 59	80	math	16	0	Hazel	art/bg_block08.png	960	0	none
+39	1	coral	coral	word	14	0	Fox Cub	art/bg_block08.png	960	0	none
+39	2	24 + 58	82	math	16	0	Frost	art/bg_block08.png	960	0	none
+39	3	road	road	word	12	0	Bug	art/bg_block08.png	960	0	none
+39	4	29 + 57	86	math	16	0	Thorn	art/bg_block08.png	960	0	none
+39	5	fifty	fifty	word	14	0	Ember	art/bg_block08.png	960	0	none
+40	1	22 + 69	91	math	16	0	Mouse	art/bg_block08.png	960	0	none
+40	2	seal	seal	word	12	0	Midnight	art/bg_block08.png	960	0	none
+40	3	26 + 67	93	math	16	0	Hazel	art/bg_block08.png	960	0	none
+40	4	flour	flour	word	14	0	Fox Cub	art/bg_block08.png	960	0	none
+40	5	39 + 56	95	math	16	0	Frost	art/bg_block08.png	960	0	none
+41	1	horse	horse	word	14	0	Bug	art/bg_block09.png	960	0	none
+41	2	32 - 13	19	math	16	0	Thorn	art/bg_block09.png	960	0	none
+41	3	summer	summer	word	16	0	Ember	art/bg_block09.png	960	0	none
+41	4	44 - 15	29	math	16	0	Mouse	art/bg_block09.png	960	0	none
+41	5	brother	brother	word	18	0	Midnight	art/bg_block09.png	960	0	none
+42	1	52 - 14	38	math	16	0	Hazel	art/bg_block09.png	960	0	none
+42	2	donkey	donkey	word	16	0	Fox Cub	art/bg_block09.png	960	0	none
+42	3	61 - 12	49	math	16	0	Frost	art/bg_block09.png	960	0	none
+42	4	leopard	leopard	word	18	0	Bug	art/bg_block09.png	960	0	none
+42	5	65 - 16	49	math	16	0	Thorn	art/bg_block09.png	960	0	none
+43	1	71 - 17	54	math	16	0	Ember	art/bg_block09.png	960	0	none
+43	2	dark	dark	word	7	1	Mouse	art/bg_block09.png	960	0	none
+43	3	otter	otter	word	7	1	Midnight	art/bg_block09.png	960	0	none
+43	4	sock	sock	word	7	1	Hazel	art/bg_block09.png	960	0	none
+43	5	75 - 18	57	math	16	0	Fox Cub	art/bg_block09.png	960	0	none
+44	1	81 - 19	62	math	16	0	Frost	art/bg_block09.png	960	0	none
+44	2	dream	dream	word	14	0	Bug	art/bg_block09.png	960	0	none
+44	3	84 - 25	59	math	16	0	Thorn	art/bg_block09.png	960	0	none
+44	4	nose	nose	word	12	0	Ember	art/bg_block09.png	960	0	none
+44	5	90 - 21	69	math	16	0	Mouse	art/bg_block09.png	960	0	none
+45	1	drum	drum	word	12	0	Midnight	art/bg_block09.png	960	0	none
+45	2	92 - 23	69	math	16	0	Hazel	art/bg_block09.png	960	0	none
+45	3	leafy	leafy	word	14	0	Fox Cub	art/bg_block09.png	960	0	none
+45	4	95 - 26	69	math	16	0	Frost	art/bg_block09.png	960	0	none
+45	5	friend	friend	word	16	0	Bug	art/bg_block09.png	960	0	none
+46	1	2 × 3	6	math	12	0	Thorn	art/bg_block10.png	960	0	none
+46	2	snowy	snowy	word	14	0	Ember	art/bg_block10.png	960	0	none
+46	3	2 × 5	10	math	12	0	Mouse	art/bg_block10.png	960	0	none
+46	4	candle	candle	word	16	0	Midnight	art/bg_block10.png	960	0	none
+46	5	2 × 7	14	math	12	0	Hazel	art/bg_block10.png	960	0	none
+47	1	garden	garden	word	16	0	Fox Cub	art/bg_block10.png	960	0	none
+47	2	5 × 4	20	math	12	0	Frost	art/bg_block10.png	960	0	none
+47	3	teacher	teacher	word	18	0	Bug	art/bg_block10.png	960	0	none
+47	4	10 × 2	20	math	12	0	Thorn	art/bg_block10.png	960	0	none
+47	5	mouse	mouse	word	14	0	Ember	art/bg_block10.png	960	0	none
+48	1	10 × 3	30	math	12	0	Mouse	art/bg_block10.png	960	0	none
+48	2	rice	rice	word	7	1	Midnight	art/bg_block10.png	960	0	none
+48	3	phone	phone	word	7	1	Hazel	art/bg_block10.png	960	0	none
+48	4	nest	nest	word	7	1	Fox Cub	art/bg_block10.png	960	0	none
+48	5	5 × 6	30	math	12	0	Frost	art/bg_block10.png	960	0	none
+49	1	panda	panda	word	14	0	Bug	art/bg_block10.png	960	0	none
+49	2	10 × 4	40	math	12	0	Thorn	art/bg_block10.png	960	0	none
+49	3	face	face	word	12	0	Ember	art/bg_block10.png	960	0	none
+49	4	5 × 9	45	math	12	0	Mouse	art/bg_block10.png	960	0	none
+49	5	shell	shell	word	14	0	Midnight	art/bg_block10.png	960	0	none
+50	1	10 × 6	60	math	12	0	Hazel	art/bg_block10.png	960	0	none
+50	2	ship	ship	word	12	0	Fox Cub	art/bg_block10.png	960	0	none
+50	3	10 × 8	80	math	12	0	Frost	art/bg_block10.png	960	0	none
+50	4	sunny	sunny	word	14	0	Bug	art/bg_block10.png	960	0	none
+50	5	10 × 11	110	math	12	0	Thorn	art/bg_block10.png	960	0	none
+51	1	weekend	weekend	word	18	0	Ember	art/bg_block11.png	960	0	none
+51	2	3 × 2	6	math	12	0	Mouse	art/bg_block11.png	960	0	none
+51	3	seahorse	seahorse	word	20	0	Midnight	art/bg_block11.png	960	0	none
+51	4	4 × 2	8	math	12	0	Hazel	art/bg_block11.png	960	0	none
+51	5	purple	purple	word	16	0	Fox Cub	art/bg_block11.png	960	0	none
+52	1	3 × 5	15	math	12	0	Frost	art/bg_block11.png	960	0	none
+52	2	sunshine	sunshine	word	20	0	Bug	art/bg_block11.png	960	0	none
+52	3	4 × 4	16	math	12	0	Thorn	art/bg_block11.png	960	0	none
+52	4	cousin	cousin	word	16	0	Ember	art/bg_block11.png	960	0	none
+52	5	3 × 7	21	math	12	0	Mouse	art/bg_block11.png	960	0	none
+53	1	3 × 8	24	math	12	0	Midnight	art/bg_block11.png	960	0	none
+53	2	desk	desk	word	7	1	Hazel	art/bg_block11.png	960	0	none
+53	3	puppy	puppy	word	7	1	Fox Cub	art/bg_block11.png	960	0	none
+53	4	home	home	word	7	1	Frost	art/bg_block11.png	960	0	none
+53	5	4 × 6	24	math	12	0	Bug	art/bg_block11.png	960	0	none
+54	1	3 × 9	27	math	12	0	Thorn	art/bg_block11.png	960	0	none
+54	2	kitty	kitty	word	14	0	Ember	art/bg_block11.png	960	0	none
+54	3	4 × 8	32	math	12	0	Mouse	art/bg_block11.png	960	0	none
+54	4	flower	flower	word	16	0	Midnight	art/bg_block11.png	960	0	none
+54	5	3 × 12	36	math	12	0	Hazel	art/bg_block11.png	960	0	none
+55	1	spider	spider	word	16	0	Fox Cub	art/bg_block11.png	960	0	none
+55	2	4 × 10	40	math	12	0	Frost	art/bg_block11.png	960	0	none
+55	3	tree	tree	word	12	0	Bug	art/bg_block11.png	960	0	none
+55	4	4 × 11	44	math	12	0	Thorn	art/bg_block11.png	960	0	none
+55	5	ostrich	ostrich	word	18	0	Ember	art/bg_block11.png	960	0	none
+56	1	6 × 2	12	math	12	0	Mouse	art/bg_block12.png	1920	0	none
+56	2	claw	claw	word	12	0	Midnight	art/bg_block12.png	1920	0	none
+56	3	7 × 3	21	math	12	0	Hazel	art/bg_block12.png	1920	0	none
+56	4	october	october	word	18	0	Fox Cub	art/bg_block12.png	1920	0	none
+56	5	6 × 4	24	math	12	0	Frost	art/bg_block12.png	1920	0	none
+57	1	bedroom	bedroom	word	18	0	Bug	art/bg_block12.png	1920	0	none
+57	2	6 × 5	30	math	12	0	Thorn	art/bg_block12.png	1920	0	none
+57	3	backpack	backpack	word	20	0	Ember	art/bg_block12.png	1920	0	none
+57	4	7 × 5	35	math	12	0	Mouse	art/bg_block12.png	1920	0	none
+57	5	cloudy	cloudy	word	16	0	Midnight	art/bg_block12.png	1920	0	none
+58	1	6 × 8	48	math	12	0	Hazel	art/bg_block12.png	1920	0	none
+58	2	duck	duck	word	8	1	Fox Cub	art/bg_block12.png	1920	0	none
+58	3	pearl	pearl	word	8	1	Frost	art/bg_block12.png	1920	0	none
+58	4	leaf	leaf	word	8	1	Bug	art/bg_block12.png	1920	0	none
+58	5	7 × 7	49	math	12	0	Thorn	art/bg_block12.png	1920	0	none
+59	1	twenty	twenty	word	16	0	Ember	art/bg_block12.png	1920	0	none
+59	2	6 × 9	54	math	12	0	Mouse	art/bg_block12.png	1920	0	none
+59	3	happy	happy	word	14	0	Midnight	art/bg_block12.png	1920	0	none
+59	4	6 × 10	60	math	12	0	Hazel	art/bg_block12.png	1920	0	none
+59	5	monday	monday	word	16	0	Fox Cub	art/bg_block12.png	1920	0	none
+60	1	7 × 9	63	math	12	0	Frost	art/bg_block12.png	1920	0	none
+60	2	apple	apple	word	14	0	Bug	art/bg_block12.png	1920	0	none
+60	3	6 × 12	72	math	12	0	Thorn	art/bg_block12.png	1920	0	none
+60	4	sister	sister	word	16	0	Ember	art/bg_block12.png	1920	0	none
+60	5	7 × 12	84	math	12	0	Mouse	art/bg_block12.png	1920	0	none
+61	1	thirty	thirty	word	16	0	Midnight	art/bg_block13.png	960	0	none
+61	2	8 × 2	16	math	12	0	Hazel	art/bg_block13.png	960	0	none
+61	3	room	room	word	12	0	Fox Cub	art/bg_block13.png	960	0	none
+61	4	9 × 3	27	math	12	0	Frost	art/bg_block13.png	960	0	none
+61	5	buffalo	buffalo	word	18	0	Bug	art/bg_block13.png	960	0	none
+62	1	8 × 4	32	math	12	0	Thorn	art/bg_block13.png	960	0	none
+62	2	town	town	word	12	0	Ember	art/bg_block13.png	960	0	none
+62	3	8 × 5	40	math	12	0	Mouse	art/bg_block13.png	960	0	none
+62	4	sparrow	sparrow	word	18	0	Midnight	art/bg_block13.png	960	0	none
+62	5	9 × 5	45	math	12	0	Hazel	art/bg_block13.png	960	0	none
+63	1	9 × 6	54	math	12	0	Fox Cub	art/bg_block13.png	960	0	none
+63	2	bear	bear	word	8	1	Frost	art/bg_block13.png	960	0	none
+63	3	melon	melon	word	8	1	Bug	art/bg_block13.png	960	0	none
+63	4	doll	doll	word	8	1	Thorn	art/bg_block13.png	960	0	none
+63	5	9 × 7	63	math	12	0	Ember	art/bg_block13.png	960	0	none
+64	1	8 × 10	80	math	12	0	Mouse	art/bg_block13.png	960	0	none
+64	2	december	december	word	20	0	Midnight	art/bg_block13.png	960	0	none
+64	3	8 × 9	72	math	12	0	Hazel	art/bg_block13.png	960	0	none
+64	4	grassy	grassy	word	16	0	Fox Cub	art/bg_block13.png	960	0	none
+64	5	8 × 11	88	math	12	0	Frost	art/bg_block13.png	960	0	none
+65	1	family	family	word	16	0	Bug	art/bg_block13.png	960	0	none
+65	2	9 × 10	90	math	12	0	Thorn	art/bg_block13.png	960	0	none
+65	3	sheep	sheep	word	14	0	Ember	art/bg_block13.png	960	0	none
+65	4	8 × 12	96	math	12	0	Mouse	art/bg_block13.png	960	0	none
+65	5	father	father	word	16	0	Midnight	art/bg_block13.png	960	0	none
+66	1	2 × 4	8	math	15	0	Hazel	art/bg_block14.png	960	0	none
+66	2	ocean	ocean	word	14	0	Fox Cub	art/bg_block14.png	960	0	none
+66	3	3 × 3	9	math	15	0	Frost	art/bg_block14.png	960	0	none
+66	4	friday	friday	word	16	0	Bug	art/bg_block14.png	960	0	none
+66	5	2 × 8	16	math	15	0	Thorn	art/bg_block14.png	960	0	none
+67	1	forest	forest	word	16	0	Ember	art/bg_block14.png	960	0	none
+67	2	4 × 5	20	math	15	0	Mouse	art/bg_block14.png	960	0	none
+67	3	deer	deer	word	12	0	Midnight	art/bg_block14.png	960	0	none
+67	4	5 × 5	25	math	15	0	Hazel	art/bg_block14.png	960	0	none
+67	5	dolphin	dolphin	word	18	0	Fox Cub	art/bg_block14.png	960	0	none
+68	1	4 × 7	28	math	15	0	Frost	art/bg_block14.png	960	0	none
+68	2	snow	snow	word	8	1	Bug	art/bg_block14.png	960	0	none
+68	3	funny	funny	word	8	1	Thorn	art/bg_block14.png	960	0	none
+68	4	door	door	word	8	1	Ember	art/bg_block14.png	960	0	none
+68	5	6 × 6	36	math	15	0	Mouse	art/bg_block14.png	960	0	none
+69	1	cheetah	cheetah	word	18	0	Midnight	art/bg_block14.png	960	0	none
+69	2	6 × 7	42	math	15	0	Hazel	art/bg_block14.png	960	0	none
+69	3	notebook	notebook	word	20	0	Fox Cub	art/bg_block14.png	960	0	none
+69	4	10 × 5	50	math	15	0	Frost	art/bg_block14.png	960	0	none
+69	5	golden	golden	word	16	0	Bug	art/bg_block14.png	960	0	none
+70	1	7 × 8	56	math	15	0	Thorn	art/bg_block14.png	960	0	none
+70	2	dinosaur	dinosaur	word	20	0	Ember	art/bg_block14.png	960	0	none
+70	3	8 × 8	64	math	15	0	Mouse	art/bg_block14.png	960	0	none
+70	4	pencil	pencil	word	16	0	Midnight	art/bg_block14.png	960	0	none
+70	5	9 × 9	81	math	15	0	Hazel	art/bg_block14.png	960	0	none
+71	1	yellow	yellow	word	16	0	Fox Cub	art/bg_block15.png	960	0	none
+71	2	2 + 2 + 6	10	math	18	0	Frost	art/bg_block15.png	960	0	none
+71	3	seventy	seventy	word	18	0	Bug	art/bg_block15.png	960	0	none
+71	4	3 + 4 + 5	12	math	18	0	Thorn	art/bg_block15.png	960	0	none
+71	5	kangaroo	kangaroo	word	20	0	Ember	art/bg_block15.png	960	0	none
+72	1	7 + 7 - 7	7	math	18	0	Mouse	art/bg_block15.png	960	0	none
+72	2	holiday	holiday	word	18	0	Midnight	art/bg_block15.png	960	0	none
+72	3	8 + 8 - 8	8	math	18	0	Hazel	art/bg_block15.png	960	0	none
+72	4	computer	computer	word	20	0	Fox Cub	art/bg_block15.png	960	0	none
+72	5	9 + 9 - 9	9	math	18	0	Frost	art/bg_block15.png	960	0	none
+73	1	10 + 6 - 3	13	math	18	0	Bug	art/bg_block15.png	960	0	none
+73	2	blue	blue	word	8	1	Thorn	art/bg_block15.png	960	0	none
+73	3	sandy	sandy	word	8	1	Ember	art/bg_block15.png	960	0	none
+73	4	wolf	wolf	word	8	1	Mouse	art/bg_block15.png	960	0	none
+73	5	12 + 5 - 4	13	math	18	0	Midnight	art/bg_block15.png	960	0	none
+74	1	11 + 11 - 2	20	math	18	0	Hazel	art/bg_block15.png	960	0	none
+74	2	a bee	a bee	word	22	0	Fox Cub	art/bg_block15.png	960	0	none
+74	3	13 + 6 - 3	16	math	18	0	Frost	art/bg_block15.png	960	0	none
+74	4	honey	honey	word	14	0	Bug	art/bg_block15.png	960	0	none
+74	5	10 + 10 - 4	16	math	18	0	Thorn	art/bg_block15.png	960	0	none
+75	1	camel	camel	word	14	0	Ember	art/bg_block15.png	960	0	none
+75	2	15 + 5 - 5	15	math	18	0	Mouse	art/bg_block15.png	960	0	none
+75	3	tomato	tomato	word	16	0	Midnight	art/bg_block15.png	960	0	none
+75	4	14 + 11 - 2	23	math	18	0	Hazel	art/bg_block15.png	960	0	none
+75	5	pelican	pelican	word	18	0	Fox Cub	art/bg_block15.png	960	0	none
+76	1	11 - ? = 2	9	math	18	0	Frost	art/bg_block16.png	960	0	none
+76	2	jungle	jungle	word	16	0	Bug	art/bg_block16.png	960	0	none
+76	3	10 + ? = 14	4	math	18	0	Thorn	art/bg_block16.png	960	0	none
+76	4	octopus	octopus	word	18	0	Ember	art/bg_block16.png	960	0	none
+76	5	12 + ? = 17	5	math	18	0	Mouse	art/bg_block16.png	960	0	none
+77	1	morning	morning	word	18	0	Midnight	art/bg_block16.png	960	0	none
+77	2	13 + ? = 19	6	math	18	0	Hazel	art/bg_block16.png	960	0	none
+77	3	birthday	birthday	word	20	0	Fox Cub	art/bg_block16.png	960	0	none
+77	4	15 + ? = 20	5	math	18	0	Frost	art/bg_block16.png	960	0	none
+77	5	my cup	my cup	word	23	0	Bug	art/bg_block16.png	960	0	none
+78	1	16 + ? = 22	6	math	18	0	Thorn	art/bg_block16.png	960	0	none
+78	2	jump	jump	word	8	1	Ember	art/bg_block16.png	960	0	none
+78	3	tiger	tiger	word	8	1	Mouse	art/bg_block16.png	960	0	none
+78	4	card	card	word	8	1	Midnight	art/bg_block16.png	960	0	none
+78	5	18 + ? = 24	6	math	18	0	Hazel	art/bg_block16.png	960	0	none
+79	1	my hat	my hat	word	23	0	Fox Cub	art/bg_block16.png	960	0	none
+79	2	21 + ? = 25	4	math	18	0	Frost	art/bg_block16.png	960	0	none
+79	3	hippo	hippo	word	14	0	Bug	art/bg_block16.png	960	0	none
+79	4	23 + ? = 26	3	math	18	0	Thorn	art/bg_block16.png	960	0	none
+79	5	desert	desert	word	16	0	Ember	art/bg_block16.png	960	0	none
+80	1	28 - ? = 3	25	math	18	0	Mouse	art/bg_block16.png	960	0	none
+80	2	light	light	word	14	0	Midnight	art/bg_block16.png	960	0	none
+80	3	27 + ? = 29	2	math	18	0	Hazel	art/bg_block16.png	960	0	none
+80	4	banana	banana	word	16	0	Fox Cub	art/bg_block16.png	960	0	none
+80	5	30 - ? = 4	26	math	18	0	Frost	art/bg_block16.png	960	0	none
+81	1	stormy	stormy	word	16	0	Bug	art/bg_block17.png	960	0	none
+81	2	2 × ? = 8	4	math	20	0	Thorn	art/bg_block17.png	960	0	none
+81	3	rainbow	rainbow	word	18	0	Ember	art/bg_block17.png	960	0	none
+81	4	3 × ? = 12	4	math	20	0	Mouse	art/bg_block17.png	960	0	none
+81	5	umbrella	umbrella	word	20	0	Midnight	art/bg_block17.png	960	0	none
+82	1	5 × ? = 15	3	math	20	0	Hazel	art/bg_block17.png	960	0	none
+82	2	hamster	hamster	word	18	0	Fox Cub	art/bg_block17.png	960	0	none
+82	3	6 × ? = 18	3	math	20	0	Frost	art/bg_block17.png	960	0	none
+82	4	mountain	mountain	word	20	0	Bug	art/bg_block17.png	960	0	none
+82	5	7 × ? = 21	3	math	20	0	Thorn	art/bg_block17.png	960	0	none
+83	1	9 × ? = 27	3	math	20	0	Ember	art/bg_block17.png	960	0	none
+83	2	fork	fork	word	8	1	Mouse	art/bg_block17.png	960	0	none
+83	3	forty	forty	word	8	1	Midnight	art/bg_block17.png	960	0	none
+83	4	wind	wind	word	8	1	Hazel	art/bg_block17.png	960	0	none
+83	5	4 × ? = 28	7	math	20	0	Fox Cub	art/bg_block17.png	960	0	none
+84	1	4 × ? = 36	9	math	20	0	Frost	art/bg_block17.png	960	0	none
+84	2	a baby rabbit	a baby rabbit	word	35	0	Bug	art/bg_block17.png	960	0	none
+84	3	6 × ? = 42	7	math	20	0	Thorn	art/bg_block17.png	960	0	none
+84	4	table	table	word	14	0	Ember	art/bg_block17.png	960	0	none
+84	5	5 × ? = 50	10	math	20	0	Mouse	art/bg_block17.png	960	0	none
+85	1	train	train	word	14	0	Midnight	art/bg_block17.png	960	0	none
+85	2	7 × ? = 63	9	math	20	0	Hazel	art/bg_block17.png	960	0	none
+85	3	monkey	monkey	word	16	0	Fox Cub	art/bg_block17.png	960	0	none
+85	4	8 × ? = 80	10	math	20	0	Frost	art/bg_block17.png	960	0	none
+85	5	student	student	word	18	0	Bug	art/bg_block17.png	960	0	none
+86	1	2 × 2 + 8	12	math	20	0	Thorn	art/bg_block18.png	960	0	none
+86	2	eighty	eighty	word	16	0	Ember	art/bg_block18.png	960	0	none
+86	3	3 × 3 + 7	16	math	20	0	Mouse	art/bg_block18.png	960	0	none
+86	4	gorilla	gorilla	word	18	0	Midnight	art/bg_block18.png	960	0	none
+86	5	4 × 4 + 4	20	math	20	0	Hazel	art/bg_block18.png	960	0	none
+87	1	rooster	rooster	word	18	0	Fox Cub	art/bg_block18.png	960	0	none
+87	2	5 × 5 - 10	15	math	20	0	Frost	art/bg_block18.png	960	0	none
+87	3	hospital	hospital	word	20	0	Bug	art/bg_block18.png	960	0	none
+87	4	2 × 6 + 12	24	math	20	0	Thorn	art/bg_block18.png	960	0	none
+87	5	my happy baby kitten	my happy baby kitten	word	41	0	Ember	art/bg_block18.png	960	0	none
+88	1	3 × 8 - 11	13	math	20	0	Mouse	art/bg_block18.png	960	0	none
+88	2	flag	flag	word	8	1	Midnight	art/bg_block18.png	960	0	none
+88	3	rhino	rhino	word	8	1	Hazel	art/bg_block18.png	960	0	none
+88	4	hand	hand	word	8	1	Fox Cub	art/bg_block18.png	960	0	none
+88	5	5 × 6 - 13	17	math	20	0	Frost	art/bg_block18.png	960	0	none
+89	1	my small green turtle	my small green turtle	word	42	0	Bug	art/bg_block18.png	960	0	none
+89	2	3 × 7 + 9	30	math	20	0	Thorn	art/bg_block18.png	960	0	none
+89	3	house	house	word	14	0	Ember	art/bg_block18.png	960	0	none
+89	4	6 × 6 - 14	22	math	20	0	Mouse	art/bg_block18.png	960	0	none
+89	5	eleven	eleven	word	16	0	Midnight	art/bg_block18.png	960	0	none
+90	1	4 × 7 + 12	40	math	20	0	Hazel	art/bg_block18.png	960	0	none
+90	2	candy	candy	word	14	0	Fox Cub	art/bg_block18.png	960	0	none
+90	3	5 × 7 + 13	48	math	20	0	Frost	art/bg_block18.png	960	0	none
+90	4	mother	mother	word	16	0	Bug	art/bg_block18.png	960	0	none
+90	5	7 × 8 - 10	46	math	20	0	Thorn	art/bg_block18.png	960	0	none
+91	1	river	river	word	14	0	Ember	art/bg_block19.png	960	0	none
+91	2	18 + ? = 40	22	math	20	0	Mouse	art/bg_block19.png	960	0	none
+91	3	bridge	bridge	word	16	0	Midnight	art/bg_block19.png	960	0	none
+91	4	19 + ? = 48	29	math	20	0	Hazel	art/bg_block19.png	960	0	none
+91	5	penguin	penguin	word	18	0	Fox Cub	art/bg_block19.png	960	0	none
+92	1	20 + ? = 54	34	math	20	0	Frost	art/bg_block19.png	960	0	none
+92	2	silver	silver	word	16	0	Bug	art/bg_block19.png	960	0	none
+92	3	21 + ? = 59	38	math	20	0	Thorn	art/bg_block19.png	960	0	none
+92	4	kitchen	kitchen	word	18	0	Ember	art/bg_block19.png	960	0	none
+92	5	24 + ? = 63	39	math	20	0	Mouse	art/bg_block19.png	960	0	none
+93	1	28 + ? = 67	39	math	20	0	Midnight	art/bg_block19.png	960	0	none
+93	2	soup	soup	word	8	1	Hazel	art/bg_block19.png	960	0	none
+93	3	mango	mango	word	8	1	Fox Cub	art/bg_block19.png	960	0	none
+93	4	pear	pear	word	8	1	Frost	art/bg_block19.png	960	0	none
+93	5	32 + ? = 71	39	math	20	0	Bug	art/bg_block19.png	960	0	none
+94	1	37 + ? = 76	39	math	20	0	Thorn	art/bg_block19.png	960	0	none
+94	2	turkey	turkey	word	16	0	Ember	art/bg_block19.png	960	0	none
+94	3	41 + ? = 80	39	math	20	0	Mouse	art/bg_block19.png	960	0	none
+94	4	a cute pig	a cute pig	word	32	0	Midnight	art/bg_block19.png	960	0	none
+94	5	46 + ? = 85	39	math	20	0	Hazel	art/bg_block19.png	960	0	none
+95	1	pretty flower	pretty flower	word	30	0	Fox Cub	art/bg_block19.png	960	0	none
+95	2	51 + ? = 90	39	math	20	0	Frost	art/bg_block19.png	960	0	none
+95	3	bread	bread	word	14	0	Bug	art/bg_block19.png	960	0	none
+95	4	57 + ? = 96	39	math	20	0	Thorn	art/bg_block19.png	960	0	none
+95	5	puddle	puddle	word	16	0	Ember	art/bg_block19.png	960	0	none
+96	1	11 × 2 + 6	28	math	20	0	Mouse	art/bg_block20.png	960	0	none
+96	2	salad	salad	word	14	0	Midnight	art/bg_block20.png	960	0	none
+96	3	12 × 3	36	math	20	0	Hazel	art/bg_block20.png	960	0	none
+96	4	basket	basket	word	16	0	Fox Cub	art/bg_block20.png	960	0	none
+96	5	12 × ? = 36	3	math	20	0	Frost	art/bg_block20.png	960	0	none
+97	1	soccer	soccer	word	16	0	Bug	art/bg_block20.png	960	0	none
+97	2	11 × 4	44	math	20	0	Thorn	art/bg_block20.png	960	0	none
+97	3	chicken	chicken	word	18	0	Ember	art/bg_block20.png	960	0	none
+97	4	12 × ? = 48	4	math	20	0	Mouse	art/bg_block20.png	960	0	none
+97	5	castle	castle	word	16	0	Midnight	art/bg_block20.png	960	0	none
+98	1	11 × 5	55	math	20	0	Hazel	art/bg_block20.png	960	0	none
+98	2	fast	fast	word	8	1	Fox Cub	art/bg_block20.png	960	0	none
+98	3	today	today	word	8	1	Frost	art/bg_block20.png	960	0	none
+98	4	farm	farm	word	8	1	Bug	art/bg_block20.png	960	0	none
+98	5	12 × ? = 60	5	math	20	0	Thorn	art/bg_block20.png	960	0	none
+99	1	window	window	word	16	0	Ember	art/bg_block20.png	960	0	none
+99	2	11 × ? = 66	6	math	20	0	Mouse	art/bg_block20.png	960	0	none
+99	3	my dog	my dog	word	23	0	Midnight	art/bg_block20.png	960	0	none
+99	4	12 × ? = 72	6	math	20	0	Hazel	art/bg_block20.png	960	0	none
+99	5	merry	merry	word	14	0	Fox Cub	art/bg_block20.png	960	0	none
+100	1	11 × 7	77	math	20	0	Frost	art/bg_block20.png	960	0	none
+100	2	a red ball	a red ball	word	32	0	Bug	art/bg_block20.png	960	0	none
+100	3	11 × ? = 77	7	math	20	0	Thorn	art/bg_block20.png	960	0	none
+100	4	bunny	bunny	word	14	0	Ember	art/bg_block20.png	960	0	none
+100	5	12 × ? = 84	7	math	20	0	Mouse	art/bg_block20.png	960	0	none
