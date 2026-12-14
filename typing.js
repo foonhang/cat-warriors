@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.23 — 100 levels from levels_100_math_bg.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.24 — 100 levels from levels_100_math_bg.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.23";
+  const ASSET_VER = "0.9.24";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -28,6 +28,7 @@
   let ready = false;
   let playing = false;
   let index = 0;
+  let slot = 0;
   let typed = 0;
   let advancing = false;
   let finished = false;
@@ -40,6 +41,11 @@
   let lastTs = 0;
   let tryAgain = false;
   let clockRaf = 0;
+  let storyOpen = false;
+  let storyText = "";
+  let hitUntil = 0;
+  const storyLines = Array.isArray(window.STORY_LINES) ? window.STORY_LINES : [];
+  const storyEnding = typeof window.STORY_ENDING === "string" ? window.STORY_ENDING : "";
 
   function hideRpgUi() {
     ["hud", "dialogue", "battle-ui", "clan-screen", "ending-screen", "pause-screen", "arrow", "toast"].forEach((id) => {
@@ -74,7 +80,16 @@
   }
 
   function current() {
+    if (!levels.length) return null;
+    return levels[(index + slot) % levels.length] || null;
+  }
+
+  function stageLevel() {
     return levels[index] || null;
+  }
+
+  function atLastTarget() {
+    return slot >= 4;
   }
 
   function isMath(level) {
@@ -114,7 +129,7 @@
       const ch = text[i];
       const done = markTyped && i < typed;
       if (ch === " ") {
-        ctx.strokeStyle = done ? "#2e7d32" : "rgba(255,255,255,0.95)";
+        ctx.strokeStyle = done ? "#2e7d32" : "#5d4037";
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.moveTo(x + 4, cy + size * 0.28);
@@ -163,22 +178,89 @@
     }
   }
 
+
+  function approachScale() {
+    if (!limitMs || storyOpen) return 0.34;
+    const gone = 1 - Math.max(0, Math.min(1, remainMs / limitMs));
+    return 0.34 + gone * 0.92;
+  }
+
+  function promptWidth(text, size) {
+    ctx.font = "700 " + size + "px system-ui, sans-serif";
+    let total = 0;
+    for (let i = 0; i < text.length; i++) {
+      let w = ctx.measureText(text[i]).width;
+      if (text[i] === " ") w = Math.max(w, size * 0.45);
+      total += w;
+    }
+    return total;
+  }
+
+  function drawPromptBox(text, cx, cy, markTyped, approach) {
+    let size = 64;
+    let total = promptWidth(text, size);
+    while (total > 460 && size > 28) {
+      size -= 2;
+      total = promptWidth(text, size);
+    }
+    const padX = 22;
+    const padY = 14;
+    const boxW = Math.max(120, total + padX * 2);
+    const boxH = size + padY * 2;
+    const x = cx - boxW / 2;
+    const y = cy - boxH / 2;
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,0.94)";
+    ctx.strokeStyle = "rgba(50,40,30,0.9)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(x, y, boxW, boxH, 16);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, y + boxH - 1);
+    ctx.lineTo(cx, y + boxH + 16);
+    ctx.lineTo(cx + 14, y + boxH - 1);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(255,255,255,0.94)";
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    drawGlyphs(text, cx, cy, markTyped);
+    void approach;
+  }
+
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const level = current();
-    drawBackground(playing ? level : null);
+    drawBackground(playing ? stageLevel() : null);
     if (!playing || !level) return;
 
-    const bw = 220;
-    const bh = 220;
-    const bx = (960 - bw) / 2;
-    const by = 250;
+    const approach = approachScale();
+    const gone = limitMs ? 1 - Math.max(0, Math.min(1, remainMs / limitMs)) : 0;
+    const bw = 220 * approach;
+    const bh = 220 * approach;
+    const cx = 480;
+    const cy = 248 + (storyOpen ? 0 : gone) * 130;
+    const bx = cx - bw / 2;
+    const by = cy - bh / 2;
+    const shaking = performance.now() < hitUntil;
+    ctx.save();
+    if (shaking) {
+      const wobble = Math.sin(performance.now() / 28) * 10;
+      ctx.translate(wobble, -wobble * 0.4);
+    }
     const enemy = loadImage(ENEMY_SRC[level.enemy] || ENEMY_SRC.Bug);
     if (enemy.complete && enemy.naturalWidth) ctx.drawImage(enemy, bx, by, bw, bh);
 
     const math = isMath(level);
-    if (math) drawGlyphs(level.prompt, 480, by - 58, false);
-    else drawGlyphs(level.prompt, 480, by + bh * 0.42, true);
+    const promptY = by - 46 * approach;
+    ctx.save();
+    ctx.translate(480, promptY);
+    ctx.scale(approach, approach);
+    drawPromptBox(level.prompt, 0, 0, !math, approach);
+    ctx.restore();
+    ctx.restore();
 
     if (math) {
       const shown = level.answer.slice(0, typed);
@@ -190,9 +272,14 @@
       ctx.strokeStyle = "rgba(255,255,255,0.95)";
       ctx.fillStyle = typed >= level.answer.length ? "#2e7d32" : "#1a1a1a";
       const label = slots;
-      ctx.strokeText(label, 480, by + bh + 36);
-      ctx.fillText(label, 480, by + bh + 36);
+      ctx.strokeText(label, 480, 500);
+      ctx.fillText(label, 480, 500);
       void shown;
+    }
+
+    if (shaking) {
+      ctx.fillStyle = "rgba(198, 32, 32, 0.28)";
+      ctx.fillRect(0, 0, 960, 540);
     }
 
     ctx.font = "700 28px system-ui, sans-serif";
@@ -201,12 +288,11 @@
     ctx.lineWidth = 6;
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.fillStyle = "#1a1a1a";
-    const label = "Level " + level.level;
+    const label = "Level " + (index + 1);
     ctx.strokeText(label, 24, 18);
     ctx.fillText(label, 24, 18);
 
     drawStamina();
-    drawCountdown();
     if (tryAgain && !finished) {
       ctx.font = "700 40px system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -268,7 +354,7 @@
   }
 
   function drawCountdown() {
-    if (!playing || finished) return;
+    if (!playing || finished || storyOpen) return;
     const level = current();
     if (!level || !limitMs) return;
     const ratio = Math.max(0, Math.min(1, remainMs / limitMs));
@@ -313,6 +399,7 @@
     if (!playing || advancing || finished) return;
     typed = 0;
     stamina -= 1;
+    hitUntil = performance.now() + 450;
     if (stamina <= 0) {
       stamina = 5;
       tryAgain = true;
@@ -343,19 +430,63 @@
     clockRaf = requestAnimationFrame(tick);
   }
 
+
+  function showStory(text, canContinue) {
+    storyOpen = !!canContinue;
+    storyText = text || "";
+    stopClock();
+    const box = document.getElementById("dialogue");
+    const line = document.getElementById("dlg-text");
+    const ok = document.getElementById("btn-next");
+    const replay = document.getElementById("btn-replay");
+    if (line) line.textContent = storyText;
+    if (replay) replay.classList.add("hidden");
+    if (ok) {
+      ok.textContent = "Start";
+      ok.classList.toggle("hidden", !canContinue);
+    }
+    if (box) box.classList.remove("hidden");
+  }
+
+  function hideStory() {
+    storyOpen = false;
+    const box = document.getElementById("dialogue");
+    if (box) box.classList.add("hidden");
+  }
+
+  function beginTyping() {
+    if (!storyOpen || !playing || finished) return;
+    hideStory();
+    startClock();
+    const queued = pending;
+    pending = [];
+    for (let i = 0; i < queued.length; i++) onChar(queued[i]);
+    draw();
+    focusInput();
+  }
+
   function goNext() {
     advancing = false;
-    if (index >= levels.length - 1) {
+    if (slot < 4) {
+      slot += 1;
+    } else if (index >= levels.length - 1) {
       finished = true;
       pending = [];
       stopClock();
       draw();
       return;
+    } else {
+      index += 1;
+      slot = 0;
     }
-    index += 1;
     typed = 0;
     tryAgain = false;
     setKeyboard(current());
+    if (slot === 0) {
+      showStory(storyLines[index] || "", true);
+      draw();
+      return;
+    }
     startClock();
     const queued = pending;
     pending = [];
@@ -366,6 +497,7 @@
 
   function onChar(ch) {
     if (!playing || !ready || finished) return;
+    if (storyOpen) return;
     if (advancing) {
       pending.push(ch);
       return;
@@ -386,9 +518,10 @@
     if (got === want) {
       typed += 1;
       if (typed >= level.answer.length) {
-        if (index >= levels.length - 1) {
+        if (atLastTarget() && index >= levels.length - 1) {
           finished = true;
           stopClock();
+          showStory(storyEnding, false);
         } else {
           advancing = true;
           stopClock();
@@ -404,6 +537,7 @@
     if (!ready) return;
     playing = true;
     index = 0;
+    slot = 0;
     typed = 0;
     advancing = false;
     finished = false;
@@ -411,8 +545,8 @@
     stamina = 5;
     tryAgain = false;
     clearTimeout(advanceTimer);
-    startClock();
     hideRpgUi();
+    showStory(storyLines[index] || "", true);
     if (title) title.classList.add("hidden");
     if (input) input.value = "";
     setKeyboard(current());
@@ -421,6 +555,8 @@
   }
 
   if (startBtn) startBtn.onclick = () => startLevel();
+  const storyOk = document.getElementById("btn-next");
+  if (storyOk) storyOk.onclick = () => beginTyping();
 
   window.addEventListener("keydown", (e) => {
     if (!playing) return;
@@ -472,7 +608,9 @@
         playing,
         ready,
         index,
-        level: level ? level.level : null,
+        level: playing ? index + 1 : null,
+        slot: slot + 1,
+        sourceLevel: level ? level.level : null,
         typed,
         advancing,
         finished,
@@ -481,14 +619,16 @@
         limitMs,
         clockOn,
         tryAgain,
+        storyOpen,
+        storyText,
         prompt: level ? level.prompt : null,
         answer: level ? level.answer : null,
         kind: level ? level.kind : null,
         enemy: level ? level.enemy : null,
-        bgSrc: level ? level.bgSrc : null,
-        cropX: level ? level.cropX : null,
-        flip: level ? level.flip : null,
-        tint: level ? level.tint : null,
+        bgSrc: stageLevel() ? stageLevel().bgSrc : null,
+        cropX: stageLevel() ? stageLevel().cropX : null,
+        flip: stageLevel() ? stageLevel().flip : null,
+        tint: stageLevel() ? stageLevel().tint : null,
         inputmode: input ? input.getAttribute("inputmode") : null,
         count: levels.length,
       };
@@ -501,6 +641,7 @@
       clearTimeout(advanceTimer);
       playing = true;
       index = i;
+      slot = 0;
       typed = 0;
       advancing = false;
       finished = false;
@@ -509,6 +650,7 @@
       hideRpgUi();
       if (title) title.classList.add("hidden");
       setKeyboard(current());
+      hideStory();
       startClock();
       draw();
     },
