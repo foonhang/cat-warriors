@@ -223,3 +223,5 @@ html, body {
   padding: 0;
   z-index: 1;
 }
+
+#dialogue #dlg-avatar { display: none; }
