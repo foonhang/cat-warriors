@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.20 — 100 levels from levels_100_math_bg.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.23 — 100 levels from levels_100_math_bg.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.20";
+  const ASSET_VER = "0.9.23";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -32,6 +32,14 @@
   let advancing = false;
   let finished = false;
   let advanceTimer = 0;
+  let pending = [];
+  let stamina = 5;
+  let limitMs = 0;
+  let remainMs = 0;
+  let clockOn = false;
+  let lastTs = 0;
+  let tryAgain = false;
+  let clockRaf = 0;
 
   function hideRpgUi() {
     ["hud", "dialogue", "battle-ui", "clan-screen", "ending-screen", "pause-screen", "arrow", "toast"].forEach((id) => {
@@ -169,7 +177,8 @@
     if (enemy.complete && enemy.naturalWidth) ctx.drawImage(enemy, bx, by, bw, bh);
 
     const math = isMath(level);
-    drawGlyphs(level.prompt, 480, by + bh * 0.42, !math);
+    if (math) drawGlyphs(level.prompt, 480, by - 58, false);
+    else drawGlyphs(level.prompt, 480, by + bh * 0.42, true);
 
     if (math) {
       const shown = level.answer.slice(0, typed);
@@ -195,6 +204,31 @@
     const label = "Level " + level.level;
     ctx.strokeText(label, 24, 18);
     ctx.fillText(label, 24, 18);
+
+    drawStamina();
+    drawCountdown();
+    if (tryAgain && !finished) {
+      ctx.font = "700 40px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
+      ctx.fillStyle = "#b71c1c";
+      ctx.strokeText("Try again!", 480, 118);
+      ctx.fillText("Try again!", 480, 118);
+    }
+
+    if (finished) {
+      ctx.font = "700 40px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
+      ctx.fillStyle = "#1a1a1a";
+      const done = "You finished all 100 levels!";
+      ctx.strokeText(done, 480, 78);
+      ctx.fillText(done, 480, 78);
+    }
   }
 
   function focusInput() {
@@ -202,22 +236,141 @@
     try { input.focus({ preventScroll: true }); } catch (_) { input.focus(); }
   }
 
+
+  function limitFor(level) {
+    return (8 + level.answer.length * 2) * 1000;
+  }
+
+  function drawStamina() {
+    const x0 = 700;
+    const y0 = 18;
+    const w = 36;
+    const h = 18;
+    const gap = 8;
+    ctx.font = "700 22px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.fillStyle = "#1a1a1a";
+    ctx.strokeText("Stamina", x0 - 12, y0 + h / 2);
+    ctx.fillText("Stamina", x0 - 12, y0 + h / 2);
+    for (let i = 0; i < 5; i++) {
+      const x = x0 + i * (w + gap);
+      ctx.fillStyle = i < stamina ? "#e53935" : "rgba(255,255,255,0.55)";
+      ctx.strokeStyle = "rgba(40,40,40,0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y0, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function drawCountdown() {
+    if (!playing || finished) return;
+    const level = current();
+    if (!level || !limitMs) return;
+    const ratio = Math.max(0, Math.min(1, remainMs / limitMs));
+    const barW = 200;
+    const barH = 14;
+    const x = 300;
+    const y = 16;
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fillRect(x, y, barW, barH);
+    ctx.fillStyle = ratio < 0.25 ? "#e53935" : "#f9a825";
+    ctx.fillRect(x, y, barW * ratio, barH);
+    ctx.strokeStyle = "rgba(40,40,40,0.8)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, barW, barH);
+    const secs = Math.max(0, remainMs / 1000);
+    const text = secs.toFixed(1);
+    ctx.font = "700 22px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.fillStyle = "#1a1a1a";
+    ctx.strokeText(text, 480, y + barH + 4);
+    ctx.fillText(text, 480, y + barH + 4);
+  }
+
+  function startClock() {
+    const level = current();
+    if (!level || !playing) return;
+    limitMs = limitFor(level);
+    remainMs = limitMs;
+    clockOn = !advancing && !finished;
+    lastTs = performance.now();
+    ensureClock();
+  }
+
+  function stopClock() {
+    clockOn = false;
+  }
+
+  function onTimeout() {
+    if (!playing || advancing || finished) return;
+    typed = 0;
+    stamina -= 1;
+    if (stamina <= 0) {
+      stamina = 5;
+      tryAgain = true;
+    }
+    startClock();
+    draw();
+  }
+
+  function ensureClock() {
+    if (clockRaf) return;
+    const tick = (ts) => {
+      clockRaf = requestAnimationFrame(tick);
+      if (!clockOn) {
+        lastTs = ts;
+        return;
+      }
+      const dt = ts - lastTs;
+      lastTs = ts;
+      remainMs -= dt;
+      if (remainMs <= 0) {
+        remainMs = 0;
+        clockOn = false;
+        onTimeout();
+      } else {
+        draw();
+      }
+    };
+    clockRaf = requestAnimationFrame(tick);
+  }
+
   function goNext() {
     advancing = false;
     if (index >= levels.length - 1) {
       finished = true;
+      pending = [];
+      stopClock();
       draw();
       return;
     }
     index += 1;
     typed = 0;
+    tryAgain = false;
     setKeyboard(current());
+    startClock();
+    const queued = pending;
+    pending = [];
+    for (let i = 0; i < queued.length; i++) onChar(queued[i]);
     draw();
     focusInput();
   }
 
   function onChar(ch) {
-    if (!playing || !ready || advancing || finished) return;
+    if (!playing || !ready || finished) return;
+    if (advancing) {
+      pending.push(ch);
+      return;
+    }
+    if (tryAgain) tryAgain = false;
     const level = current();
     if (!level) return;
     let got = String(ch || "");
@@ -233,9 +386,12 @@
     if (got === want) {
       typed += 1;
       if (typed >= level.answer.length) {
-        if (index >= levels.length - 1) finished = true;
-        else {
+        if (index >= levels.length - 1) {
+          finished = true;
+          stopClock();
+        } else {
           advancing = true;
+          stopClock();
           clearTimeout(advanceTimer);
           advanceTimer = setTimeout(goNext, 700);
         }
@@ -251,7 +407,11 @@
     typed = 0;
     advancing = false;
     finished = false;
+    pending = [];
+    stamina = 5;
+    tryAgain = false;
     clearTimeout(advanceTimer);
+    startClock();
     hideRpgUi();
     if (title) title.classList.add("hidden");
     if (input) input.value = "";
@@ -316,6 +476,11 @@
         typed,
         advancing,
         finished,
+        stamina,
+        remainMs,
+        limitMs,
+        clockOn,
+        tryAgain,
         prompt: level ? level.prompt : null,
         answer: level ? level.answer : null,
         kind: level ? level.kind : null,
@@ -339,9 +504,12 @@
       typed = 0;
       advancing = false;
       finished = false;
+      pending = [];
+      tryAgain = false;
       hideRpgUi();
       if (title) title.classList.add("hidden");
       setKeyboard(current());
+      startClock();
       draw();
     },
   };
