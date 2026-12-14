@@ -1,0 +1,101 @@
+level	target	enemy	background
+1	cat	Bug	Camp
+2	dog	Mouse	Camp
+3	sun	Fox Cub	Camp
+4	bug	Bug	Camp
+5	hat	Mouse	Camp
+6	map	Fox Cub	Camp
+7	pen	Bug	Camp
+8	cup	Mouse	Camp
+9	red	Fox Cub	Camp
+10	big	Bug	Camp
+11	run	Mouse	Camp
+12	sit	Fox Cub	Camp
+13	hop	Bug	Camp
+14	fox	Mouse	Camp
+15	pig	Fox Cub	Camp
+16	hen	Bug	Camp
+17	bus	Mouse	Camp
+18	box	Fox Cub	Camp
+19	jam	Bug	Camp
+20	leg	Mouse	Camp
+21	fish	Fox Cub	Camp
+22	bird	Bug	Camp
+23	milk	Mouse	Camp
+24	book	Fox Cub	Camp
+25	hand	Bug	Camp
+26	frog	Mouse	Camp
+27	tree	Fox Cub	Camp
+28	star	Bug	Camp
+29	moon	Mouse	Camp
+30	rain	Fox Cub	Camp
+31	ball	Bug	Camp
+32	cake	Mouse	Camp
+33	duck	Fox Cub	Camp
+34	ship	Bug	Camp
+35	nest	Mouse	Camp
+36	leaf	Fox Cub	Camp
+37	king	Bug	Camp
+38	ring	Mouse	Camp
+39	song	Fox Cub	Camp
+40	farm	Bug	Camp
+41	jump	Mouse	Camp
+42	play	Fox Cub	Camp
+43	blue	Bug	Camp
+44	home	Mouse	Camp
+45	nose	Fox Cub	Camp
+46	feet	Bug	Camp
+47	door	Mouse	Camp
+48	food	Fox Cub	Camp
+49	game	Bug	Camp
+50	look	Mouse	Camp
+51	apple	Fox Cub	Forest
+52	happy	Bug	Forest
+53	water	Mouse	Forest
+54	green	Fox Cub	Forest
+55	black	Bug	Forest
+56	white	Mouse	Forest
+57	house	Fox Cub	Forest
+58	mouse	Bug	Forest
+59	horse	Mouse	Forest
+60	sheep	Fox Cub	Forest
+61	bread	Bug	Forest
+62	chair	Mouse	Forest
+63	table	Fox Cub	Forest
+64	smile	Bug	Forest
+65	plant	Mouse	Forest
+66	cloud	Fox Cub	Forest
+67	river	Bug	Forest
+68	stone	Mouse	Forest
+69	light	Fox Cub	Forest
+70	night	Bug	Forest
+71	friend	Mouse	Forest
+72	school	Fox Cub	Forest
+73	family	Bug	Forest
+74	animal	Mouse	Forest
+75	garden	Fox Cub	Forest
+76	yellow	Bug	Forest
+77	orange	Mouse	Forest
+78	purple	Fox Cub	Forest
+79	little	Bug	Forest
+80	rabbit	Mouse	Forest
+81	a cat	Fox Cub	Forest
+82	my dog	Bug	Forest
+83	red hat	Mouse	Forest
+84	big sun	Fox Cub	Forest
+85	the bug	Bug	Forest
+86	hot sun	Mouse	Forest
+87	my pen	Fox Cub	Forest
+88	a cup	Bug	Forest
+89	red bus	Mouse	Forest
+90	the fox	Fox Cub	Forest
+91	big fish	Bug	Forest
+92	my book	Mouse	Forest
+93	blue bird	Fox Cub	Forest
+94	the moon	Bug	Forest
+95	a star	Mouse	Forest
+96	green tree	Fox Cub	Forest
+97	my home	Bug	Forest
+98	the door	Mouse	Forest
+99	look up	Fox Cub	Forest
+100	play ball	Bug	Forest

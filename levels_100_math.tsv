@@ -1,0 +1,101 @@
+level	prompt	answer	kind	enemy	background
+1	cat	cat	word	Bug	Camp
+2	dog	dog	word	Mouse	Camp
+3	sun	sun	word	Fox Cub	Camp
+4	bug	bug	word	Bug	Camp
+5	hat	hat	word	Mouse	Camp
+6	map	map	word	Fox Cub	Camp
+7	pen	pen	word	Bug	Camp
+8	cup	cup	word	Mouse	Camp
+9	red	red	word	Fox Cub	Camp
+10	big	big	word	Bug	Camp
+11	run	run	word	Mouse	Camp
+12	sit	sit	word	Fox Cub	Camp
+13	hop	hop	word	Bug	Camp
+14	fox	fox	word	Mouse	Camp
+15	pig	pig	word	Fox Cub	Camp
+16	hen	hen	word	Bug	Camp
+17	bus	bus	word	Mouse	Camp
+18	box	box	word	Fox Cub	Camp
+19	jam	jam	word	Bug	Camp
+20	leg	leg	word	Mouse	Camp
+21	1 + 2	3	add1	Fox Cub	Camp
+22	3 + 4	7	add1	Bug	Camp
+23	2 + 5	7	add1	Mouse	Camp
+24	6 + 1	7	add1	Fox Cub	Camp
+25	4 + 4	8	add1	Bug	Camp
+26	7 + 2	9	add1	Mouse	Camp
+27	0 + 8	8	add1	Fox Cub	Camp
+28	5 + 3	8	add1	Bug	Camp
+29	9 + 0	9	add1	Mouse	Camp
+30	6 + 3	9	add1	Fox Cub	Camp
+31	5 - 2	3	sub1	Bug	Camp
+32	7 - 3	4	sub1	Mouse	Camp
+33	9 - 4	5	sub1	Fox Cub	Camp
+34	6 - 6	0	sub1	Bug	Camp
+35	8 - 1	7	sub1	Mouse	Camp
+36	4 - 0	4	sub1	Fox Cub	Camp
+37	9 - 9	0	sub1	Bug	Camp
+38	7 - 5	2	sub1	Mouse	Camp
+39	3 - 1	2	sub1	Fox Cub	Camp
+40	8 - 6	2	sub1	Bug	Camp
+41	12 + 15	27	add2	Mouse	Camp
+42	23 + 14	37	add2	Fox Cub	Camp
+43	30 + 25	55	add2	Bug	Camp
+44	41 + 18	59	add2	Mouse	Camp
+45	52 + 27	79	add2	Fox Cub	Camp
+46	11 + 19	30	add2	Bug	Camp
+47	64 + 13	77	add2	Mouse	Camp
+48	28 + 36	64	add2	Fox Cub	Camp
+49	45 + 22	67	add2	Bug	Camp
+50	70 + 16	86	add2	Mouse	Camp
+51	35 - 12	23	sub2	Fox Cub	Forest
+52	48 - 23	25	sub2	Bug	Forest
+53	60 - 15	45	sub2	Mouse	Forest
+54	77 - 34	43	sub2	Fox Cub	Forest
+55	90 - 41	49	sub2	Bug	Forest
+56	56 - 28	28	sub2	Mouse	Forest
+57	83 - 19	64	sub2	Fox Cub	Forest
+58	42 - 17	25	sub2	Bug	Forest
+59	69 - 25	44	sub2	Mouse	Forest
+60	51 - 30	21	sub2	Fox Cub	Forest
+61	2 × 3	6	mul	Bug	Forest
+62	3 × 3	9	mul	Mouse	Forest
+63	4 × 2	8	mul	Fox Cub	Forest
+64	5 × 2	10	mul	Bug	Forest
+65	3 × 4	12	mul	Mouse	Forest
+66	6 × 2	12	mul	Fox Cub	Forest
+67	4 × 4	16	mul	Bug	Forest
+68	5 × 3	15	mul	Mouse	Forest
+69	7 × 2	14	mul	Fox Cub	Forest
+70	8 × 2	16	mul	Bug	Forest
+71	3 × 5	15	mul	Mouse	Forest
+72	6 × 3	18	mul	Fox Cub	Forest
+73	4 × 5	20	mul	Bug	Forest
+74	7 × 3	21	mul	Mouse	Forest
+75	8 × 3	24	mul	Fox Cub	Forest
+76	9 × 2	18	mul	Bug	Forest
+77	5 × 5	25	mul	Mouse	Forest
+78	6 × 4	24	mul	Fox Cub	Forest
+79	7 × 4	28	mul	Bug	Forest
+80	9 × 3	27	mul	Mouse	Forest
+81	fish	fish	word	Fox Cub	Forest
+82	bird	bird	word	Bug	Forest
+83	milk	milk	word	Mouse	Forest
+84	book	book	word	Fox Cub	Forest
+85	hand	hand	word	Bug	Forest
+86	frog	frog	word	Mouse	Forest
+87	tree	tree	word	Fox Cub	Forest
+88	star	star	word	Bug	Forest
+89	moon	moon	word	Mouse	Forest
+90	rain	rain	word	Fox Cub	Forest
+91	a cat	a cat	word	Bug	Forest
+92	my dog	my dog	word	Mouse	Forest
+93	red hat	red hat	word	Fox Cub	Forest
+94	big sun	big sun	word	Bug	Forest
+95	the bug	the bug	word	Mouse	Forest
+96	hot sun	hot sun	word	Fox Cub	Forest
+97	my pen	my pen	word	Bug	Forest
+98	a cup	a cup	word	Mouse	Forest
+99	red bus	red bus	word	Fox Cub	Forest
+100	the fox	the fox	word	Bug	Forest
