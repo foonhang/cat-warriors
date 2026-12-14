@@ -1,17 +1,43 @@
-/* Cat Clan v0.9.24 — 100 levels from levels_100_math_bg.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.25 — 100 levels x 5 unique prompts from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.24";
+  const ASSET_VER = "0.9.25";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
   const startBtn = document.getElementById("btn-start");
   const input = document.getElementById("type-input");
 
-  const ENEMY_SRC = {
-    Bug: "art/bug_idle_1.png",
-    Mouse: "art/mouse_idle_1.png",
-    "Fox Cub": "art/fox_cub_idle_1.png",
+  // Existing frame sets only. Fox Cub has no battle_idle/atk/hit set and
+  // its walk frames pop against idle, so fox uses idle frames only
+  // (reactions are lunge/shake movement), per cat/Game Art decision.
+  const ANIMS = {
+    player: {
+      idle: [1, 2, 3, 4].map((i) => `art/player_battle_idle_${i}.png`),
+      atk: [1, 2, 3, 4].map((i) => `art/player_pounce_${i}.png`),
+      hit: [1, 2].map((i) => `art/player_hit_${i}.png`),
+      footY: 118,
+    },
+    Bug: {
+      idle: [1, 2, 3, 4].map((i) => `art/bug_battle_idle_${i}.png`),
+      atk: [1, 2, 3, 4].map((i) => `art/bug_atk_${i}.png`),
+      hit: [1, 2].map((i) => `art/bug_hit_${i}.png`),
+      footY: 118,
+    },
+    Mouse: {
+      idle: [1, 2, 3, 4].map((i) => `art/mouse_battle_idle_${i}.png`),
+      atk: [1, 2, 3, 4].map((i) => `art/mouse_atk_${i}.png`),
+      hit: [1, 2].map((i) => `art/mouse_hit_${i}.png`),
+      footY: 118,
+    },
+    "Fox Cub": {
+      idle: [1, 2, 3, 4].map((i) => `art/fox_cub_idle_${i}.png`),
+      atk: ["art/fox_cub_atk.png"], // single-frame one-shot, cat decision
+      hit: null, // idle + knockback/shake instead
+      footY: 121,
+    },
   };
+  const IDLE_FRAME_MS = 220; // old game.js idle timing
+  const ACTION_FRAME_MS = 110; // old game.js battle/walk timing
 
   const images = {};
   function loadImage(src) {
@@ -22,7 +48,12 @@
     images[src] = img;
     return img;
   }
-  Object.values(ENEMY_SRC).forEach(loadImage);
+  // Preload every animation frame so cycling never flickers.
+  for (const set of Object.values(ANIMS)) {
+    for (const pose of ["idle", "atk", "hit"]) {
+      if (set[pose]) set[pose].forEach(loadImage);
+    }
+  }
 
   let levels = [];
   let ready = false;
@@ -43,6 +74,8 @@
   let clockRaf = 0;
   let storyOpen = false;
   let storyText = "";
+  // One-shot action animation: {kind: "correct"|"timeout", startedAt, enemy}
+  let actionAnim = null;
   let hitUntil = 0;
   const storyLines = Array.isArray(window.STORY_LINES) ? window.STORY_LINES : [];
   const storyEnding = typeof window.STORY_ENDING === "string" ? window.STORY_ENDING : "";
@@ -65,6 +98,7 @@
       const cols = lines[i].split("\t");
       rows.push({
         level: Number(cols[col("level")]),
+        slot: col("slot") >= 0 ? Number(cols[col("slot")]) : 1,
         prompt: cols[col("prompt")],
         answer: cols[col("answer")],
         kind: cols[col("kind")],
@@ -75,17 +109,21 @@
         tint: cols[col("tint")],
       });
     }
-    rows.sort((a, b) => a.level - b.level);
+    rows.sort((a, b) => a.level - b.level || a.slot - b.slot);
     return rows;
+  }
+
+  function stageCount() {
+    return Math.floor(levels.length / 5);
   }
 
   function current() {
     if (!levels.length) return null;
-    return levels[(index + slot) % levels.length] || null;
+    return levels[index * 5 + slot] || null;
   }
 
   function stageLevel() {
-    return levels[index] || null;
+    return levels[index * 5] || null;
   }
 
   function atLastTarget() {
@@ -179,12 +217,6 @@
   }
 
 
-  function approachScale() {
-    if (!limitMs || storyOpen) return 0.34;
-    const gone = 1 - Math.max(0, Math.min(1, remainMs / limitMs));
-    return 0.34 + gone * 0.92;
-  }
-
   function promptWidth(text, size) {
     ctx.font = "700 " + size + "px system-ui, sans-serif";
     let total = 0;
@@ -230,35 +262,101 @@
     void approach;
   }
 
+  // Current poses/frames/positions. Idle cycles at 220ms (story and
+  // player); the approaching target cycles at 110ms with bob/sway so it
+  // walks in, not just scales. One-shot atk/pounce is 4x110ms, hit starts
+  // at the contact frame (index 2, as in old game.js).
+  function animState(now) {
+    const level = current();
+    const enemyName = actionAnim ? actionAnim.enemy : (level ? level.enemy : "Bug");
+    const gone = storyOpen || !limitMs ? 0 : 1 - Math.max(0, Math.min(1, remainMs / limitMs));
+    let playerPose = "idle";
+    let enemyPose = "idle";
+    let playerFrame = Math.floor(now / IDLE_FRAME_MS) % 4;
+    let enemyFrame = Math.floor(now / (storyOpen ? IDLE_FRAME_MS : ACTION_FRAME_MS)) % 4;
+    let playerLunge = 0;
+    let enemyLunge = 0;
+    let enemyShake = 0;
+    let playerShake = 0;
+    let enemyKnockback = 0;
+    if (actionAnim) {
+      const t = now - actionAnim.startedAt;
+      const frame = Math.min(3, Math.floor(t / ACTION_FRAME_MS));
+      const contact = t >= ACTION_FRAME_MS * 2;
+      if (actionAnim.kind === "correct") {
+        playerPose = "atk";
+        playerFrame = frame;
+        playerLunge = contact ? 48 : frame * 16;
+        if (contact) {
+          enemyPose = "hit";
+          enemyFrame = Math.min(1, Math.floor((t - ACTION_FRAME_MS * 2) / ACTION_FRAME_MS));
+          enemyShake = Math.sin(now / 28) * 8;
+          if (enemyName === "Fox Cub") enemyKnockback = 36;
+        }
+      } else if (actionAnim.kind === "timeout") {
+        enemyPose = "atk";
+        enemyFrame = frame;
+        enemyLunge = contact ? -48 : -frame * 16;
+        if (contact) {
+          playerPose = "hit";
+          playerFrame = Math.min(1, Math.floor((t - ACTION_FRAME_MS * 2) / ACTION_FRAME_MS));
+          playerShake = Math.sin(now / 28) * 8;
+        }
+      }
+    }
+    const enemySize = 120 + gone * 160;
+    const enemyX = 680 - gone * 110 + enemyLunge + enemyShake + enemyKnockback +
+      (storyOpen || actionAnim ? 0 : Math.sin(now / ACTION_FRAME_MS * Math.PI) * 4);
+    const enemyGround = 430 + gone * 55 -
+      (storyOpen || actionAnim ? 0 : Math.abs(Math.sin(now / ACTION_FRAME_MS * Math.PI)) * 6);
+    return {
+      active: !!actionAnim,
+      kind: actionAnim ? actionAnim.kind : null,
+      playerPose, playerFrame,
+      playerSrc: ANIMS.player[playerPose][playerFrame],
+      playerX: 175 + playerLunge + playerShake,
+      playerSize: 185,
+      playerGround: 478,
+      enemyName, enemyPose, enemyFrame,
+      enemySrc: (ANIMS[enemyName][enemyPose] || ANIMS[enemyName].idle)[
+        enemyFrame % (ANIMS[enemyName][enemyPose] || ANIMS[enemyName].idle).length],
+      enemyX, enemySize, enemyGround, gone, enemyKnockback,
+      playerFootY: ANIMS.player.footY, enemyFootY: ANIMS[enemyName].footY,
+    };
+  }
+
+  function drawCharacter(src, centerX, groundY, size, footY) {
+    const img = loadImage(src);
+    if (!(img.complete && img.naturalWidth)) return;
+    // Whole 128x128 canvas anchored by foot line: no per-frame trim or
+    // recentering, so airborne atk/pounce frames stay airborne.
+    ctx.drawImage(img, centerX - size / 2, groundY - size * footY / 128, size, size);
+  }
+
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const level = current();
     drawBackground(playing ? stageLevel() : null);
     if (!playing || !level) return;
 
-    const approach = approachScale();
-    const gone = limitMs ? 1 - Math.max(0, Math.min(1, remainMs / limitMs)) : 0;
-    const bw = 220 * approach;
-    const bh = 220 * approach;
-    const cx = 480;
-    const cy = 248 + (storyOpen ? 0 : gone) * 130;
-    const bx = cx - bw / 2;
-    const by = cy - bh / 2;
-    const shaking = performance.now() < hitUntil;
+    const now = performance.now();
+    const anim = animState(now);
+    const shaking = now < hitUntil;
     ctx.save();
     if (shaking) {
-      const wobble = Math.sin(performance.now() / 28) * 10;
+      const wobble = Math.sin(now / 28) * 10;
       ctx.translate(wobble, -wobble * 0.4);
     }
-    const enemy = loadImage(ENEMY_SRC[level.enemy] || ENEMY_SRC.Bug);
-    if (enemy.complete && enemy.naturalWidth) ctx.drawImage(enemy, bx, by, bw, bh);
+    drawCharacter(anim.playerSrc, anim.playerX, anim.playerGround, anim.playerSize, ANIMS.player.footY);
+    drawCharacter(anim.enemySrc, anim.enemyX, anim.enemyGround, anim.enemySize, ANIMS[anim.enemyName].footY);
 
     const math = isMath(level);
-    const promptY = by - 46 * approach;
+    const promptScale = 0.75 + anim.gone * 0.35;
+    const promptY = anim.enemyGround - anim.enemySize - 28;
     ctx.save();
-    ctx.translate(480, promptY);
-    ctx.scale(approach, approach);
-    drawPromptBox(level.prompt, 0, 0, !math, approach);
+    ctx.translate(480, Math.max(92, promptY));
+    ctx.scale(promptScale, promptScale);
+    drawPromptBox(level.prompt, 0, 0, !math, promptScale);
     ctx.restore();
     ctx.restore();
 
@@ -396,36 +494,39 @@
   }
 
   function onTimeout() {
-    if (!playing || advancing || finished) return;
-    typed = 0;
-    stamina -= 1;
-    hitUntil = performance.now() + 450;
-    if (stamina <= 0) {
-      stamina = 5;
-      tryAgain = true;
-    }
-    startClock();
+    if (!playing || advancing || finished || actionAnim) return;
+    const level = current();
+    actionAnim = { kind: "timeout", startedAt: performance.now(), enemy: level ? level.enemy : "Bug" };
+    hitUntil = performance.now() + ACTION_FRAME_MS * 4;
     draw();
+    setTimeout(() => {
+      actionAnim = null;
+      typed = 0;
+      stamina -= 1;
+      if (stamina <= 0) {
+        stamina = 5;
+        tryAgain = true;
+      }
+      startClock();
+      draw();
+    }, ACTION_FRAME_MS * 4);
   }
 
   function ensureClock() {
     if (clockRaf) return;
     const tick = (ts) => {
       clockRaf = requestAnimationFrame(tick);
-      if (!clockOn) {
-        lastTs = ts;
-        return;
+      if (clockOn) {
+        const dt = ts - lastTs;
+        remainMs -= dt;
+        if (remainMs <= 0) {
+          remainMs = 0;
+          clockOn = false;
+          onTimeout();
+        }
       }
-      const dt = ts - lastTs;
       lastTs = ts;
-      remainMs -= dt;
-      if (remainMs <= 0) {
-        remainMs = 0;
-        clockOn = false;
-        onTimeout();
-      } else {
-        draw();
-      }
+      if (playing) draw();
     };
     clockRaf = requestAnimationFrame(tick);
   }
@@ -446,6 +547,7 @@
       ok.classList.toggle("hidden", !canContinue);
     }
     if (box) box.classList.remove("hidden");
+    ensureClock();
   }
 
   function hideStory() {
@@ -469,7 +571,7 @@
     advancing = false;
     if (slot < 4) {
       slot += 1;
-    } else if (index >= levels.length - 1) {
+    } else if (index >= stageCount() - 1) {
       finished = true;
       pending = [];
       stopClock();
@@ -498,6 +600,7 @@
   function onChar(ch) {
     if (!playing || !ready || finished) return;
     if (storyOpen) return;
+    if (actionAnim && actionAnim.kind === "timeout") return;
     if (advancing) {
       pending.push(ch);
       return;
@@ -518,15 +621,23 @@
     if (got === want) {
       typed += 1;
       if (typed >= level.answer.length) {
-        if (atLastTarget() && index >= levels.length - 1) {
-          finished = true;
+        actionAnim = { kind: "correct", startedAt: performance.now(), enemy: level.enemy };
+        if (atLastTarget() && index >= stageCount() - 1) {
+          advancing = true;
           stopClock();
-          showStory(storyEnding, false);
+          clearTimeout(advanceTimer);
+          advanceTimer = setTimeout(() => {
+            actionAnim = null;
+            advancing = false;
+            finished = true;
+            showStory(storyEnding, false);
+            draw();
+          }, 700);
         } else {
           advancing = true;
           stopClock();
           clearTimeout(advanceTimer);
-          advanceTimer = setTimeout(goNext, 700);
+          advanceTimer = setTimeout(() => { actionAnim = null; goNext(); }, 700);
         }
       }
     }
@@ -541,6 +652,7 @@
     typed = 0;
     advancing = false;
     finished = false;
+    actionAnim = null;
     pending = [];
     stamina = 5;
     tryAgain = false;
@@ -582,7 +694,7 @@
   function applyLevels(text) {
     levels = parseTsv(text);
     levels.forEach((lv) => loadImage(lv.bgSrc));
-    ready = levels.length === 100;
+    ready = levels.length === 500;
     if (startBtn) startBtn.disabled = !ready;
     draw();
   }
@@ -590,7 +702,7 @@
   if (typeof window.LEVELS_TSV === "string" && window.LEVELS_TSV.trim()) {
     applyLevels(window.LEVELS_TSV);
   } else {
-    fetch("levels_100_math_bg.tsv?v=" + ASSET_VER)
+    fetch("prompts_500.tsv?v=" + ASSET_VER)
       .then((r) => {
         if (!r.ok) throw new Error("levels " + r.status);
         return r.text();
@@ -631,13 +743,15 @@
         tint: stageLevel() ? stageLevel().tint : null,
         inputmode: input ? input.getAttribute("inputmode") : null,
         count: levels.length,
+        stages: stageCount(),
+        anim: animState(performance.now()),
       };
     },
     type: onChar,
     start: startLevel,
     jump: (n) => {
-      const i = levels.findIndex((lv) => lv.level === n);
-      if (i < 0) return;
+      const i = n - 1;
+      if (i < 0 || i >= stageCount()) return;
       clearTimeout(advanceTimer);
       playing = true;
       index = i;
@@ -645,6 +759,7 @@
       typed = 0;
       advancing = false;
       finished = false;
+      actionAnim = null;
       pending = [];
       tryAgain = false;
       hideRpgUi();

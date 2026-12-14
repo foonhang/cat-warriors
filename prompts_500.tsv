@@ -1,0 +1,501 @@
+level	slot	prompt	answer	kind	enemy	bg_src	crop_x	flip	tint
+1	1	cat	cat	word	Fox Cub	art/bg_camp_wide_vol.png	0	0	none
+1	2	dog	dog	word	Bug	art/bg_camp_wide_vol.png	0	0	none
+1	3	sun	sun	word	Mouse	art/bg_camp_wide_vol.png	0	0	none
+1	4	bug	bug	word	Fox Cub	art/bg_camp_wide_vol.png	0	0	none
+1	5	hat	hat	word	Bug	art/bg_camp_wide_vol.png	0	0	none
+2	1	ink	ink	word	Bug	art/bg_camp_wide_vol.png	160	0	none
+2	2	eye	eye	word	Mouse	art/bg_camp_wide_vol.png	160	0	none
+2	3	jug	jug	word	Fox Cub	art/bg_camp_wide_vol.png	160	0	none
+2	4	fix	fix	word	Bug	art/bg_camp_wide_vol.png	160	0	none
+2	5	hut	hut	word	Mouse	art/bg_camp_wide_vol.png	160	0	none
+3	1	mud	mud	word	Mouse	art/bg_camp_wide_vol.png	320	0	none
+3	2	pig	pig	word	Fox Cub	art/bg_camp_wide_vol.png	320	0	none
+3	3	dad	dad	word	Bug	art/bg_camp_wide_vol.png	320	0	none
+3	4	job	job	word	Mouse	art/bg_camp_wide_vol.png	320	0	none
+3	5	hen	hen	word	Fox Cub	art/bg_camp_wide_vol.png	320	0	none
+4	1	nut	nut	word	Fox Cub	art/bg_camp_wide_vol.png	480	0	none
+4	2	red	red	word	Bug	art/bg_camp_wide_vol.png	480	0	none
+4	3	gum	gum	word	Mouse	art/bg_camp_wide_vol.png	480	0	none
+4	4	fur	fur	word	Fox Cub	art/bg_camp_wide_vol.png	480	0	none
+4	5	pen	pen	word	Bug	art/bg_camp_wide_vol.png	480	0	none
+5	1	sit	sit	word	Bug	art/bg_camp_wide_vol.png	640	0	none
+5	2	nod	nod	word	Mouse	art/bg_camp_wide_vol.png	640	0	none
+5	3	ear	ear	word	Fox Cub	art/bg_camp_wide_vol.png	640	0	none
+5	4	bag	bag	word	Bug	art/bg_camp_wide_vol.png	640	0	none
+5	5	car	car	word	Mouse	art/bg_camp_wide_vol.png	640	0	none
+6	1	bat	bat	word	Mouse	art/bg_camp_wide_vol.png	800	0	none
+6	2	cow	cow	word	Fox Cub	art/bg_camp_wide_vol.png	800	0	none
+6	3	ice	ice	word	Bug	art/bg_camp_wide_vol.png	800	0	none
+6	4	jog	jog	word	Mouse	art/bg_camp_wide_vol.png	800	0	none
+6	5	key	key	word	Fox Cub	art/bg_camp_wide_vol.png	800	0	none
+7	1	cut	cut	word	Fox Cub	art/bg_camp_wide_vol.png	960	0	none
+7	2	dry	dry	word	Bug	art/bg_camp_wide_vol.png	960	0	none
+7	3	kid	kid	word	Mouse	art/bg_camp_wide_vol.png	960	0	none
+7	4	kit	kit	word	Fox Cub	art/bg_camp_wide_vol.png	960	0	none
+7	5	mum	mum	word	Bug	art/bg_camp_wide_vol.png	960	0	none
+8	1	mop	mop	word	Bug	art/bg_camp_wide_vol.png	1120	0	none
+8	2	cry	cry	word	Mouse	art/bg_camp_wide_vol.png	1120	0	none
+8	3	fly	fly	word	Fox Cub	art/bg_camp_wide_vol.png	1120	0	none
+8	4	ham	ham	word	Bug	art/bg_camp_wide_vol.png	1120	0	none
+8	5	cap	cap	word	Mouse	art/bg_camp_wide_vol.png	1120	0	none
+9	1	mom	mom	word	Mouse	art/bg_camp_wide_vol.png	1280	0	none
+9	2	owl	owl	word	Fox Cub	art/bg_camp_wide_vol.png	1280	0	none
+9	3	end	end	word	Bug	art/bg_camp_wide_vol.png	1280	0	none
+9	4	joy	joy	word	Mouse	art/bg_camp_wide_vol.png	1280	0	none
+9	5	man	man	word	Fox Cub	art/bg_camp_wide_vol.png	1280	0	none
+10	1	leg	leg	word	Fox Cub	art/bg_camp_wide_vol.png	1440	0	none
+10	2	arm	arm	word	Bug	art/bg_camp_wide_vol.png	1440	0	none
+10	3	can	can	word	Mouse	art/bg_camp_wide_vol.png	1440	0	none
+10	4	ant	ant	word	Fox Cub	art/bg_camp_wide_vol.png	1440	0	none
+10	5	bee	bee	word	Bug	art/bg_camp_wide_vol.png	1440	0	none
+11	1	fox	fox	word	Bug	art/bg_camp_wide_vol.png	1600	0	none
+11	2	may	may	word	Mouse	art/bg_camp_wide_vol.png	1600	0	none
+11	3	log	log	word	Fox Cub	art/bg_camp_wide_vol.png	1600	0	none
+11	4	mix	mix	word	Bug	art/bg_camp_wide_vol.png	1600	0	none
+11	5	lid	lid	word	Mouse	art/bg_camp_wide_vol.png	1600	0	none
+12	1	jaw	jaw	word	Mouse	art/bg_camp_wide_vol.png	1760	0	none
+12	2	fun	fun	word	Fox Cub	art/bg_camp_wide_vol.png	1760	0	none
+12	3	boy	boy	word	Bug	art/bg_camp_wide_vol.png	1760	0	none
+12	4	cup	cup	word	Mouse	art/bg_camp_wide_vol.png	1760	0	none
+12	5	big	big	word	Fox Cub	art/bg_camp_wide_vol.png	1760	0	none
+13	1	fog	fog	word	Fox Cub	art/bg_camp_wide_vol.png	1920	0	none
+13	2	nap	nap	word	Bug	art/bg_camp_wide_vol.png	1920	0	none
+13	3	pan	pan	word	Mouse	art/bg_camp_wide_vol.png	1920	0	none
+13	4	bun	bun	word	Fox Cub	art/bg_camp_wide_vol.png	1920	0	none
+13	5	pad	pad	word	Bug	art/bg_camp_wide_vol.png	1920	0	none
+14	1	lap	lap	word	Bug	art/bg_camp_wide_vol.png	0	1	none
+14	2	net	net	word	Mouse	art/bg_camp_wide_vol.png	0	1	none
+14	3	dig	dig	word	Fox Cub	art/bg_camp_wide_vol.png	0	1	none
+14	4	hit	hit	word	Bug	art/bg_camp_wide_vol.png	0	1	none
+14	5	hot	hot	word	Mouse	art/bg_camp_wide_vol.png	0	1	none
+15	1	fin	fin	word	Mouse	art/bg_camp_wide_vol.png	160	1	none
+15	2	oak	oak	word	Fox Cub	art/bg_camp_wide_vol.png	160	1	none
+15	3	mug	mug	word	Bug	art/bg_camp_wide_vol.png	160	1	none
+15	4	far	far	word	Mouse	art/bg_camp_wide_vol.png	160	1	none
+15	5	egg	egg	word	Fox Cub	art/bg_camp_wide_vol.png	160	1	none
+16	1	fit	fit	word	Fox Cub	art/bg_camp_wide_vol.png	320	1	none
+16	2	box	box	word	Bug	art/bg_camp_wide_vol.png	320	1	none
+16	3	den	den	word	Mouse	art/bg_camp_wide_vol.png	320	1	none
+16	4	map	map	word	Fox Cub	art/bg_camp_wide_vol.png	320	1	none
+16	5	mad	mad	word	Bug	art/bg_camp_wide_vol.png	320	1	none
+17	1	day	day	word	Bug	art/bg_camp_wide_vol.png	480	1	none
+17	2	jet	jet	word	Mouse	art/bg_camp_wide_vol.png	480	1	none
+17	3	mat	mat	word	Fox Cub	art/bg_camp_wide_vol.png	480	1	none
+17	4	new	new	word	Bug	art/bg_camp_wide_vol.png	480	1	none
+17	5	jar	jar	word	Mouse	art/bg_camp_wide_vol.png	480	1	none
+18	1	hug	hug	word	Mouse	art/bg_camp_wide_vol.png	640	1	none
+18	2	old	old	word	Fox Cub	art/bg_camp_wide_vol.png	640	1	none
+18	3	hay	hay	word	Bug	art/bg_camp_wide_vol.png	640	1	none
+18	4	lip	lip	word	Mouse	art/bg_camp_wide_vol.png	640	1	none
+18	5	pat	pat	word	Fox Cub	art/bg_camp_wide_vol.png	640	1	none
+19	1	jam	jam	word	Fox Cub	art/bg_camp_wide_vol.png	800	1	none
+19	2	low	low	word	Bug	art/bg_camp_wide_vol.png	800	1	none
+19	3	bed	bed	word	Mouse	art/bg_camp_wide_vol.png	800	1	none
+19	4	fan	fan	word	Fox Cub	art/bg_camp_wide_vol.png	800	1	none
+19	5	hop	hop	word	Bug	art/bg_camp_wide_vol.png	800	1	none
+20	1	get	get	word	Bug	art/bg_camp_wide_vol.png	960	1	none
+20	2	eat	eat	word	Mouse	art/bg_camp_wide_vol.png	960	1	none
+20	3	one	one	word	Fox Cub	art/bg_camp_wide_vol.png	960	1	none
+20	4	run	run	word	Bug	art/bg_camp_wide_vol.png	960	1	none
+20	5	bus	bus	word	Mouse	art/bg_camp_wide_vol.png	960	1	none
+21	1	1 + 2	3	add1	Mouse	art/bg_camp_wide_vol.png	1120	1	none
+21	2	2 + 3	5	add1	Fox Cub	art/bg_camp_wide_vol.png	1120	1	none
+21	3	2 + 2	4	add1	Bug	art/bg_camp_wide_vol.png	1120	1	none
+21	4	1 + 3	4	add1	Mouse	art/bg_camp_wide_vol.png	1120	1	none
+21	5	1 + 4	5	add1	Fox Cub	art/bg_camp_wide_vol.png	1120	1	none
+22	1	3 + 4	7	add1	Fox Cub	art/bg_camp_wide_vol.png	1280	1	none
+22	2	2 + 5	7	add1	Bug	art/bg_camp_wide_vol.png	1280	1	none
+22	3	2 + 4	6	add1	Mouse	art/bg_camp_wide_vol.png	1280	1	none
+22	4	3 + 3	6	add1	Fox Cub	art/bg_camp_wide_vol.png	1280	1	none
+22	5	1 + 5	6	add1	Bug	art/bg_camp_wide_vol.png	1280	1	none
+23	1	4 + 4	8	add1	Bug	art/bg_camp_wide_vol.png	1440	1	none
+23	2	5 + 3	8	add1	Mouse	art/bg_camp_wide_vol.png	1440	1	none
+23	3	3 + 6	9	add1	Fox Cub	art/bg_camp_wide_vol.png	1440	1	none
+23	4	1 + 6	7	add1	Bug	art/bg_camp_wide_vol.png	1440	1	none
+23	5	2 + 7	9	add1	Mouse	art/bg_camp_wide_vol.png	1440	1	none
+24	1	1 + 7	8	add1	Mouse	art/bg_camp_wide_vol.png	1600	1	none
+24	2	2 + 6	8	add1	Fox Cub	art/bg_camp_wide_vol.png	1600	1	none
+24	3	5 + 5	10	add1	Bug	art/bg_camp_wide_vol.png	1600	1	none
+24	4	0 + 8	8	add1	Mouse	art/bg_camp_wide_vol.png	1600	1	none
+24	5	4 + 5	9	add1	Fox Cub	art/bg_camp_wide_vol.png	1600	1	none
+25	1	6 + 1	7	add1	Fox Cub	art/bg_camp_wide_vol.png	1760	1	none
+25	2	9 + 0	9	add1	Bug	art/bg_camp_wide_vol.png	1760	1	none
+25	3	7 + 2	9	add1	Mouse	art/bg_camp_wide_vol.png	1760	1	none
+25	4	1 + 8	9	add1	Fox Cub	art/bg_camp_wide_vol.png	1760	1	none
+25	5	3 + 5	8	add1	Bug	art/bg_camp_wide_vol.png	1760	1	none
+26	1	2 + 8	10	add1	Bug	art/bg_camp_wide_vol.png	1920	1	none
+26	2	3 + 7	10	add1	Mouse	art/bg_camp_wide_vol.png	1920	1	none
+26	3	1 + 9	10	add1	Fox Cub	art/bg_camp_wide_vol.png	1920	1	none
+26	4	6 + 3	9	add1	Bug	art/bg_camp_wide_vol.png	1920	1	none
+26	5	4 + 6	10	add1	Mouse	art/bg_camp_wide_vol.png	1920	1	none
+27	1	2 + 9	11	add1	Mouse	art/bg_forest_wide.png	0	0	none
+27	2	6 + 6	12	add1	Fox Cub	art/bg_forest_wide.png	0	0	none
+27	3	5 + 6	11	add1	Bug	art/bg_forest_wide.png	0	0	none
+27	4	3 + 8	11	add1	Mouse	art/bg_forest_wide.png	0	0	none
+27	5	4 + 7	11	add1	Fox Cub	art/bg_forest_wide.png	0	0	none
+28	1	3 + 9	12	add1	Fox Cub	art/bg_forest_wide.png	160	0	none
+28	2	4 + 8	12	add1	Bug	art/bg_forest_wide.png	160	0	none
+28	3	5 + 8	13	add1	Mouse	art/bg_forest_wide.png	160	0	none
+28	4	6 + 7	13	add1	Fox Cub	art/bg_forest_wide.png	160	0	none
+28	5	5 + 7	12	add1	Bug	art/bg_forest_wide.png	160	0	none
+29	1	4 + 9	13	add1	Bug	art/bg_forest_wide.png	320	0	none
+29	2	5 + 9	14	add1	Mouse	art/bg_forest_wide.png	320	0	none
+29	3	6 + 8	14	add1	Fox Cub	art/bg_forest_wide.png	320	0	none
+29	4	7 + 7	14	add1	Bug	art/bg_forest_wide.png	320	0	none
+29	5	7 + 8	15	add1	Mouse	art/bg_forest_wide.png	320	0	none
+30	1	7 + 9	16	add1	Mouse	art/bg_forest_wide.png	480	0	none
+30	2	9 + 9	18	add1	Fox Cub	art/bg_forest_wide.png	480	0	none
+30	3	8 + 8	16	add1	Bug	art/bg_forest_wide.png	480	0	none
+30	4	8 + 9	17	add1	Mouse	art/bg_forest_wide.png	480	0	none
+30	5	6 + 9	15	add1	Fox Cub	art/bg_forest_wide.png	480	0	none
+31	1	3 - 2	1	sub1	Fox Cub	art/bg_forest_wide.png	640	0	none
+31	2	3 - 1	2	sub1	Bug	art/bg_forest_wide.png	640	0	none
+31	3	3 - 3	0	sub1	Mouse	art/bg_forest_wide.png	640	0	none
+31	4	2 - 1	1	sub1	Fox Cub	art/bg_forest_wide.png	640	0	none
+31	5	3 - 0	3	sub1	Bug	art/bg_forest_wide.png	640	0	none
+32	1	4 - 0	4	sub1	Bug	art/bg_forest_wide.png	800	0	none
+32	2	4 - 3	1	sub1	Mouse	art/bg_forest_wide.png	800	0	none
+32	3	4 - 2	2	sub1	Fox Cub	art/bg_forest_wide.png	800	0	none
+32	4	4 - 1	3	sub1	Bug	art/bg_forest_wide.png	800	0	none
+32	5	4 - 4	0	sub1	Mouse	art/bg_forest_wide.png	800	0	none
+33	1	5 - 0	5	sub1	Mouse	art/bg_forest_wide.png	960	0	none
+33	2	5 - 4	1	sub1	Fox Cub	art/bg_forest_wide.png	960	0	none
+33	3	5 - 3	2	sub1	Bug	art/bg_forest_wide.png	960	0	none
+33	4	5 - 1	4	sub1	Mouse	art/bg_forest_wide.png	960	0	none
+33	5	5 - 2	3	sub1	Fox Cub	art/bg_forest_wide.png	960	0	none
+34	1	6 - 3	3	sub1	Fox Cub	art/bg_forest_wide.png	1120	0	none
+34	2	6 - 1	5	sub1	Bug	art/bg_forest_wide.png	1120	0	none
+34	3	6 - 0	6	sub1	Mouse	art/bg_forest_wide.png	1120	0	none
+34	4	6 - 2	4	sub1	Fox Cub	art/bg_forest_wide.png	1120	0	none
+34	5	5 - 5	0	sub1	Bug	art/bg_forest_wide.png	1120	0	none
+35	1	7 - 0	7	sub1	Bug	art/bg_forest_wide.png	1280	0	none
+35	2	6 - 5	1	sub1	Mouse	art/bg_forest_wide.png	1280	0	none
+35	3	6 - 6	0	sub1	Fox Cub	art/bg_forest_wide.png	1280	0	none
+35	4	6 - 4	2	sub1	Bug	art/bg_forest_wide.png	1280	0	none
+35	5	7 - 1	6	sub1	Mouse	art/bg_forest_wide.png	1280	0	none
+36	1	7 - 5	2	sub1	Mouse	art/bg_forest_wide.png	1440	0	none
+36	2	7 - 4	3	sub1	Fox Cub	art/bg_forest_wide.png	1440	0	none
+36	3	7 - 2	5	sub1	Bug	art/bg_forest_wide.png	1440	0	none
+36	4	7 - 6	1	sub1	Mouse	art/bg_forest_wide.png	1440	0	none
+36	5	7 - 3	4	sub1	Fox Cub	art/bg_forest_wide.png	1440	0	none
+37	1	8 - 0	8	sub1	Fox Cub	art/bg_forest_wide.png	1600	0	none
+37	2	8 - 1	7	sub1	Bug	art/bg_forest_wide.png	1600	0	none
+37	3	8 - 2	6	sub1	Mouse	art/bg_forest_wide.png	1600	0	none
+37	4	8 - 3	5	sub1	Fox Cub	art/bg_forest_wide.png	1600	0	none
+37	5	7 - 7	0	sub1	Bug	art/bg_forest_wide.png	1600	0	none
+38	1	8 - 5	3	sub1	Bug	art/bg_forest_wide.png	1760	0	none
+38	2	8 - 7	1	sub1	Mouse	art/bg_forest_wide.png	1760	0	none
+38	3	8 - 6	2	sub1	Fox Cub	art/bg_forest_wide.png	1760	0	none
+38	4	8 - 4	4	sub1	Bug	art/bg_forest_wide.png	1760	0	none
+38	5	8 - 8	0	sub1	Mouse	art/bg_forest_wide.png	1760	0	none
+39	1	9 - 3	6	sub1	Mouse	art/bg_forest_wide.png	1920	0	none
+39	2	9 - 2	7	sub1	Fox Cub	art/bg_forest_wide.png	1920	0	none
+39	3	9 - 0	9	sub1	Bug	art/bg_forest_wide.png	1920	0	none
+39	4	9 - 1	8	sub1	Mouse	art/bg_forest_wide.png	1920	0	none
+39	5	9 - 4	5	sub1	Fox Cub	art/bg_forest_wide.png	1920	0	none
+40	1	9 - 9	0	sub1	Fox Cub	art/bg_forest_wide.png	0	1	none
+40	2	9 - 5	4	sub1	Bug	art/bg_forest_wide.png	0	1	none
+40	3	9 - 7	2	sub1	Mouse	art/bg_forest_wide.png	0	1	none
+40	4	9 - 6	3	sub1	Fox Cub	art/bg_forest_wide.png	0	1	none
+40	5	9 - 8	1	sub1	Bug	art/bg_forest_wide.png	0	1	none
+41	1	12 + 24	36	add2	Bug	art/bg_forest_wide.png	160	1	none
+41	2	13 + 17	30	add2	Mouse	art/bg_forest_wide.png	160	1	none
+41	3	12 + 15	27	add2	Fox Cub	art/bg_forest_wide.png	160	1	none
+41	4	11 + 19	30	add2	Bug	art/bg_forest_wide.png	160	1	none
+41	5	23 + 14	37	add2	Mouse	art/bg_forest_wide.png	160	1	none
+42	1	15 + 26	41	add2	Mouse	art/bg_forest_wide.png	320	1	none
+42	2	22 + 35	57	add2	Fox Cub	art/bg_forest_wide.png	320	1	none
+42	3	16 + 31	47	add2	Bug	art/bg_forest_wide.png	320	1	none
+42	4	30 + 25	55	add2	Mouse	art/bg_forest_wide.png	320	1	none
+42	5	11 + 33	44	add2	Fox Cub	art/bg_forest_wide.png	320	1	none
+43	1	21 + 29	50	add2	Fox Cub	art/bg_forest_wide.png	480	1	none
+43	2	25 + 34	59	add2	Bug	art/bg_forest_wide.png	480	1	none
+43	3	17 + 38	55	add2	Mouse	art/bg_forest_wide.png	480	1	none
+43	4	41 + 18	59	add2	Fox Cub	art/bg_forest_wide.png	480	1	none
+43	5	14 + 39	53	add2	Bug	art/bg_forest_wide.png	480	1	none
+44	1	45 + 22	67	add2	Bug	art/bg_forest_wide.png	640	1	none
+44	2	23 + 42	65	add2	Mouse	art/bg_forest_wide.png	640	1	none
+44	3	31 + 37	68	add2	Fox Cub	art/bg_forest_wide.png	640	1	none
+44	4	21 + 46	67	add2	Bug	art/bg_forest_wide.png	640	1	none
+44	5	18 + 43	61	add2	Mouse	art/bg_forest_wide.png	640	1	none
+45	1	28 + 36	64	add2	Mouse	art/bg_forest_wide.png	800	1	none
+45	2	64 + 13	77	add2	Fox Cub	art/bg_forest_wide.png	800	1	none
+45	3	11 + 63	74	add2	Bug	art/bg_forest_wide.png	800	1	none
+45	4	12 + 65	77	add2	Mouse	art/bg_forest_wide.png	800	1	none
+45	5	19 + 44	63	add2	Fox Cub	art/bg_forest_wide.png	800	1	none
+46	1	26 + 47	73	add2	Fox Cub	art/bg_forest_wide.png	960	1	none
+46	2	32 + 38	70	add2	Bug	art/bg_forest_wide.png	960	1	none
+46	3	52 + 27	79	add2	Mouse	art/bg_forest_wide.png	960	1	none
+46	4	28 + 51	79	add2	Fox Cub	art/bg_forest_wide.png	960	1	none
+46	5	24 + 48	72	add2	Bug	art/bg_forest_wide.png	960	1	none
+47	1	32 + 53	85	add2	Bug	art/bg_forest_wide.png	1120	1	none
+47	2	33 + 55	88	add2	Mouse	art/bg_forest_wide.png	1120	1	none
+47	3	70 + 16	86	add2	Fox Cub	art/bg_forest_wide.png	1120	1	none
+47	4	27 + 49	76	add2	Bug	art/bg_forest_wide.png	1120	1	none
+47	5	14 + 72	86	add2	Mouse	art/bg_forest_wide.png	1120	1	none
+48	1	16 + 68	84	add2	Mouse	art/bg_forest_wide.png	1280	1	none
+48	2	13 + 67	80	add2	Fox Cub	art/bg_forest_wide.png	1280	1	none
+48	3	29 + 54	83	add2	Bug	art/bg_forest_wide.png	1280	1	none
+48	4	20 + 73	93	add2	Mouse	art/bg_forest_wide.png	1280	1	none
+48	5	15 + 66	81	add2	Fox Cub	art/bg_forest_wide.png	1280	1	none
+49	1	21 + 77	98	add2	Fox Cub	art/bg_forest_wide.png	1440	1	none
+49	2	34 + 56	90	add2	Bug	art/bg_forest_wide.png	1440	1	none
+49	3	22 + 75	97	add2	Mouse	art/bg_forest_wide.png	1440	1	none
+49	4	18 + 69	87	add2	Fox Cub	art/bg_forest_wide.png	1440	1	none
+49	5	28 + 71	99	add2	Bug	art/bg_forest_wide.png	1440	1	none
+50	1	36 + 58	94	add2	Bug	art/bg_forest_wide.png	1600	1	none
+50	2	19 + 76	95	add2	Mouse	art/bg_forest_wide.png	1600	1	none
+50	3	35 + 57	92	add2	Fox Cub	art/bg_forest_wide.png	1600	1	none
+50	4	37 + 59	96	add2	Bug	art/bg_forest_wide.png	1600	1	none
+50	5	17 + 74	91	add2	Mouse	art/bg_forest_wide.png	1600	1	none
+51	1	31 - 13	18	sub2	Mouse	art/bg_forest_wide.png	1760	1	none
+51	2	39 - 16	23	sub2	Fox Cub	art/bg_forest_wide.png	1760	1	none
+51	3	36 - 14	22	sub2	Bug	art/bg_forest_wide.png	1760	1	none
+51	4	24 - 11	13	sub2	Mouse	art/bg_forest_wide.png	1760	1	none
+51	5	35 - 12	23	sub2	Fox Cub	art/bg_forest_wide.png	1760	1	none
+52	1	42 - 17	25	sub2	Fox Cub	art/bg_forest_wide.png	1920	1	none
+52	2	49 - 22	27	sub2	Bug	art/bg_forest_wide.png	1920	1	none
+52	3	51 - 30	21	sub2	Mouse	art/bg_forest_wide.png	1920	1	none
+52	4	48 - 23	25	sub2	Fox Cub	art/bg_forest_wide.png	1920	1	none
+52	5	46 - 21	25	sub2	Bug	art/bg_forest_wide.png	1920	1	none
+53	1	58 - 32	26	sub2	Bug	art/bg_camp_wide.png	0	0	none
+53	2	54 - 27	27	sub2	Mouse	art/bg_camp_wide.png	0	0	none
+53	3	43 - 18	25	sub2	Fox Cub	art/bg_camp_wide.png	0	0	none
+53	4	59 - 33	26	sub2	Bug	art/bg_camp_wide.png	0	0	none
+53	5	52 - 26	26	sub2	Mouse	art/bg_camp_wide.png	0	0	none
+54	1	69 - 25	44	sub2	Mouse	art/bg_camp_wide.png	160	0	none
+54	2	56 - 28	28	sub2	Fox Cub	art/bg_camp_wide.png	160	0	none
+54	3	66 - 44	22	sub2	Bug	art/bg_camp_wide.png	160	0	none
+54	4	56 - 29	27	sub2	Mouse	art/bg_camp_wide.png	160	0	none
+54	5	68 - 45	23	sub2	Fox Cub	art/bg_camp_wide.png	160	0	none
+55	1	76 - 61	15	sub2	Fox Cub	art/bg_camp_wide.png	320	0	none
+55	2	69 - 47	22	sub2	Bug	art/bg_camp_wide.png	320	0	none
+55	3	62 - 37	25	sub2	Mouse	art/bg_camp_wide.png	320	0	none
+55	4	60 - 15	45	sub2	Fox Cub	art/bg_camp_wide.png	320	0	none
+55	5	64 - 38	26	sub2	Bug	art/bg_camp_wide.png	320	0	none
+56	1	78 - 65	13	sub2	Bug	art/bg_camp_wide.png	480	0	none
+56	2	77 - 63	14	sub2	Mouse	art/bg_camp_wide.png	480	0	none
+56	3	77 - 34	43	sub2	Fox Cub	art/bg_camp_wide.png	480	0	none
+56	4	79 - 67	12	sub2	Bug	art/bg_camp_wide.png	480	0	none
+56	5	71 - 53	18	sub2	Mouse	art/bg_camp_wide.png	480	0	none
+57	1	74 - 57	17	sub2	Mouse	art/bg_camp_wide.png	640	0	none
+57	2	86 - 13	73	sub2	Fox Cub	art/bg_camp_wide.png	640	0	none
+57	3	73 - 55	18	sub2	Bug	art/bg_camp_wide.png	640	0	none
+57	4	84 - 11	73	sub2	Mouse	art/bg_camp_wide.png	640	0	none
+57	5	85 - 12	73	sub2	Fox Cub	art/bg_camp_wide.png	640	0	none
+58	1	88 - 14	74	sub2	Fox Cub	art/bg_camp_wide.png	800	0	none
+58	2	89 - 15	74	sub2	Bug	art/bg_camp_wide.png	800	0	none
+58	3	83 - 19	64	sub2	Mouse	art/bg_camp_wide.png	800	0	none
+58	4	82 - 75	7	sub2	Fox Cub	art/bg_camp_wide.png	800	0	none
+58	5	81 - 72	9	sub2	Bug	art/bg_camp_wide.png	800	0	none
+59	1	90 - 41	49	sub2	Bug	art/bg_camp_wide.png	960	0	none
+59	2	98 - 23	75	sub2	Mouse	art/bg_camp_wide.png	960	0	none
+59	3	99 - 94	5	sub2	Fox Cub	art/bg_camp_wide.png	960	0	none
+59	4	96 - 21	75	sub2	Bug	art/bg_camp_wide.png	960	0	none
+59	5	97 - 22	75	sub2	Mouse	art/bg_camp_wide.png	960	0	none
+60	1	93 - 18	75	sub2	Mouse	art/bg_camp_wide.png	1120	0	none
+60	2	92 - 87	5	sub2	Fox Cub	art/bg_camp_wide.png	1120	0	none
+60	3	92 - 17	75	sub2	Bug	art/bg_camp_wide.png	1120	0	none
+60	4	91 - 16	75	sub2	Mouse	art/bg_camp_wide.png	1120	0	none
+60	5	95 - 19	76	sub2	Fox Cub	art/bg_camp_wide.png	1120	0	none
+61	1	2 × 4	8	mul	Fox Cub	art/bg_camp_wide.png	1280	0	none
+61	2	2 × 2	4	mul	Bug	art/bg_camp_wide.png	1280	0	none
+61	3	3 × 2	6	mul	Mouse	art/bg_camp_wide.png	1280	0	none
+61	4	6 × 2	12	mul	Fox Cub	art/bg_camp_wide.png	1280	0	none
+61	5	5 × 3	15	mul	Bug	art/bg_camp_wide.png	1280	0	none
+62	1	3 × 4	12	mul	Bug	art/bg_camp_wide.png	1440	0	none
+62	2	3 × 3	9	mul	Mouse	art/bg_camp_wide.png	1440	0	none
+62	3	3 × 7	21	mul	Fox Cub	art/bg_camp_wide.png	1440	0	none
+62	4	5 × 2	10	mul	Bug	art/bg_camp_wide.png	1440	0	none
+62	5	4 × 5	20	mul	Mouse	art/bg_camp_wide.png	1440	0	none
+63	1	2 × 3	6	mul	Mouse	art/bg_camp_wide.png	1600	0	none
+63	2	4 × 2	8	mul	Fox Cub	art/bg_camp_wide.png	1600	0	none
+63	3	2 × 6	12	mul	Bug	art/bg_camp_wide.png	1600	0	none
+63	4	7 × 2	14	mul	Mouse	art/bg_camp_wide.png	1600	0	none
+63	5	2 × 11	22	mul	Fox Cub	art/bg_camp_wide.png	1600	0	none
+64	1	2 × 8	16	mul	Fox Cub	art/bg_camp_wide.png	1760	0	none
+64	2	4 × 4	16	mul	Bug	art/bg_camp_wide.png	1760	0	none
+64	3	4 × 3	12	mul	Mouse	art/bg_camp_wide.png	1760	0	none
+64	4	2 × 5	10	mul	Fox Cub	art/bg_camp_wide.png	1760	0	none
+64	5	3 × 5	15	mul	Bug	art/bg_camp_wide.png	1760	0	none
+65	1	4 × 6	24	mul	Bug	art/bg_camp_wide.png	1920	0	none
+65	2	3 × 6	18	mul	Mouse	art/bg_camp_wide.png	1920	0	none
+65	3	2 × 7	14	mul	Fox Cub	art/bg_camp_wide.png	1920	0	none
+65	4	2 × 9	18	mul	Bug	art/bg_camp_wide.png	1920	0	none
+65	5	4 × 7	28	mul	Mouse	art/bg_camp_wide.png	1920	0	none
+66	1	11 × 2	22	mul	Mouse	art/bg_camp_wide.png	0	1	none
+66	2	10 × 2	20	mul	Fox Cub	art/bg_camp_wide.png	0	1	none
+66	3	12 × 2	24	mul	Bug	art/bg_camp_wide.png	0	1	none
+66	4	5 × 7	35	mul	Mouse	art/bg_camp_wide.png	0	1	none
+66	5	8 × 2	16	mul	Fox Cub	art/bg_camp_wide.png	0	1	none
+67	1	3 × 8	24	mul	Fox Cub	art/bg_camp_wide.png	160	1	none
+67	2	6 × 4	24	mul	Bug	art/bg_camp_wide.png	160	1	none
+67	3	5 × 4	20	mul	Mouse	art/bg_camp_wide.png	160	1	none
+67	4	9 × 2	18	mul	Fox Cub	art/bg_camp_wide.png	160	1	none
+67	5	6 × 3	18	mul	Bug	art/bg_camp_wide.png	160	1	none
+68	1	7 × 3	21	mul	Bug	art/bg_camp_wide.png	320	1	none
+68	2	2 × 10	20	mul	Mouse	art/bg_camp_wide.png	320	1	none
+68	3	2 × 12	24	mul	Fox Cub	art/bg_camp_wide.png	320	1	none
+68	4	9 × 3	27	mul	Bug	art/bg_camp_wide.png	320	1	none
+68	5	12 × 3	36	mul	Mouse	art/bg_camp_wide.png	320	1	none
+69	1	3 × 10	30	mul	Mouse	art/bg_camp_wide.png	480	1	none
+69	2	7 × 4	28	mul	Fox Cub	art/bg_camp_wide.png	480	1	none
+69	3	6 × 5	30	mul	Bug	art/bg_camp_wide.png	480	1	none
+69	4	8 × 3	24	mul	Mouse	art/bg_camp_wide.png	480	1	none
+69	5	10 × 5	50	mul	Fox Cub	art/bg_camp_wide.png	480	1	none
+70	1	3 × 11	33	mul	Fox Cub	art/bg_camp_wide.png	640	1	none
+70	2	8 × 4	32	mul	Bug	art/bg_camp_wide.png	640	1	none
+70	3	3 × 9	27	mul	Mouse	art/bg_camp_wide.png	640	1	none
+70	4	8 × 6	48	mul	Fox Cub	art/bg_camp_wide.png	640	1	none
+70	5	5 × 5	25	mul	Bug	art/bg_camp_wide.png	640	1	none
+71	1	4 × 9	36	mul	Bug	art/bg_camp_wide.png	800	1	none
+71	2	7 × 6	42	mul	Mouse	art/bg_camp_wide.png	800	1	none
+71	3	5 × 6	30	mul	Fox Cub	art/bg_camp_wide.png	800	1	none
+71	4	7 × 5	35	mul	Bug	art/bg_camp_wide.png	800	1	none
+71	5	10 × 3	30	mul	Mouse	art/bg_camp_wide.png	800	1	none
+72	1	5 × 8	40	mul	Mouse	art/bg_camp_wide.png	960	1	none
+72	2	3 × 12	36	mul	Fox Cub	art/bg_camp_wide.png	960	1	none
+72	3	11 × 3	33	mul	Bug	art/bg_camp_wide.png	960	1	none
+72	4	4 × 10	40	mul	Mouse	art/bg_camp_wide.png	960	1	none
+72	5	4 × 8	32	mul	Fox Cub	art/bg_camp_wide.png	960	1	none
+73	1	6 × 7	42	mul	Fox Cub	art/bg_camp_wide.png	1120	1	none
+73	2	5 × 9	45	mul	Bug	art/bg_camp_wide.png	1120	1	none
+73	3	9 × 4	36	mul	Mouse	art/bg_camp_wide.png	1120	1	none
+73	4	11 × 4	44	mul	Fox Cub	art/bg_camp_wide.png	1120	1	none
+73	5	6 × 6	36	mul	Bug	art/bg_camp_wide.png	1120	1	none
+74	1	10 × 4	40	mul	Bug	art/bg_camp_wide.png	1280	1	none
+74	2	7 × 8	56	mul	Mouse	art/bg_camp_wide.png	1280	1	none
+74	3	12 × 4	48	mul	Fox Cub	art/bg_camp_wide.png	1280	1	none
+74	4	6 × 8	48	mul	Bug	art/bg_camp_wide.png	1280	1	none
+74	5	8 × 5	40	mul	Mouse	art/bg_camp_wide.png	1280	1	none
+75	1	11 × 5	55	mul	Mouse	art/bg_camp_wide.png	1440	1	none
+75	2	5 × 10	50	mul	Fox Cub	art/bg_camp_wide.png	1440	1	none
+75	3	9 × 6	54	mul	Bug	art/bg_camp_wide.png	1440	1	none
+75	4	9 × 5	45	mul	Mouse	art/bg_camp_wide.png	1440	1	none
+75	5	9 × 7	63	mul	Fox Cub	art/bg_camp_wide.png	1440	1	none
+76	1	8 × 7	56	mul	Fox Cub	art/bg_camp_wide.png	1600	1	none
+76	2	7 × 7	49	mul	Bug	art/bg_camp_wide.png	1600	1	none
+76	3	6 × 10	60	mul	Mouse	art/bg_camp_wide.png	1600	1	none
+76	4	8 × 9	72	mul	Fox Cub	art/bg_camp_wide.png	1600	1	none
+76	5	10 × 7	70	mul	Bug	art/bg_camp_wide.png	1600	1	none
+77	1	11 × 6	66	mul	Bug	art/bg_camp_wide.png	1760	1	none
+77	2	7 × 9	63	mul	Mouse	art/bg_camp_wide.png	1760	1	none
+77	3	6 × 9	54	mul	Fox Cub	art/bg_camp_wide.png	1760	1	none
+77	4	8 × 8	64	mul	Bug	art/bg_camp_wide.png	1760	1	none
+77	5	8 × 10	80	mul	Mouse	art/bg_camp_wide.png	1760	1	none
+78	1	12 × 6	72	mul	Mouse	art/bg_camp_wide.png	1920	1	none
+78	2	9 × 10	90	mul	Fox Cub	art/bg_camp_wide.png	1920	1	none
+78	3	9 × 8	72	mul	Bug	art/bg_camp_wide.png	1920	1	none
+78	4	10 × 6	60	mul	Mouse	art/bg_camp_wide.png	1920	1	none
+78	5	12 × 5	60	mul	Fox Cub	art/bg_camp_wide.png	1920	1	none
+79	1	7 × 10	70	mul	Fox Cub	art/bg_creek.png	0	0	none
+79	2	10 × 8	80	mul	Bug	art/bg_creek.png	0	0	none
+79	3	12 × 7	84	mul	Mouse	art/bg_creek.png	0	0	none
+79	4	9 × 9	81	mul	Fox Cub	art/bg_creek.png	0	0	none
+79	5	11 × 8	88	mul	Bug	art/bg_creek.png	0	0	none
+80	1	12 × 8	96	mul	Bug	art/bg_creek.png	0	1	none
+80	2	10 × 10	100	mul	Mouse	art/bg_creek.png	0	1	none
+80	3	10 × 9	90	mul	Fox Cub	art/bg_creek.png	0	1	none
+80	4	11 × 9	99	mul	Bug	art/bg_creek.png	0	1	none
+80	5	11 × 7	77	mul	Mouse	art/bg_creek.png	0	1	none
+81	1	corn	corn	word	Mouse	art/bg_camp.png	0	0	none
+81	2	doll	doll	word	Fox Cub	art/bg_camp.png	0	0	none
+81	3	cake	cake	word	Bug	art/bg_camp.png	0	0	none
+81	4	dust	dust	word	Mouse	art/bg_camp.png	0	0	none
+81	5	goat	goat	word	Fox Cub	art/bg_camp.png	0	0	none
+82	1	good	good	word	Fox Cub	art/bg_camp.png	0	1	none
+82	2	dark	dark	word	Bug	art/bg_camp.png	0	1	none
+82	3	flag	flag	word	Mouse	art/bg_camp.png	0	1	none
+82	4	fast	fast	word	Fox Cub	art/bg_camp.png	0	1	none
+82	5	blue	blue	word	Bug	art/bg_camp.png	0	1	none
+83	1	fire	fire	word	Bug	art/bg_forest.png	0	0	none
+83	2	hand	hand	word	Mouse	art/bg_forest.png	0	0	none
+83	3	crab	crab	word	Fox Cub	art/bg_forest.png	0	0	none
+83	4	gate	gate	word	Bug	art/bg_forest.png	0	0	none
+83	5	bear	bear	word	Mouse	art/bg_forest.png	0	0	none
+84	1	door	door	word	Mouse	art/bg_forest.png	0	1	none
+84	2	moon	moon	word	Fox Cub	art/bg_forest.png	0	1	none
+84	3	cave	cave	word	Bug	art/bg_forest.png	0	1	none
+84	4	coat	coat	word	Mouse	art/bg_forest.png	0	1	none
+84	5	girl	girl	word	Fox Cub	art/bg_forest.png	0	1	none
+85	1	bell	bell	word	Fox Cub	art/bg_camp_wide_vol.png	0	0	warm
+85	2	face	face	word	Bug	art/bg_camp_wide_vol.png	0	0	warm
+85	3	fork	fork	word	Mouse	art/bg_camp_wide_vol.png	0	0	warm
+85	4	ball	ball	word	Fox Cub	art/bg_camp_wide_vol.png	0	0	warm
+85	5	fish	fish	word	Bug	art/bg_camp_wide_vol.png	0	0	warm
+86	1	drum	drum	word	Bug	art/bg_camp_wide_vol.png	160	0	warm
+86	2	gold	gold	word	Mouse	art/bg_camp_wide_vol.png	160	0	warm
+86	3	cold	cold	word	Fox Cub	art/bg_camp_wide_vol.png	160	0	warm
+86	4	five	five	word	Bug	art/bg_camp_wide_vol.png	160	0	warm
+86	5	frog	frog	word	Mouse	art/bg_camp_wide_vol.png	160	0	warm
+87	1	game	game	word	Mouse	art/bg_camp_wide_vol.png	320	0	warm
+87	2	farm	farm	word	Fox Cub	art/bg_camp_wide_vol.png	320	0	warm
+87	3	card	card	word	Bug	art/bg_camp_wide_vol.png	320	0	warm
+87	4	cook	cook	word	Mouse	art/bg_camp_wide_vol.png	320	0	warm
+87	5	four	four	word	Fox Cub	art/bg_camp_wide_vol.png	320	0	warm
+88	1	duck	duck	word	Fox Cub	art/bg_camp_wide_vol.png	480	0	warm
+88	2	star	star	word	Bug	art/bg_camp_wide_vol.png	480	0	warm
+88	3	claw	claw	word	Mouse	art/bg_camp_wide_vol.png	480	0	warm
+88	4	desk	desk	word	Fox Cub	art/bg_camp_wide_vol.png	480	0	warm
+88	5	camp	camp	word	Bug	art/bg_camp_wide_vol.png	480	0	warm
+89	1	deer	deer	word	Bug	art/bg_camp_wide_vol.png	640	0	warm
+89	2	rain	rain	word	Mouse	art/bg_camp_wide_vol.png	640	0	warm
+89	3	dice	dice	word	Fox Cub	art/bg_camp_wide_vol.png	640	0	warm
+89	4	bone	bone	word	Bug	art/bg_camp_wide_vol.png	640	0	warm
+89	5	gift	gift	word	Mouse	art/bg_camp_wide_vol.png	640	0	warm
+90	1	bird	bird	word	Mouse	art/bg_camp_wide_vol.png	800	0	warm
+90	2	tree	tree	word	Fox Cub	art/bg_camp_wide_vol.png	800	0	warm
+90	3	boat	boat	word	Bug	art/bg_camp_wide_vol.png	800	0	warm
+90	4	book	book	word	Mouse	art/bg_camp_wide_vol.png	800	0	warm
+90	5	milk	milk	word	Fox Cub	art/bg_camp_wide_vol.png	800	0	warm
+91	1	a cat	a cat	word	Fox Cub	art/bg_camp_wide_vol.png	960	0	warm
+91	2	my dog	my dog	word	Bug	art/bg_camp_wide_vol.png	960	0	warm
+91	3	red hat	red hat	word	Mouse	art/bg_camp_wide_vol.png	960	0	warm
+91	4	big sun	big sun	word	Fox Cub	art/bg_camp_wide_vol.png	960	0	warm
+91	5	the bug	the bug	word	Bug	art/bg_camp_wide_vol.png	960	0	warm
+92	1	hot sun	hot sun	word	Bug	art/bg_camp_wide_vol.png	1120	0	warm
+92	2	my pen	my pen	word	Mouse	art/bg_camp_wide_vol.png	1120	0	warm
+92	3	a cup	a cup	word	Fox Cub	art/bg_camp_wide_vol.png	1120	0	warm
+92	4	red bus	red bus	word	Bug	art/bg_camp_wide_vol.png	1120	0	warm
+92	5	the fox	the fox	word	Mouse	art/bg_camp_wide_vol.png	1120	0	warm
+93	1	dry hat	dry hat	word	Mouse	art/bg_camp_wide_vol.png	1280	0	warm
+93	2	the cat	the cat	word	Fox Cub	art/bg_camp_wide_vol.png	1280	0	warm
+93	3	my bag	my bag	word	Bug	art/bg_camp_wide_vol.png	1280	0	warm
+93	4	big cat	big cat	word	Mouse	art/bg_camp_wide_vol.png	1280	0	warm
+93	5	the hen	the hen	word	Fox Cub	art/bg_camp_wide_vol.png	1280	0	warm
+94	1	wet cat	wet cat	word	Fox Cub	art/bg_camp_wide_vol.png	1440	0	warm
+94	2	a bee	a bee	word	Bug	art/bg_camp_wide_vol.png	1440	0	warm
+94	3	my dad	my dad	word	Mouse	art/bg_camp_wide_vol.png	1440	0	warm
+94	4	wet dog	wet dog	word	Fox Cub	art/bg_camp_wide_vol.png	1440	0	warm
+94	5	my hat	my hat	word	Bug	art/bg_camp_wide_vol.png	1440	0	warm
+95	1	my map	my map	word	Bug	art/bg_camp_wide_vol.png	1600	0	warm
+95	2	red pen	red pen	word	Mouse	art/bg_camp_wide_vol.png	1600	0	warm
+95	3	my book	my book	word	Fox Cub	art/bg_camp_wide_vol.png	1600	0	warm
+95	4	the dog	the dog	word	Bug	art/bg_camp_wide_vol.png	1600	0	warm
+95	5	the pig	the pig	word	Mouse	art/bg_camp_wide_vol.png	1600	0	warm
+96	1	my cat	my cat	word	Mouse	art/bg_camp_wide_vol.png	1760	0	warm
+96	2	big dog	big dog	word	Fox Cub	art/bg_camp_wide_vol.png	1760	0	warm
+96	3	warm sun	warm sun	word	Bug	art/bg_camp_wide_vol.png	1760	0	warm
+96	4	red egg	red egg	word	Mouse	art/bg_camp_wide_vol.png	1760	0	warm
+96	5	the ant	the ant	word	Fox Cub	art/bg_camp_wide_vol.png	1760	0	warm
+97	1	my mum	my mum	word	Fox Cub	art/bg_camp_wide_vol.png	1920	0	warm
+97	2	the bee	the bee	word	Bug	art/bg_camp_wide_vol.png	1920	0	warm
+97	3	big box	big box	word	Mouse	art/bg_camp_wide_vol.png	1920	0	warm
+97	4	red car	red car	word	Fox Cub	art/bg_camp_wide_vol.png	1920	0	warm
+97	5	big pig	big pig	word	Bug	art/bg_camp_wide_vol.png	1920	0	warm
+98	1	soft bed	soft bed	word	Bug	art/bg_camp_wide_vol.png	0	1	warm
+98	2	wet hat	wet hat	word	Mouse	art/bg_camp_wide_vol.png	0	1	warm
+98	3	my cup	my cup	word	Fox Cub	art/bg_camp_wide_vol.png	0	1	warm
+98	4	a bug	a bug	word	Bug	art/bg_camp_wide_vol.png	0	1	warm
+98	5	a hen	a hen	word	Mouse	art/bg_camp_wide_vol.png	0	1	warm
+99	1	big bus	big bus	word	Mouse	art/bg_camp_wide_vol.png	160	1	warm
+99	2	red cup	red cup	word	Fox Cub	art/bg_camp_wide_vol.png	160	1	warm
+99	3	big hen	big hen	word	Bug	art/bg_camp_wide_vol.png	160	1	warm
+99	4	hot egg	hot egg	word	Mouse	art/bg_camp_wide_vol.png	160	1	warm
+99	5	a fox	a fox	word	Fox Cub	art/bg_camp_wide_vol.png	160	1	warm
+100	1	hot cup	hot cup	word	Fox Cub	art/bg_camp_wide_vol.png	320	1	warm
+100	2	the sun	the sun	word	Bug	art/bg_camp_wide_vol.png	320	1	warm
+100	3	a dog	a dog	word	Mouse	art/bg_camp_wide_vol.png	320	1	warm
+100	4	hot tea	hot tea	word	Fox Cub	art/bg_camp_wide_vol.png	320	1	warm
+100	5	a pig	a pig	word	Bug	art/bg_camp_wide_vol.png	320	1	warm
