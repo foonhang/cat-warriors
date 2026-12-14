@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.25 — 100 levels x 5 unique prompts from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.26 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.25";
+  const ASSET_VER = "0.9.26";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -34,6 +34,36 @@
       atk: ["art/fox_cub_atk.png"], // single-frame one-shot, cat decision
       hit: null, // idle + knockback/shake instead
       footY: 121,
+    },
+    Thorn: {
+      idle: [1, 2, 3, 4].map((i) => `art/thorn_battle_idle_${i}.png`),
+      atk: [1, 2, 3, 4].map((i) => `art/thorn_atk_${i}.png`),
+      hit: [1, 2].map((i) => `art/thorn_hit_${i}.png`),
+      footY: 118,
+    },
+    Midnight: {
+      idle: [1, 2, 3, 4].map((i) => `art/midnight_battle_idle_${i}.png`),
+      atk: [1, 2, 3, 4].map((i) => `art/midnight_atk_${i}.png`),
+      hit: [1, 2].map((i) => `art/midnight_hit_${i}.png`),
+      footY: 118,
+    },
+    Frost: {
+      idle: [1, 2, 3, 4].map((i) => `art/frost_battle_idle_${i}.png`),
+      atk: [1, 2, 3, 4].map((i) => `art/frost_atk_${i}.png`),
+      hit: [1, 2].map((i) => `art/frost_hit_${i}.png`),
+      footY: 118,
+    },
+    Ember: {
+      idle: [1, 2, 3, 4].map((i) => `art/ember_battle_idle_${i}.png`),
+      atk: [1, 2, 3, 4].map((i) => `art/ember_atk_${i}.png`),
+      hit: [1, 2].map((i) => `art/ember_hit_${i}.png`),
+      footY: 118,
+    },
+    Hazel: {
+      idle: [1, 2, 3, 4].map((i) => `art/hazel_battle_idle_${i}.png`),
+      atk: [1, 2, 3, 4].map((i) => `art/hazel_atk_${i}.png`),
+      hit: [1, 2].map((i) => `art/hazel_hit_${i}.png`),
+      footY: 118,
     },
   };
   const IDLE_FRAME_MS = 220; // old game.js idle timing
@@ -102,6 +132,8 @@
         prompt: cols[col("prompt")],
         answer: cols[col("answer")],
         kind: cols[col("kind")],
+        timerSec: col("timer_sec") >= 0 ? Number(cols[col("timer_sec")]) : 0,
+        rapid: col("rapid") >= 0 && cols[col("rapid")] === "1",
         enemy: cols[col("enemy")],
         bgSrc: cols[col("bg_src")],
         cropX: Number(cols[col("crop_x")]),
@@ -390,6 +422,7 @@
     ctx.strokeText(label, 24, 18);
     ctx.fillText(label, 24, 18);
 
+    drawCountdown(now);
     drawStamina();
     if (tryAgain && !finished) {
       ctx.font = "700 40px system-ui, sans-serif";
@@ -422,7 +455,65 @@
 
 
   function limitFor(level) {
+    // Per-question graded timer from the prompt table (v0.9.26);
+    // fallback to the old formula only if a row lacks timer_sec.
+    if (level.timerSec > 0) return level.timerSec * 1000;
     return (8 + level.answer.length * 2) * 1000;
+  }
+
+  // Visible per-question countdown: bar + seconds near the top centre,
+  // clear of the prompt box, enemy and stamina. Hidden on story screens;
+  // frozen during correct/timeout animation (clock already stopped);
+  // reset to full by startClock() on the next/reset target.
+  function countdownState(now) {
+    const fraction = limitMs ? Math.max(0, Math.min(1, remainMs / limitMs)) : 1;
+    return {
+      visible: playing && !storyOpen && !finished,
+      running: clockOn,
+      fraction,
+      secondsLeft: Math.ceil(remainMs / 1000),
+      urgent: clockOn && remainMs <= 3000,
+      rapid: !!(current() && current().rapid),
+      flashOn: Math.floor(now / 250) % 2 === 0,
+      x: 280, y: 52, width: 400, height: 22,
+    };
+  }
+
+  function drawCountdown(now) {
+    const t = countdownState(now);
+    if (!t.visible) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.strokeStyle = "rgba(0,0,0,0.45)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(t.x, t.y, t.width, t.height, 11);
+    ctx.fill();
+    ctx.stroke();
+    const fillW = Math.max(0, t.width * t.fraction);
+    if (fillW > 0) {
+      ctx.fillStyle = t.urgent ? (t.flashOn ? "#d32f2f" : "#ff6659") : t.rapid ? "#fb8c00" : "#43a047";
+      ctx.beginPath();
+      ctx.roundRect(t.x, t.y, fillW, t.height, 11);
+      ctx.fill();
+    }
+    ctx.font = "800 36px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.fillStyle = t.urgent ? "#b71c1c" : "#1a1a1a";
+    const label = t.secondsLeft + "s";
+    ctx.strokeText(label, t.x - 14, t.y + t.height / 2 + 1);
+    ctx.fillText(label, t.x - 14, t.y + t.height / 2 + 1);
+    if (t.rapid) {
+      ctx.font = "800 30px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#e65100";
+      ctx.strokeText("Quick x3!", t.x + t.width, t.y - 20);
+      ctx.fillText("Quick x3!", t.x + t.width, t.y - 20);
+    }
+    ctx.restore();
   }
 
   function drawStamina() {
@@ -449,34 +540,6 @@
       ctx.fill();
       ctx.stroke();
     }
-  }
-
-  function drawCountdown() {
-    if (!playing || finished || storyOpen) return;
-    const level = current();
-    if (!level || !limitMs) return;
-    const ratio = Math.max(0, Math.min(1, remainMs / limitMs));
-    const barW = 200;
-    const barH = 14;
-    const x = 300;
-    const y = 16;
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.fillRect(x, y, barW, barH);
-    ctx.fillStyle = ratio < 0.25 ? "#e53935" : "#f9a825";
-    ctx.fillRect(x, y, barW * ratio, barH);
-    ctx.strokeStyle = "rgba(40,40,40,0.8)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x, y, barW, barH);
-    const secs = Math.max(0, remainMs / 1000);
-    const text = secs.toFixed(1);
-    ctx.font = "700 22px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "rgba(255,255,255,0.95)";
-    ctx.fillStyle = "#1a1a1a";
-    ctx.strokeText(text, 480, y + barH + 4);
-    ctx.fillText(text, 480, y + barH + 4);
   }
 
   function startClock() {
@@ -745,6 +808,8 @@
         count: levels.length,
         stages: stageCount(),
         anim: animState(performance.now()),
+        timer: countdownState(performance.now()),
+        rapid: !!(current() && current().rapid),
       };
     },
     type: onChar,

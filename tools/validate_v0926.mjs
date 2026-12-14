@@ -1,0 +1,347 @@
+#!/usr/bin/env node
+// Cat Clan v0.9.26 validation: 500 unique, L5+ mixed, 20 difficulty tiers,
+// 8-enemy rotation, answers recomputed, full 100x5 playthrough, animation.
+// Run: node tools/validate_v0926.mjs
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const failures = [];
+const check = (name, ok, detail = '') => { if (!ok) failures.push(`${name} ${detail}`); return ok; };
+
+const tsv = fs.readFileSync(`${DIR}/prompts_500.tsv`, 'utf8');
+const lines = tsv.trim().split('\n');
+const header = lines[0].split('\t');
+const rows = lines.slice(1).map((l) => {
+  const c = l.split('\t');
+  return Object.fromEntries(header.map((h, i) => [h, c[i]]));
+});
+check('500 rows', rows.length === 500, `got ${rows.length}`);
+check('500 unique prompts', new Set(rows.map((r) => r.prompt)).size === 500);
+
+const ENEMIES = ['Bug', 'Mouse', 'Fox Cub', 'Thorn', 'Midnight', 'Frost', 'Ember', 'Hazel'];
+check('all 8 enemies appear', ENEMIES.every((e) => rows.some((r) => r.enemy === e)));
+for (let level = 1; level <= 100; level++) {
+  const seg = rows.filter((r) => +r.level === level);
+  check(`level ${level} slots`, seg.length === 5 && seg.map((r) => +r.slot).join() === '1,2,3,4,5');
+  check(`level ${level} enemies distinct`, new Set(seg.map((r) => r.enemy)).size === 5);
+  check(`level ${level} one background`,
+    new Set(seg.map((r) => `${r.bg_src}|${r.crop_x}|${r.flip}|${r.tint}`)).size === 1);
+  const words = seg.filter((r) => r.kind === 'word').length;
+  if (level <= 4) check(`level ${level} pure English warm-up`, words === 5);
+  else check(`level ${level} mixed 3E2M/2E3M`, words === 3 || words === 2, `words=${words}`);
+  for (const r of seg) check(`art exists ${r.bg_src}`, fs.existsSync(`${DIR}/${r.bg_src}`));
+}
+for (let i = 1; i < rows.length; i++) {
+  check(`adjacent enemy differs at ${i}`, rows[i].enemy !== rows[i - 1].enemy);
+}
+
+// Recompute every maths answer from the prompt format.
+function evalMath(prompt) {
+  let m;
+  if ((m = prompt.match(/^(\d+) ([+\-×]) (\d+)$/))) {
+    const [a, op, b] = [+m[1], m[2], +m[3]];
+    return op === '+' ? a + b : op === '-' ? a - b : a * b;
+  }
+  if ((m = prompt.match(/^(\d+) ([+\-×]) (\d+) ([+\-]) (\d+)$/))) {
+    const [a, op, b, op2, c] = [+m[1], m[2], +m[3], m[4], +m[5]];
+    const first = op === '+' ? a + b : op === '-' ? a - b : a * b;
+    return op2 === '+' ? first + c : first - c;
+  }
+  if ((m = prompt.match(/^(\d+) \+ \? = (\d+)$/))) return +m[2] - +m[1];
+  if ((m = prompt.match(/^(\d+) - \? = (\d+)$/))) return +m[1] - +m[2];
+  if ((m = prompt.match(/^(\d+) × \? = (\d+)$/))) return +m[2] / +m[1];
+  return null;
+}
+for (const r of rows) {
+  if (r.kind === 'word') {
+    check(`word lowercase ${r.prompt}`, /^[a-z]+( [a-z]+)*$/.test(r.prompt) && r.answer === r.prompt);
+  } else {
+    const ans = evalMath(r.prompt);
+    check(`math format ${r.prompt}`, ans !== null && Number.isInteger(ans));
+    check(`math answer ${r.prompt}`, r.answer === String(ans), `tsv=${r.answer} calc=${ans}`);
+    check(`math answer digits ${r.prompt}`, /^\d+$/.test(r.answer));
+  }
+}
+// Commutative reverses not same/adjacent level.
+const byPrompt = new Map(rows.map((r) => [r.prompt, +r.level]));
+for (const r of rows) {
+  const m = r.prompt.match(/^(\d+) ([+×]) (\d+)$/);
+  if (m && m[1] !== m[3]) {
+    const rev = byPrompt.get(`${m[3]} ${m[2]} ${m[1]}`);
+    if (rev !== undefined) check(`commutative separation ${r.prompt}`, Math.abs(rev - +r.level) >= 2);
+  }
+}
+// Difficulty tiers: English length and maths presence progress by band.
+const bandWords = (lo, hi) => rows.filter((r) => +r.level >= lo && +r.level <= hi && r.kind === 'word' && r.rapid !== '1');
+check('L1-10 English 3-letter', bandWords(1, 10).every((r) => r.prompt.length === 3));
+check('L16-25 English 4-letter', bandWords(16, 25).every((r) => r.prompt.length === 4));
+check('L41-55 English two-word', bandWords(41, 55).every((r) => r.prompt.includes(' ')));
+check('L86-100 English 3+ words', bandWords(86, 100).every((r) => r.prompt.split(' ').length >= 3));
+check('missing number from L76', rows.some((r) => +r.level >= 76 && r.prompt.includes('?')));
+check('no missing number before L76', rows.every((r) => +r.level >= 76 || !r.prompt.includes('?')));
+
+// Per-question graded timer_sec recomputed from the tier table.
+const MATH_TIMER_BY_LEVEL = [
+  [5, 15, 10], [16, 25, 12], [26, 35, 14], [36, 45, 16],
+  [46, 65, 12], [66, 70, 15], [71, 80, 18], [81, 100, 20],
+];
+for (const r of rows) {
+  let expected;
+  if (r.rapid === '1') {
+    expected = +r.level <= 23 ? 6 : +r.level <= 53 ? 7 : 8;
+  } else if (r.kind === 'word') {
+    const words = r.prompt.split(' ');
+    const letters = words.join('').length;
+    expected = words.length === 1 ? 4 + letters * 2 : words.length === 2 ? 18 + letters : 24 + letters;
+  } else {
+    expected = MATH_TIMER_BY_LEVEL.find(([lo, hi]) => +r.level >= lo && +r.level <= hi)[2];
+  }
+  check(`timer_sec ${r.prompt} L${r.level}`, +r.timer_sec === expected, `tsv=${r.timer_sec} want=${expected}`);
+}
+// Rapid sequence: L3,8,...,98 slots 2-4 short words, graded short timers.
+{
+  const rapidRows = rows.filter((r) => r.rapid === '1');
+  check('60 rapid prompts', rapidRows.length === 60, `got ${rapidRows.length}`);
+  for (let level = 3; level <= 98; level += 5) {
+    const seg = rows.filter((r) => +r.level === level);
+    check(`rapid level ${level} slots 2-4`, seg.slice(1, 4).every((r) => r.rapid === '1' && r.kind === 'word'));
+    check(`rapid level ${level} edges normal`, seg[0].rapid === '0' && seg[4].rapid === '0');
+    if (level >= 5) check(`rapid level ${level} still mixed`, seg.some((r) => r.kind === 'math'));
+    const wantLen = level <= 23 ? [3, 3] : level <= 53 ? [4, 4] : [4, 5];
+    check(`rapid level ${level} word length`,
+      seg.slice(1, 4).every((r) => r.prompt.length >= wantLen[0] && r.prompt.length <= wantLen[1]));
+  }
+  check('no rapid outside rapid levels/slots',
+    rapidRows.every((r) => (+r.level - 3) % 5 === 0 && +r.slot >= 2 && +r.slot <= 4));
+}
+check('short word less time than long word',
+  Math.max(...rows.filter((r) => r.kind === 'word' && r.prompt.length === 3).map((r) => +r.timer_sec)) <
+  Math.min(...rows.filter((r) => r.kind === 'word' && r.prompt.split(' ').length >= 3).map((r) => +r.timer_sec)));
+
+// Embedded data + version.
+const levelsJs = fs.readFileSync(`${DIR}/levels_data.js`, 'utf8');
+const embedded = JSON.parse(levelsJs.match(/window\.LEVELS_TSV = (".*");/s)[1]);
+check('levels_data.js embeds prompts_500.tsv', embedded === tsv);
+const indexHtml = fs.readFileSync(`${DIR}/index.html`, 'utf8');
+check('index title v0.9.26', indexHtml.includes('<title>Cat Clan v0.9.26</title>'));
+check('index cache queries v0.9.26',
+  (indexHtml.match(/\?v=0\.9\.26/g) || []).length === 4 && !indexHtml.includes('0.9.25'));
+const typingJs = fs.readFileSync(`${DIR}/typing.js`, 'utf8');
+check('typing ASSET_VER v0.9.26', typingJs.includes('ASSET_VER = "0.9.26"'));
+check('single drawCountdown definition',
+  (typingJs.match(/function drawCountdown/g) || []).length === 1);
+check('countdown colours green/orange/red-last-3s',
+  typingJs.includes('"#43a047"') && typingJs.includes('"#fb8c00"') &&
+  typingJs.includes('remainMs <= 3000') && typingJs.includes('Quick x3!'));
+
+// Animation frame files for all 8 enemies + player.
+for (const name of ['player_battle_idle', 'player_pounce', 'bug_battle_idle', 'bug_atk', 'bug_hit',
+                    'mouse_battle_idle', 'mouse_atk', 'mouse_hit', 'fox_cub_idle',
+                    'thorn_battle_idle', 'thorn_atk', 'thorn_hit',
+                    'midnight_battle_idle', 'midnight_atk', 'midnight_hit',
+                    'frost_battle_idle', 'frost_atk', 'frost_hit',
+                    'ember_battle_idle', 'ember_atk', 'ember_hit',
+                    'hazel_battle_idle', 'hazel_atk', 'hazel_hit']) {
+  const n = name.endsWith('hit') ? 2 : 4;
+  for (let i = 1; i <= n; i++) check(`frame exists ${name}_${i}`, fs.existsSync(`${DIR}/art/${name}_${i}.png`));
+}
+check('frame exists fox_cub_atk', fs.existsSync(`${DIR}/art/fox_cub_atk.png`));
+for (let i = 1; i <= 2; i++) check(`frame exists player_hit_${i}`, fs.existsSync(`${DIR}/art/player_hit_${i}.png`));
+
+// ---------- Playthrough harness ----------
+function makeWorld() {
+  let now = 1000;
+  const timers = new Map(); let timerSeq = 0;
+  let rafCb = null;
+  const drawCalls = [];
+  const ctx = {
+    font: '', textAlign: '', textBaseline: '', fillStyle: '', strokeStyle: '', lineWidth: 1,
+    clearRect() {}, save() {}, restore() {}, translate() {}, scale() {},
+    drawImage(img, x, y, w, h) { drawCalls.push({ src: img._src, x, y, w, h }); }, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {},
+    stroke() {}, fill() {}, fillRect() {}, strokeRect() {}, roundRect() {},
+    strokeText() {}, fillText() {},
+    measureText(t) { const m = /(\d+)px/.exec(this.font); const s = m ? +m[1] : 16; return { width: String(t).length * s * 0.55 }; },
+  };
+  function el(id) {
+    const classes = new Set(id === 'dialogue' || id === 'hud' ? ['hidden'] : []);
+    return {
+      id, width: 960, height: 540, textContent: '', value: '', disabled: false, onclick: null,
+      attrs: {}, listeners: {},
+      classList: {
+        add: (c) => classes.add(c), remove: (c) => classes.delete(c),
+        toggle: (c, force) => { if (force === undefined) force = !classes.has(c); force ? classes.add(c) : classes.delete(c); },
+        contains: (c) => classes.has(c),
+      },
+      getContext: () => ctx,
+      setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; },
+      addEventListener(ev, fn) { (this.listeners[ev] ??= []).push(fn); },
+      focus() {},
+    };
+  }
+  const els = {};
+  const keyHandlers = [];
+  class FakeImage { constructor() { this.complete = true; this.naturalWidth = 2880; this.naturalHeight = 540; } set src(v) { this._src = v; } get src() { return this._src; } }
+  const sandbox = {
+    console, Image: FakeImage,
+    document: { getElementById: (id) => els[id] ??= el(id) },
+    performance: { now: () => now },
+    requestAnimationFrame: (cb) => { rafCb = cb; return 1; },
+    setTimeout: (fn, ms) => { const id = ++timerSeq; timers.set(id, { fn, ms }); return id; },
+    clearTimeout: (id) => timers.delete(id),
+    fetch: () => Promise.reject(new Error('no fetch in harness')),
+  };
+  sandbox.window = sandbox;
+  sandbox.addEventListener = (ev, fn) => { if (ev === 'keydown') keyHandlers.push(fn); };
+  vm.createContext(sandbox);
+  for (const f of ['levels_data.js', 'story_data.js', 'typing.js']) {
+    vm.runInContext(fs.readFileSync(`${DIR}/${f}`, 'utf8'), sandbox, { filename: f });
+  }
+  return {
+    els, sandbox, T: sandbox.__typing, drawCalls,
+    key: (k) => keyHandlers.forEach((fn) => fn({ key: k, preventDefault() {} })),
+    flushTimers() { const q = [...timers.values()]; timers.clear(); q.forEach((t) => t.fn()); },
+    advance(ms) { now += ms; if (rafCb) { const cb = rafCb; rafCb = null; cb(now); } },
+  };
+}
+
+const w = makeWorld();
+const st = () => w.T.state();
+check('ready with 500 prompts / 100 stages', st().ready && st().count === 500 && st().stages === 100, JSON.stringify(st()));
+check('title not playing, level 1 word prompt', !st().playing && st().kind === 'word');
+
+w.els['btn-start'].onclick();
+check('after title Start: story L1, clock off',
+  st().playing && st().level === 1 && st().storyOpen && !st().clockOn &&
+  st().storyText === 'Kit woke up in the warm nest.', JSON.stringify(st()));
+w.key('c');
+check('typing during story discarded', st().typed === 0);
+w.els['btn-next'].onclick();
+check('after story Start: clock on, 3-letter word, limit 14s',
+  st().clockOn && /^[a-z]{3}$/.test(st().prompt) && st().limitMs === 10000, JSON.stringify(st()));
+w.key(st().answer[0] === 'x' ? 'z' : 'x');
+check('wrong char does not advance or cost stamina', st().typed === 0 && st().stamina === 5);
+
+// Play all 100 levels x 5 targets in order, verifying prompt sequence.
+const seen = [];
+let guard = 0;
+while (!st().finished && guard++ < 20000) {
+  if (st().storyOpen) { w.els['btn-next'].onclick(); continue; }
+  if (st().advancing || st().anim.active) { w.flushTimers(); continue; }
+  const s = st();
+  seen.push(`${s.level}:${s.slot}:${s.prompt}`);
+  const expected = rows[(s.level - 1) * 5 + (s.slot - 1)];
+  check(`sequence L${s.level} slot ${s.slot}`, s.prompt === expected.prompt && s.answer === expected.answer,
+    `got ${s.prompt} want ${expected.prompt}`);
+  check(`timer L${s.level} slot ${s.slot}`, s.limitMs === +expected.timer_sec * 1000 && s.timer.secondsLeft === +expected.timer_sec);
+  for (const ch of s.answer) w.key(ch);
+  if (st().advancing || st().anim.active) w.flushTimers();
+}
+check('finished all 100 levels', st().finished, JSON.stringify(st()));
+check('played 500 targets', seen.length === 500, `got ${seen.length}`);
+check('played prompts unique', new Set(seen.map((x) => x.split(':').slice(2).join(':'))).size === 500);
+check('ending story text', st().storyText === 'Kit snuggled close to Mama and dreamed of new adventures.');
+
+// Timeout / stamina / Try again spot check on a fresh world.
+const w2 = makeWorld();
+w2.els['btn-start'].onclick();
+w2.els['btn-next'].onclick();
+const limit = w2.T.state().limitMs;
+w2.advance(limit + 1);
+check('timeout plays enemy atk before reset',
+  w2.T.state().anim.kind === 'timeout' && w2.T.state().anim.enemyPose === 'atk' &&
+  w2.T.state().stamina === 5, JSON.stringify(w2.T.state().anim));
+w2.advance(220);
+check('timeout contact: player hit frame',
+  w2.T.state().anim.playerPose === 'hit' && /player_hit_/.test(w2.T.state().anim.playerSrc),
+  JSON.stringify(w2.T.state().anim));
+w2.flushTimers();
+check('timeout costs 1 stamina, same target', w2.T.state().stamina === 4 && w2.T.state().level === 1,
+  JSON.stringify(w2.T.state()));
+for (let i = 0; i < 4; i++) { w2.advance(w2.T.state().limitMs + 1); w2.flushTimers(); }
+check('stamina 0 -> Try again, refilled, same target',
+  w2.T.state().tryAgain && w2.T.state().stamina === 5 && w2.T.state().level === 1,
+  JSON.stringify(w2.T.state()));
+
+
+// ---------- Animation frame-sequence evidence ----------
+{
+  const w3 = makeWorld();
+  const a = () => w3.T.state().anim;
+  w3.els['btn-start'].onclick();
+  const storyFrames = new Set();
+  for (let i = 0; i < 4; i++) { storyFrames.add(a().playerSrc + '|' + a().enemySrc); w3.advance(220); }
+  check('story idle cycles player+enemy frames', storyFrames.size === 4, [...storyFrames].join(' '));
+  w3.els['btn-next'].onclick();
+  const approachFrames = new Set();
+  for (let i = 0; i < 4; i++) { approachFrames.add(a().enemySrc); w3.advance(110); }
+  check('approach cycles enemy frames', approachFrames.size === 4, [...approachFrames].join(' '));
+  for (const ch of w3.T.state().answer) w3.key(ch);
+  check('correct plays player pounce', a().kind === 'correct' && /player_pounce_1/.test(a().playerSrc), JSON.stringify(a()));
+  w3.advance(220);
+  check('correct contact: enemy hit pose', a().enemyPose === 'hit', JSON.stringify(a()));
+  w3.flushTimers();
+  // Every enemy animates with its own frame set at some level.
+  for (const enemy of ENEMIES) {
+    let found = false;
+    for (let level = 1; level <= 20 && !found; level++) {
+      w3.T.jump(level);
+      if (w3.T.state().enemy === enemy) {
+        found = true;
+        check(`${enemy} idle frame src`, a().enemySrc.includes('art/'), a().enemySrc);
+      }
+    }
+    check(`${enemy} reachable`, found);
+  }
+}
+
+// ---------- Countdown timer ----------
+{
+  const w4 = makeWorld();
+  const t = () => w4.T.state().timer;
+  w4.els['btn-start'].onclick(); // story
+  check('countdown hidden on story', !t().visible && !t().running, JSON.stringify(t()));
+  w4.els['btn-next'].onclick();
+  const limit = w4.T.state().limitMs;
+  check('countdown full at start', t().visible && t().running && t().fraction === 1 &&
+    t().secondsLeft === limit / 1000 && !t().urgent, JSON.stringify(t()));
+  w4.advance(limit / 2);
+  check('countdown mid fraction/seconds', Math.abs(t().fraction - 0.5) < 0.02 &&
+    t().secondsLeft === Math.ceil(limit / 2000), JSON.stringify(t()));
+  w4.advance(limit / 2 - 2500);
+  check('countdown last 3s urgent red state', t().urgent && t().secondsLeft === 3, JSON.stringify(t()));
+  for (const ch of w4.T.state().answer) w4.key(ch);
+  const frozen = t().fraction;
+  w4.advance(300);
+  check('countdown frozen during correct animation', !t().running && t().fraction === frozen, JSON.stringify(t()));
+  w4.flushTimers();
+  check('countdown reset full next target', t().running && t().fraction === 1, JSON.stringify(t()));
+  w4.advance(w4.T.state().limitMs + 1);
+  check('countdown frozen at 0 during timeout animation', !t().running && t().fraction === 0, JSON.stringify(t()));
+  w4.flushTimers();
+  check('countdown reset full after timeout', t().running && t().fraction === 1, JSON.stringify(t()));
+  check('countdown bar clear of stamina/prompt', t().x >= 200 && t().x + t().width <= 700 && t().y >= 40 && t().y + t().height <= 84,
+    JSON.stringify(t()));
+}
+
+// Rapid UI state at L8 slot 2.
+{
+  const w5 = makeWorld();
+  w5.els['btn-start'].onclick();
+  w5.T.jump(8);
+  for (const ch of w5.T.state().answer) w5.key(ch);
+  w5.flushTimers();
+  const st5 = w5.T.state();
+  check('rapid slot: Quick state, 6s timer, orange bar flag',
+    st5.rapid && st5.timer.rapid && st5.limitMs === 6000 && st5.timer.secondsLeft === 6,
+    JSON.stringify(st5.timer));
+}
+
+if (failures.length) {
+  console.error(`FAIL (${failures.length}):`);
+  for (const f of failures.slice(0, 60)) console.error(' -', f);
+  process.exit(1);
+}
+console.log('PASS v0.9.26: 500 unique, L5+ mixed, tiers/answers/enemies OK, 100x5 playthrough, animation frames cycle, countdown bar states, rapid Quick x3 OK');
