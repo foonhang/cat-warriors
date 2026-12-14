@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.26 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.27 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.26";
+  const ASSET_VER = "0.9.27";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -110,6 +110,65 @@
   const storyLines = Array.isArray(window.STORY_LINES) ? window.STORY_LINES : [];
   const storyEnding = typeof window.STORY_ENDING === "string" ? window.STORY_ENDING : "";
 
+  // Equipment rewards: one item every 5 levels, 4 sets of 5. Items in
+  // the current set accumulate on the player; a new set replaces the old.
+  const EQUIPMENT = [
+    ["Red Scarf", "equip_01_red_scarf"], ["Leaf Cap", "equip_02_leaf_cap"],
+    ["Wooden Shield", "equip_03_wooden_shield"], ["Explorer Satchel", "equip_04_explorer_satchel"],
+    ["Star Badge", "equip_05_star_badge"],
+    ["Green Hood", "equip_06_green_hood"], ["Vine Cape", "equip_07_vine_cape"],
+    ["Acorn Boots", "equip_08_acorn_boots"], ["Twig Wand", "equip_09_twig_wand"],
+    ["Moon Pendant", "equip_10_moon_pendant"],
+    ["Blue Rain Hat", "equip_11_blue_rain_hat"], ["Shell Armour", "equip_12_shell_armour"],
+    ["Wave Boots", "equip_13_wave_boots"], ["Pearl Collar", "equip_14_pearl_collar"],
+    ["Bubble Shield", "equip_15_bubble_shield"],
+    ["Golden Crown", "equip_16_golden_crown"], ["Royal Cape", "equip_17_royal_cape"],
+    ["Crystal Shield", "equip_18_crystal_shield"], ["Lightning Boots", "equip_19_lightning_boots"],
+    ["Hero Medal", "equip_20_hero_medal"],
+  ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5 }));
+  let gearCount = 0;
+  try { gearCount = Math.max(0, Math.min(20, Number(localStorage.getItem("catClanGear")) || 0)); } catch (e) { gearCount = 0; }
+  let rewardOpen = false;
+  let rewardItem = null;
+  let rewardNextIndex = null;
+  let endingRewardPending = false;
+
+  function wornGear() {
+    if (!gearCount) return [];
+    const setStart = Math.floor((gearCount - 1) / 5) * 5;
+    return EQUIPMENT.slice(setStart, gearCount);
+  }
+  function unlockGear(n) {
+    if (n > gearCount) {
+      gearCount = n;
+      try { localStorage.setItem("catClanGear", String(gearCount)); } catch (e) { /* private mode */ }
+    }
+    updateTitleGear();
+  }
+  function updateTitleGear() {
+    const label = document.getElementById("gear-progress");
+    if (label) label.textContent = `Gear ${gearCount}/20`;
+    const stack = document.getElementById("title-gear");
+    if (stack && document.createElement && stack.appendChild) {
+      stack.innerHTML = "";
+      const base = document.createElement("img");
+      base.src = ANIMS.player.idle[0] + "?v=" + ASSET_VER;
+      base.alt = "";
+      stack.appendChild(base);
+      for (const item of wornGear()) {
+        const img = document.createElement("img");
+        img.src = item.src + "?v=" + ASSET_VER;
+        img.alt = item.name;
+        stack.appendChild(img);
+      }
+    }
+  }
+  function drawGear(centerX, groundY, size) {
+    for (const item of wornGear()) {
+      drawCharacter(item.src, centerX, groundY, size, ANIMS.player.footY);
+    }
+  }
+
   function hideRpgUi() {
     ["hud", "dialogue", "battle-ui", "clan-screen", "ending-screen", "pause-screen", "arrow", "toast"].forEach((id) => {
       const el = document.getElementById(id);
@@ -160,6 +219,36 @@
 
   function atLastTarget() {
     return slot >= 4;
+  }
+
+  // Multi-enemy groups (v0.9.27): 2-3 enemies on screen, each with its
+  // own prompt, typed left to right. Rapid levels are exempt.
+  function groupSlots(levelNum, slotNum) {
+    const lv = levelNum === undefined ? index + 1 : levelNum;
+    const sl = slotNum === undefined ? slot : slotNum;
+    if (lv % 5 === 3) return [sl]; // rapid level: Quick x3 singles
+    let groups;
+    if (lv <= 20) groups = [[0], [1], [2], [3], [4]];
+    else if (lv <= 30) groups = [[0], [1, 2], [3], [4]];
+    else if (lv <= 50) groups = [[0, 1], [2], [3, 4]];
+    else if (lv <= 70) groups = [[0], [1, 2, 3], [4]];
+    else groups = [[0, 1, 2], [3, 4]];
+    return groups.find((g) => g.includes(sl)) || [sl];
+  }
+  function groupMembers() {
+    return groupSlots().map((sl) => levels[index * 5 + sl]).filter(Boolean);
+  }
+  function groupLimitMs(fromSlot) {
+    const members = groupSlots().filter((sl) => sl >= (fromSlot === undefined ? slot : fromSlot));
+    const sumSec = members.reduce((a, sl) => {
+      const row = levels[index * 5 + sl];
+      return a + (row && row.timerSec > 0 ? row.timerSec : limitFor(row) / 1000);
+    }, 0);
+    const mult = members.length >= 3 ? 1.3 : members.length === 2 ? 1.2 : 1;
+    return Math.ceil(sumSec * mult) * 1000;
+  }
+  function isGroupStart() {
+    return groupSlots()[0] === slot;
   }
 
   function isMath(level) {
@@ -258,6 +347,16 @@
       total += w;
     }
     return total;
+  }
+
+  function promptBoxWidth(text) {
+    let size = 64;
+    let total = promptWidth(text, size);
+    while (total > 460 && size > 28) {
+      size -= 2;
+      total = promptWidth(text, size);
+    }
+    return Math.max(120, total + 44);
   }
 
   function drawPromptBox(text, cx, cy, markTyped, approach) {
@@ -380,16 +479,55 @@
       ctx.translate(wobble, -wobble * 0.4);
     }
     drawCharacter(anim.playerSrc, anim.playerX, anim.playerGround, anim.playerSize, ANIMS.player.footY);
-    drawCharacter(anim.enemySrc, anim.enemyX, anim.enemyGround, anim.enemySize, ANIMS[anim.enemyName].footY);
+    drawGear(anim.playerX, anim.playerGround, anim.playerSize);
 
+    const group = groupSlots();
     const math = isMath(level);
-    const promptScale = 0.75 + anim.gone * 0.35;
-    const promptY = anim.enemyGround - anim.enemySize - 28;
-    ctx.save();
-    ctx.translate(480, Math.max(92, promptY));
-    ctx.scale(promptScale, promptScale);
-    drawPromptBox(level.prompt, 0, 0, !math, promptScale);
-    ctx.restore();
+    if (group.length === 1) {
+      drawCharacter(anim.enemySrc, anim.enemyX, anim.enemyGround, anim.enemySize, ANIMS[anim.enemyName].footY);
+      const promptScale = 0.75 + anim.gone * 0.35;
+      const promptY = anim.enemyGround - anim.enemySize - 28;
+      ctx.save();
+      ctx.translate(480, Math.max(92, promptY));
+      ctx.scale(promptScale, promptScale);
+      drawPromptBox(level.prompt, 0, 0, !math, promptScale);
+      ctx.restore();
+    } else {
+      // Group: remaining members side by side, smaller, each with its
+      // own prompt; current one bounces highlighted with a bigger box.
+      const remaining = group.filter((sl) => sl >= slot);
+      const positions = group.length === 2 ? [520, 765] : [425, 620, 815];
+      const size = group.length === 2 ? 165 : 140;
+      remaining.forEach((sl, i) => {
+        const member = levels[index * 5 + sl];
+        if (!member) return;
+        const isCurrent = sl === slot;
+        const posIndex = group.indexOf(sl);
+        const x = positions[posIndex];
+        const bounce = isCurrent && !storyOpen && !actionAnim
+          ? Math.abs(Math.sin(now / 180)) * 14 : 0;
+        const ground = 478 - bounce;
+        ctx.save();
+        if (!isCurrent) ctx.globalAlpha = 0.55;
+        if (isCurrent) {
+          drawCharacter(anim.enemySrc, x + (anim.enemyX - 680) * 0.3, ground, size,
+            ANIMS[anim.enemyName].footY);
+        } else {
+          const frames = ANIMS[member.enemy].idle;
+          const frame = frames[Math.floor(now / IDLE_FRAME_MS + sl) % frames.length];
+          drawCharacter(frame, x, ground, size, ANIMS[member.enemy].footY);
+        }
+        // Cap box width to enemy spacing so long prompts never overlap
+        // the neighbouring box (L71-100 phrases / missing-number).
+        const spacing = group.length === 2 ? 245 : 195;
+        const scale = Math.min(isCurrent ? 0.72 : 0.52,
+          (spacing - 12) / promptBoxWidth(member.prompt));
+        ctx.translate(x, Math.max(120, ground - size - 46));
+        ctx.scale(scale, scale);
+        drawPromptBox(member.prompt, 0, 0, isCurrent && !isMath(member), scale);
+        ctx.restore();
+      });
+    }
     ctx.restore();
 
     if (math) {
@@ -446,6 +584,32 @@
       ctx.strokeText(done, 480, 78);
       ctx.fillText(done, 480, 78);
     }
+    drawReward();
+  }
+
+  function drawReward() {
+    if (!rewardOpen || !rewardItem) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(255,248,225,0.96)";
+    ctx.strokeStyle = "#f9a825";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(230, 60, 500, 300, 24);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = "800 40px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#4e342e";
+    ctx.fillText(`You got a ${rewardItem.name}!`, 480, 110);
+    ctx.font = "700 24px system-ui, sans-serif";
+    ctx.fillText(`Gear ${gearCount}/20`, 480, 330);
+    ctx.restore();
+    // Player wearing the accumulated set, item icon beside.
+    drawCharacter(ANIMS.player.idle[Math.floor(performance.now() / IDLE_FRAME_MS) % 4],
+      420, 320, 190, ANIMS.player.footY);
+    drawGear(420, 320, 190);
+    drawCharacter(rewardItem.src, 590, 320, 150, ANIMS.player.footY);
   }
 
   function focusInput() {
@@ -542,11 +706,14 @@
     }
   }
 
-  function startClock() {
+  function startClock(resetGroup) {
     const level = current();
     if (!level || !playing) return;
-    limitMs = limitFor(level);
-    remainMs = limitMs;
+    if (resetGroup || isGroupStart() || groupSlots().length === 1) {
+      limitMs = groupLimitMs(slot);
+      remainMs = limitMs;
+    }
+    // Mid-group: keep the shared group countdown running.
     clockOn = !advancing && !finished;
     lastTs = performance.now();
     ensureClock();
@@ -570,7 +737,7 @@
         stamina = 5;
         tryAgain = true;
       }
-      startClock();
+      startClock(true);
       draw();
     }, ACTION_FRAME_MS * 4);
   }
@@ -630,6 +797,40 @@
     focusInput();
   }
 
+  function showReward(item, nextIndex) {
+    rewardOpen = true;
+    rewardItem = item;
+    rewardNextIndex = nextIndex;
+    stopClock();
+    const box = document.getElementById("dialogue");
+    const line = document.getElementById("dlg-text");
+    const ok = document.getElementById("btn-next");
+    if (line) line.textContent = `You got a ${item.name}!`;
+    if (ok) { ok.textContent = "Continue"; ok.classList.remove("hidden"); }
+    if (box) box.classList.remove("hidden");
+    ensureClock();
+    draw();
+  }
+
+  function continueReward() {
+    if (!rewardOpen) return;
+    rewardOpen = false;
+    rewardItem = null;
+    if (rewardNextIndex === null) { // after Hero Medal: back to ending
+      showStory(storyEnding, false);
+      draw();
+      return;
+    }
+    index = rewardNextIndex;
+    rewardNextIndex = null;
+    slot = 0;
+    typed = 0;
+    tryAgain = false;
+    setKeyboard(current());
+    showStory(storyLines[index] || "", true);
+    draw();
+  }
+
   function goNext() {
     advancing = false;
     if (slot < 4) {
@@ -639,6 +840,12 @@
       pending = [];
       stopClock();
       draw();
+      return;
+    } else if ((index + 1) % 5 === 0) {
+      const item = EQUIPMENT[(index + 1) / 5 - 1];
+      unlockGear((index + 1) / 5);
+      pending = [];
+      showReward(item, index + 1);
       return;
     } else {
       index += 1;
@@ -662,7 +869,7 @@
 
   function onChar(ch) {
     if (!playing || !ready || finished) return;
-    if (storyOpen) return;
+    if (storyOpen || rewardOpen) return;
     if (actionAnim && actionAnim.kind === "timeout") return;
     if (advancing) {
       pending.push(ch);
@@ -693,7 +900,11 @@
             actionAnim = null;
             advancing = false;
             finished = true;
-            showStory(storyEnding, false);
+            unlockGear(20);
+            endingRewardPending = true;
+            showStory(storyEnding, true);
+            const ok = document.getElementById("btn-next");
+            if (ok) ok.textContent = "Continue";
             draw();
           }, 700);
         } else {
@@ -731,9 +942,22 @@
 
   if (startBtn) startBtn.onclick = () => startLevel();
   const storyOk = document.getElementById("btn-next");
-  if (storyOk) storyOk.onclick = () => beginTyping();
+  if (storyOk) storyOk.onclick = () => {
+    if (rewardOpen) { continueReward(); return; }
+    if (endingRewardPending) {
+      endingRewardPending = false;
+      showReward(EQUIPMENT[19], null);
+      return;
+    }
+    beginTyping();
+  };
 
   window.addEventListener("keydown", (e) => {
+    if ((rewardOpen || endingRewardPending) && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      if (storyOk) storyOk.onclick();
+      return;
+    }
     if (!playing) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === " " || (e.key && e.key.length === 1)) {
@@ -751,6 +975,8 @@
     canvas.addEventListener("pointerdown", () => focusInput());
   }
 
+  EQUIPMENT.forEach((item) => loadImage(item.src));
+  updateTitleGear();
   hideRpgUi();
   draw();
 
@@ -810,9 +1036,17 @@
         anim: animState(performance.now()),
         timer: countdownState(performance.now()),
         rapid: !!(current() && current().rapid),
+        gearCount,
+        wornGear: wornGear().map((g) => g.name),
+        rewardOpen,
+        rewardItem: rewardItem ? rewardItem.name : null,
+        group: groupSlots().map((sl) => sl + 1),
+        groupEnemies: groupMembers().map((m) => m.enemy),
       };
     },
     type: onChar,
+    setGear: (n) => { gearCount = Math.max(0, Math.min(20, n)); updateTitleGear(); draw(); },
+    continueReward,
     start: startLevel,
     jump: (n) => {
       const i = n - 1;
@@ -827,6 +1061,9 @@
       actionAnim = null;
       pending = [];
       tryAgain = false;
+      rewardOpen = false;
+      rewardItem = null;
+      endingRewardPending = false;
       hideRpgUi();
       if (title) title.classList.add("hidden");
       setKeyboard(current());
