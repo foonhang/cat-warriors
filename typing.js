@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.28 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.29 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.28";
+  const ASSET_VER = "0.9.29";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -112,6 +112,7 @@
 
   // Equipment rewards: one item every 5 levels, 4 sets of 5. Items in
   // the current set accumulate on the player; a new set replaces the old.
+  const EQUIP_SLOTS = ["neck", "head", "hand", "body", "badge", "head", "body", "feet", "hand", "neck", "head", "body", "feet", "neck", "hand", "head", "body", "hand", "feet", "neck"];
   const EQUIPMENT = [
     ["Red Scarf", "equip_01_red_scarf"], ["Leaf Cap", "equip_02_leaf_cap"],
     ["Wooden Shield", "equip_03_wooden_shield"], ["Explorer Satchel", "equip_04_explorer_satchel"],
@@ -125,18 +126,230 @@
     ["Golden Crown", "equip_16_golden_crown"], ["Royal Cape", "equip_17_royal_cape"],
     ["Crystal Shield", "equip_18_crystal_shield"], ["Lightning Boots", "equip_19_lightning_boots"],
     ["Hero Medal", "equip_20_hero_medal"],
-  ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5 }));
+  ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5, slot: EQUIP_SLOTS[i] }));
   let gearCount = 0;
   try { gearCount = Math.max(0, Math.min(20, Number(localStorage.getItem("catClanGear")) || 0)); } catch (e) { gearCount = 0; }
   let rewardOpen = false;
   let rewardItem = null;
   let rewardNextIndex = null;
   let endingRewardPending = false;
+  // Typing stats (v0.9.29): per-level accuracy/stars, problem keys.
+  let levelCorrect = 0;
+  let levelWrong = 0;
+  let lastResult = null;
+  const problemKeys = {};
+  let bestStars = [];
+  try { bestStars = JSON.parse(localStorage.getItem("catClanStars") || "[]"); } catch (e) { bestStars = []; }
+  if (!Array.isArray(bestStars)) bestStars = [];
+  let keyboardOn = true;
+  const BADGES = [
+    ["First Star", "Finish Level 1"],
+    ["Star Collector 30", "Earn 30 stars"],
+    ["Star Collector 100", "Earn 100 stars"],
+    ["Star Collector 200", "Earn 200 stars"],
+    ["Star Collector 300", "Earn 300 stars"],
+    ["Perfect Paw", "100% accuracy in a level"],
+    ["Sharp Claws", "3 stars in 5 levels in a row"],
+  ];
+  let earnedBadges = [];
+  try { earnedBadges = JSON.parse(localStorage.getItem("catClanBadges") || "[]"); } catch (e) { earnedBadges = []; }
+  if (!Array.isArray(earnedBadges)) earnedBadges = [];
+  let bestAccuracy = 0;
+  try { bestAccuracy = Number(localStorage.getItem("catClanBestAccuracy") || 0) || 0; } catch (e) { bestAccuracy = 0; }
+  let threeStarStreak = 0;
+  let certificateOpen = false;
+  let resultAt = 0;
+  // Auto flow (v0.9.29): only the title Start button; story countdown
+  // 3-2-1-Go then typing starts; rewards auto-advance after ~4s.
+  let countdown = null;
+  let flowTimer = null;
+  let paused = false;
+  let pausedAt = 0;
+  const pausableTimers = new Set();
+  function pausableTimeout(fn, ms) {
+    const timer = { fn, remain: ms, deadline: performance.now() + ms, id: null };
+    timer.id = setTimeout(() => { pausableTimers.delete(timer); fn(); }, ms);
+    pausableTimers.add(timer);
+    return timer;
+  }
+  function clearPausable(timer) {
+    if (!timer) return;
+    clearTimeout(timer.id);
+    pausableTimers.delete(timer);
+  }
+  function setPaused(next) {
+    if (paused === next) return;
+    paused = next;
+    if (paused) {
+      pausedAt = performance.now();
+      for (const timer of pausableTimers) {
+        clearTimeout(timer.id);
+        timer.remain = Math.max(0, timer.deadline - pausedAt);
+      }
+    } else {
+      const shift = performance.now() - pausedAt;
+      for (const timer of pausableTimers) {
+        timer.deadline = performance.now() + timer.remain;
+        timer.id = setTimeout(() => { pausableTimers.delete(timer); timer.fn(); }, timer.remain);
+      }
+      if (actionAnim) actionAnim.startedAt += shift;
+      if (hitUntil) hitUntil += shift;
+      if (resultAt) resultAt += shift;
+      lastTs = performance.now();
+    }
+    draw();
+  }
+  function clearFlow() {
+    if (flowTimer) { clearPausable(flowTimer); flowTimer = null; }
+    countdown = null;
+  }
+  function scheduleStoryCountdown() {
+    clearFlow();
+    countdown = 3;
+    const step = () => {
+      draw();
+      flowTimer = pausableTimeout(() => {
+        if (!storyOpen || finished || certificateOpen) { countdown = null; return; }
+        if (countdown > 1) { countdown -= 1; step(); }
+        else if (countdown === 1) { countdown = "Go!"; step(); }
+        else { countdown = null; beginTyping(); }
+      }, 1000);
+    };
+    step();
+  }
+  function totalStars() { return bestStars.reduce((a, b) => a + (b || 0), 0); }
+  function awardBadges(levelNum, accuracy, stars) {
+    const fresh = [];
+    const give = (name) => {
+      if (!earnedBadges.includes(name)) { earnedBadges.push(name); fresh.push(name); }
+    };
+    if (levelNum === 1) give("First Star");
+    for (const n of [30, 100, 200, 300]) if (totalStars() >= n) give(`Star Collector ${n}`);
+    if (accuracy === 100) give("Perfect Paw");
+    threeStarStreak = stars === 3 ? threeStarStreak + 1 : 0;
+    if (threeStarStreak >= 5) give("Sharp Claws");
+    if (fresh.length) {
+      try { localStorage.setItem("catClanBadges", JSON.stringify(earnedBadges)); } catch (e) { /* private mode */ }
+    }
+    return fresh;
+  }
+  function renderBadges() {
+    const list = document.getElementById("badges-list");
+    if (!list) return;
+    list.innerHTML = BADGES.map(([name, how]) => {
+      const got = earnedBadges.includes(name);
+      return `<div class="${got ? "badge-earned" : "badge-locked"}">${got ? "★" : "☆"} ${name} — ${how}</div>`;
+    }).join("");
+  }
+  const FINGERS = {};
+  [["Left pinky", "1qaz"], ["Left ring", "2wsx"], ["Left middle", "3edc"],
+   ["Left index", "45rtfgvb"], ["Right index", "67yuhjnm"],
+   ["Right middle", "8ik,"], ["Right ring", "9ol."], ["Right pinky", "0p;"],
+   ["Thumb", " "]].forEach(([finger, keys]) => {
+    for (const k of keys) FINGERS[k] = finger;
+  });
+  const FINGER_COLORS = {
+    "Left pinky": "#ef9a9a", "Left ring": "#ffcc80", "Left middle": "#fff59d",
+    "Left index": "#a5d6a7", "Right index": "#80cbc4", "Right middle": "#90caf9",
+    "Right ring": "#b39ddb", "Right pinky": "#f48fb1", "Thumb": "#cfd8dc",
+  };
+  function nextKey() {
+    const level = current();
+    if (!playing || storyOpen || rewardOpen || finished || !level) return null;
+    return level.answer[typed] || null;
+  }
+  function buildKeyboard() {
+    const wrap = document.getElementById("keyboard-rows");
+    const probe = document.createElement ? document.createElement("div") : null;
+    if (!wrap || !probe || !probe.appendChild || !wrap.appendChild) return;
+    wrap.innerHTML = "";
+    for (const row of ["1234567890", "qwertyuiop", "asdfghjkl;", "zxcvbnm"]) {
+      const rowEl = document.createElement("div");
+      rowEl.className = "kb-row";
+      for (const k of row) {
+        const key = document.createElement("div");
+        key.className = "kb-key" + ("asdfjkl;".includes(k) ? " home" : "");
+        key.dataset.key = k;
+        key.textContent = k === "f" || k === "j" ? k.toUpperCase() + "•" : k.toUpperCase();
+        key.style.background = FINGER_COLORS[FINGERS[k]] || "#eceff1";
+        rowEl.appendChild(key);
+      }
+      wrap.appendChild(rowEl);
+    }
+    const rowEl = document.createElement("div");
+    rowEl.className = "kb-row";
+    const space = document.createElement("div");
+    space.className = "kb-key space";
+    space.dataset.key = " ";
+    space.textContent = "SPACE";
+    space.style.background = FINGER_COLORS.Thumb;
+    rowEl.appendChild(space);
+    wrap.appendChild(rowEl);
+  }
+  function updateKeyboard() {
+    const guide = document.getElementById("keyboard-guide");
+    if (guide && guide.classList) guide.classList.toggle("hidden-kb", !keyboardOn);
+    const nk = nextKey();
+    const hint = document.getElementById("finger-hint");
+    if (hint) hint.textContent = nk ? `${FINGERS[nk] || ""} — ${nk === " " ? "SPACE" : nk.toUpperCase()}` : "";
+    if (typeof document.querySelectorAll === "function") {
+      document.querySelectorAll(".kb-key").forEach((el) => {
+        el.classList.toggle("next", !!nk && el.dataset.key === nk);
+      });
+    }
+  }
+  function trickyKeys() {
+    return Object.entries(problemKeys).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
+  }
+  function finishLevelStats(levelNum) {
+    const total = levelCorrect + levelWrong;
+    const accuracy = total ? Math.round(levelCorrect / total * 100) : 100;
+    const stars = accuracy >= 95 ? 3 : accuracy >= 85 ? 2 : 1;
+    if (stars > (bestStars[levelNum - 1] || 0)) {
+      bestStars[levelNum - 1] = stars;
+      try { localStorage.setItem("catClanStars", JSON.stringify(bestStars)); } catch (e) { /* private mode */ }
+    }
+    if (accuracy > bestAccuracy) {
+      bestAccuracy = accuracy;
+      try { localStorage.setItem("catClanBestAccuracy", String(bestAccuracy)); } catch (e) { /* private mode */ }
+    }
+    const newBadges = awardBadges(levelNum, accuracy, stars);
+    lastResult = { level: levelNum, accuracy, stars, tricky: trickyKeys(), newBadges };
+    resultAt = performance.now();
+    levelCorrect = 0;
+    levelWrong = 0;
+    updateTitleStars();
+    return lastResult;
+  }
+  function resultText() {
+    if (!lastResult) return "";
+    const stars = "★".repeat(lastResult.stars) + "☆".repeat(3 - lastResult.stars);
+    let text = `Level ${lastResult.level} complete! Accuracy ${lastResult.accuracy}% ${stars}`;
+    if (lastResult.tricky.length) text += ` Tricky keys: ${lastResult.tricky.join(" ")}`;
+    for (const badge of lastResult.newBadges || []) text += ` New badge: ${badge}!`;
+    return text;
+  }
+  function updateTitleStars() {
+    const label = document.getElementById("star-progress");
+    if (label) label.textContent = `★ ${totalStars()}/300`;
+  }
 
+  // Slot replacement (v0.9.29): a new item replaces only the same-slot
+  // old item; everything else stays worn, so the player always wears a
+  // full set that upgrades piece by piece. Star Badge has its own
+  // badge slot. Old saved gearCount derives the same worn set.
   function wornGear() {
-    if (!gearCount) return [];
-    const setStart = Math.floor((gearCount - 1) / 5) * 5;
-    return EQUIPMENT.slice(setStart, gearCount);
+    const bySlot = {};
+    for (const item of EQUIPMENT.slice(0, gearCount)) bySlot[item.slot] = item;
+    // Draw order: body -> badge -> neck -> head -> feet -> hand, so
+    // capes/armour never cover the badge and shields stay on top.
+    const order = ["body", "badge", "neck", "head", "feet", "hand"];
+    return order.map((slot) => bySlot[slot]).filter(Boolean);
+  }
+  function replacedBy(item) {
+    const idx = EQUIPMENT.indexOf(item);
+    const prev = EQUIPMENT.slice(0, idx).filter((g) => g.slot === item.slot);
+    return prev.length ? prev[prev.length - 1] : null;
   }
   function unlockGear(n) {
     if (n > gearCount) {
@@ -221,7 +434,7 @@
     return slot >= 4;
   }
 
-  // Multi-enemy groups (v0.9.28): 2-3 enemies on screen, each with its
+  // Multi-enemy groups (v0.9.29): 2-3 enemies on screen, each with its
   // own prompt, typed left to right. Rapid levels are exempt.
   function groupSlots(levelNum, slotNum) {
     const lv = levelNum === undefined ? index + 1 : levelNum;
@@ -288,6 +501,9 @@
       const ch = text[i];
       const done = markTyped && i < typed;
       if (ch === " ") {
+        // Space underline only for English phrases (space must be typed);
+        // maths prompts show clean spaces: "1 + 1", not "1_+_1".
+        if (/[0-9+\-×?=]/.test(text)) { x += widths[i]; continue; }
         ctx.strokeStyle = done ? "#2e7d32" : "#5d4037";
         ctx.lineWidth = 5;
         ctx.beginPath();
@@ -586,8 +802,81 @@
       ctx.fillText(done, 480, 78);
     }
     drawReward();
+    if (paused) {
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillRect(0, 0, 960, 540);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "800 44px system-ui, sans-serif";
+      ctx.fillText("Paused — click to resume", 480, 280);
+    }
+    if (countdown !== null && storyOpen) {
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = "#f9a825";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(406, 136, 148, 148, 74);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e65100";
+      ctx.textAlign = "center";
+      ctx.font = "800 64px system-ui, sans-serif";
+      ctx.fillText(String(countdown), 480, 234);
+    }
+    if (certificateOpen) {
+      ctx.fillStyle = "rgba(255,248,225,0.96)";
+      ctx.strokeStyle = "#f9a825";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(180, 90, 600, 300, 24);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#4e342e";
+      ctx.textAlign = "center";
+      ctx.font = "800 34px system-ui, sans-serif";
+      ctx.fillText("Cat Clan Typing Certificate", 480, 160);
+      ctx.font = "700 26px system-ui, sans-serif";
+      ctx.fillText(`★ ${totalStars()}/300`, 480, 220);
+      ctx.fillText(`Badges ${earnedBadges.length}/${BADGES.length}`, 480, 265);
+      ctx.fillText(`Best accuracy ${bestAccuracy}%`, 480, 310);
+      ctx.font = "800 24px system-ui, sans-serif";
+      ctx.fillText("Continue", 480, 362);
+    }
+    updateKeyboard();
   }
 
+  function drawStar(cx, cy, radius, filled) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? radius : radius * 0.45;
+      const angle = -Math.PI / 2 + i * Math.PI / 5;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = filled ? "#f9a825" : "#cfd8dc";
+    ctx.fill();
+    ctx.strokeStyle = "#8d6e00";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  function starPopScale(index, now) {
+    // Stars pop in one by one, ~300ms apart, overshooting then settling.
+    const t = (now - resultAt - index * 300) / 300;
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    return t < 0.7 ? (t / 0.7) * 1.35 : 1.35 - ((t - 0.7) / 0.3) * 0.35;
+  }
+  function fitFont(text, maxWidth, startSize, weight) {
+    let size = startSize;
+    ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+    while (ctx.measureText(text).width > maxWidth && size > 12) {
+      size -= 2;
+      ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+    }
+    return size;
+  }
   function drawReward() {
     if (!rewardOpen || !rewardItem) return;
     ctx.save();
@@ -595,22 +884,46 @@
     ctx.strokeStyle = "#f9a825";
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.roundRect(230, 60, 500, 300, 24);
+    ctx.roundRect(210, 40, 540, 360, 24);
     ctx.fill();
     ctx.stroke();
-    ctx.font = "800 40px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#4e342e";
-    ctx.fillText(`You got a ${rewardItem.name}!`, 480, 110);
-    ctx.font = "700 24px system-ui, sans-serif";
-    ctx.fillText(`Gear ${gearCount}/20`, 480, 330);
+    fitFont(`You got a ${rewardItem.name}!`, 500, 38, 800);
+    ctx.fillText(`You got a ${rewardItem.name}!`, 480, 82);
+    let y = 122;
+    const replaced = replacedBy(rewardItem);
+    if (replaced) {
+      fitFont(`Replaces ${replaced.name}`, 500, 22, 700);
+      ctx.fillText(`Replaces ${replaced.name}`, 480, y);
+      y += 34;
+    }
+    if (lastResult) {
+      const now = performance.now();
+      for (let i = 0; i < 3; i++) {
+        const scale = starPopScale(i, now);
+        if (scale > 0) drawStar(420 + i * 60, y + 16, 26 * scale, i < lastResult.stars);
+      }
+      y += 52;
+      const lines = [`Accuracy ${lastResult.accuracy}%`];
+      if (lastResult.tricky.length) lines.push(`Tricky keys: ${lastResult.tricky.join(" ")}`);
+      for (const badge of lastResult.newBadges || []) lines.push(`New badge: ${badge}!`);
+      for (const line of lines) {
+        fitFont(line, 500, 24, 700);
+        ctx.fillStyle = "#4e342e";
+        ctx.fillText(line, 480, y);
+        y += 34;
+      }
+    }
+    ctx.font = "700 22px system-ui, sans-serif";
+    ctx.fillStyle = "#4e342e";
+    ctx.fillText(`Gear ${gearCount}/20`, 480, 372);
     ctx.restore();
-    // Player wearing the accumulated set, item icon beside.
     drawCharacter(ANIMS.player.idle[Math.floor(performance.now() / IDLE_FRAME_MS) % 4],
-      420, 320, 190, ANIMS.player.footY);
-    drawGear(420, 320, 190);
-    drawCharacter(rewardItem.src, 590, 320, 150, ANIMS.player.footY);
+      420, 330, 170, ANIMS.player.footY);
+    drawGear(420, 330, 170);
+    drawCharacter(rewardItem.src, 590, 330, 140, ANIMS.player.footY);
   }
 
   function focusInput() {
@@ -730,7 +1043,7 @@
     actionAnim = { kind: "timeout", startedAt: performance.now(), enemy: level ? level.enemy : "Bug" };
     hitUntil = performance.now() + ACTION_FRAME_MS * 4;
     draw();
-    setTimeout(() => {
+    pausableTimeout(() => {
       actionAnim = null;
       typed = 0;
       stamina -= 1;
@@ -747,7 +1060,7 @@
     if (clockRaf) return;
     const tick = (ts) => {
       clockRaf = requestAnimationFrame(tick);
-      if (clockOn) {
+      if (clockOn && !paused) {
         const dt = ts - lastTs;
         remainMs -= dt;
         if (remainMs <= 0) {
@@ -757,7 +1070,7 @@
         }
       }
       lastTs = ts;
-      if (playing) draw();
+      if (playing && !paused) draw();
     };
     clockRaf = requestAnimationFrame(tick);
   }
@@ -773,12 +1086,11 @@
     const replay = document.getElementById("btn-replay");
     if (line) line.textContent = storyText;
     if (replay) replay.classList.add("hidden");
-    if (ok) {
-      ok.textContent = "Start";
-      ok.classList.toggle("hidden", !canContinue);
-    }
+    if (ok) ok.classList.add("hidden");
     if (box) box.classList.remove("hidden");
     ensureClock();
+    if (canContinue && playing && !finished && !certificateOpen) scheduleStoryCountdown();
+    else clearFlow();
   }
 
   function hideStory() {
@@ -791,9 +1103,7 @@
     if (!storyOpen || !playing || finished) return;
     hideStory();
     startClock();
-    const queued = pending;
     pending = [];
-    for (let i = 0; i < queued.length; i++) onChar(queued[i]);
     draw();
     focusInput();
   }
@@ -806,19 +1116,26 @@
     const box = document.getElementById("dialogue");
     const line = document.getElementById("dlg-text");
     const ok = document.getElementById("btn-next");
-    if (line) line.textContent = `You got a ${item.name}!`;
-    if (ok) { ok.textContent = "Continue"; ok.classList.remove("hidden"); }
+    if (line) {
+      const replaced = replacedBy(item);
+      line.textContent = `You got a ${item.name}!` + (replaced ? ` Replaces ${replaced.name}.` : "");
+    }
+    if (ok) ok.classList.add("hidden");
     if (box) box.classList.remove("hidden");
     ensureClock();
     draw();
+    clearFlow();
+    flowTimer = pausableTimeout(() => { if (rewardOpen) continueReward(); }, 4000);
   }
 
   function continueReward() {
+    clearFlow();
     if (!rewardOpen) return;
     rewardOpen = false;
     rewardItem = null;
-    if (rewardNextIndex === null) { // after Hero Medal: back to ending
-      showStory(storyEnding, false);
+    if (rewardNextIndex === null) { // after Hero Medal: certificate
+      certificateOpen = true;
+      showStory(`Cat Clan Typing Certificate — ★ ${totalStars()}/300, Badges ${earnedBadges.length}/${BADGES.length}, Best accuracy ${bestAccuracy}%`, true);
       draw();
       return;
     }
@@ -843,12 +1160,14 @@
       draw();
       return;
     } else if ((index + 1) % 5 === 0) {
+      finishLevelStats(index + 1);
       const item = EQUIPMENT[(index + 1) / 5 - 1];
       unlockGear((index + 1) / 5);
       pending = [];
       showReward(item, index + 1);
       return;
     } else {
+      finishLevelStats(index + 1);
       index += 1;
       slot = 0;
     }
@@ -856,7 +1175,8 @@
     tryAgain = false;
     setKeyboard(current());
     if (slot === 0) {
-      showStory(storyLines[index] || "", true);
+      const result = lastResult && lastResult.level === index ? resultText() + " " : "";
+      showStory(result + (storyLines[index] || ""), true);
       draw();
       return;
     }
@@ -869,6 +1189,7 @@
   }
 
   function onChar(ch) {
+    if (paused) return;
     if (!playing || !ready || finished) return;
     if (storyOpen || rewardOpen) return;
     if (actionAnim && actionAnim.kind === "timeout") return;
@@ -890,31 +1211,41 @@
     }
     const want = level.answer[typed];
     if (got === want) {
+      levelCorrect += 1;
       typed += 1;
       if (typed >= level.answer.length) {
         actionAnim = { kind: "correct", startedAt: performance.now(), enemy: level.enemy };
         if (atLastTarget() && index >= stageCount() - 1) {
           advancing = true;
           stopClock();
-          clearTimeout(advanceTimer);
-          advanceTimer = setTimeout(() => {
+          clearPausable(advanceTimer);
+          advanceTimer = pausableTimeout(() => {
             actionAnim = null;
             advancing = false;
             finished = true;
+            finishLevelStats(100);
             unlockGear(20);
             endingRewardPending = true;
-            showStory(storyEnding, true);
-            const ok = document.getElementById("btn-next");
-            if (ok) ok.textContent = "Continue";
+            showStory(resultText() + " " + storyEnding, false);
+            clearFlow();
+            flowTimer = pausableTimeout(() => {
+              if (endingRewardPending) {
+                endingRewardPending = false;
+                showReward(EQUIPMENT[19], null);
+              }
+            }, 4000);
             draw();
           }, 700);
         } else {
           advancing = true;
           stopClock();
-          clearTimeout(advanceTimer);
-          advanceTimer = setTimeout(() => { actionAnim = null; goNext(); }, 700);
+          clearPausable(advanceTimer);
+          advanceTimer = pausableTimeout(() => { actionAnim = null; goNext(); }, 700);
         }
       }
+    } else {
+      levelWrong += 1;
+      if (/^[a-z]$/.test(want)) problemKeys[want] = (problemKeys[want] || 0) + 1;
     }
     draw();
   }
@@ -931,9 +1262,12 @@
     pending = [];
     stamina = 5;
     tryAgain = false;
-    clearTimeout(advanceTimer);
+    levelCorrect = 0;
+    levelWrong = 0;
+    lastResult = null;
+    clearPausable(advanceTimer);
     hideRpgUi();
-    showStory(storyLines[index] || "", true);
+    showStory((storyLines[index] || "") + " Sit tall. Fingers on ASDF JKL;.", true);
     if (title) title.classList.add("hidden");
     if (input) input.value = "";
     setKeyboard(current());
@@ -944,6 +1278,12 @@
   if (startBtn) startBtn.onclick = () => startLevel();
   const storyOk = document.getElementById("btn-next");
   if (storyOk) storyOk.onclick = () => {
+    if (certificateOpen) {
+      certificateOpen = false;
+      showStory(storyEnding, false);
+      draw();
+      return;
+    }
     if (rewardOpen) { continueReward(); return; }
     if (endingRewardPending) {
       endingRewardPending = false;
@@ -953,7 +1293,35 @@
     beginTyping();
   };
 
+  function backToTitle() {
+    certificateOpen = false;
+    playing = false;
+    finished = false;
+    clearFlow();
+    hideStory();
+    const title = document.getElementById("title-screen");
+    if (title) title.classList.remove("hidden");
+    updateTitleGear();
+    updateTitleStars();
+    draw();
+  }
+  canvas.addEventListener("pointerdown", () => {
+    if (certificateOpen) { backToTitle(); return; }
+    if (playing) setPaused(!paused);
+  });
   window.addEventListener("keydown", (e) => {
+    if (certificateOpen) { backToTitle(); return; }
+    if ((e.key === "b" || e.key === "B") && !playing) {
+      renderBadges();
+      const wall = document.getElementById("badges-screen");
+      if (wall && wall.classList) wall.classList.toggle("hidden");
+      return;
+    }
+    if ((e.key === "k" || e.key === "K") && (!playing || storyOpen || rewardOpen || finished)) {
+      keyboardOn = !keyboardOn;
+      updateKeyboard();
+      return;
+    }
     if ((rewardOpen || endingRewardPending) && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       if (storyOk) storyOk.onclick();
@@ -977,7 +1345,9 @@
   }
 
   EQUIPMENT.forEach((item) => loadImage(item.src));
+  buildKeyboard();
   updateTitleGear();
+  updateTitleStars();
   hideRpgUi();
   draw();
 
@@ -1043,16 +1413,30 @@
         rewardItem: rewardItem ? rewardItem.name : null,
         group: groupSlots().map((sl) => sl + 1),
         groupEnemies: groupMembers().map((m) => m.enemy),
+        nextKey: nextKey(),
+        finger: nextKey() ? FINGERS[nextKey()] : null,
+        keyboardOn,
+        levelCorrect, levelWrong,
+        lastResult,
+        trickyKeys: trickyKeys(),
+        totalStars: totalStars(),
+        badges: [...earnedBadges],
+        bestAccuracy,
+        certificateOpen,
+        countdown,
+        paused,
       };
     },
     type: onChar,
+    setPaused: (v) => setPaused(!!v),
+    starPopScale: (i, offsetMs) => starPopScale(i, resultAt + offsetMs),
     setGear: (n) => { gearCount = Math.max(0, Math.min(20, n)); updateTitleGear(); draw(); },
     continueReward,
     start: startLevel,
     jump: (n) => {
       const i = n - 1;
       if (i < 0 || i >= stageCount()) return;
-      clearTimeout(advanceTimer);
+      clearPausable(advanceTimer);
       playing = true;
       index = i;
       slot = 0;
