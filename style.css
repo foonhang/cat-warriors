@@ -280,3 +280,6 @@ html, body {
 .dress-opt img { width: 52px; height: 52px; display: block; margin: 0 auto; }
 .dress-swatch { width: 40px; height: 40px; border-radius: 50%; margin: 0 auto;
   border: 3px solid #333; }
+#dress-icons { display: grid; grid-template-columns: repeat(2, 56px); gap: 8px;
+  max-height: 440px; overflow-y: auto; }
+#btn-dress-back { position: sticky; bottom: 8px; }

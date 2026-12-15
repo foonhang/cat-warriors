@@ -1,4 +1,4 @@
-# Cat Clan v0.9.34
+# Cat Clan v0.9.36
 
 Year 2 English typing + maths, 100 levels × 5 targets = 500 prompts,
 every prompt unique across the whole game. 8 enemies in rotation
@@ -53,7 +53,7 @@ or serve the folder with any static server.
 ## Validate
 
 ```bash
-node tools/validate_v0934.mjs
+node tools/validate_v0936.mjs
 ```
 
 Checks 500 uniqueness, L5+ mixing, tier progression, every maths answer
@@ -61,7 +61,7 @@ recomputed, commutative separation, 8-enemy rotation, embedded-data
 match, animation frames, and plays all 100 × 5 targets through the real
 `typing.js`. Visual evidence: `animation_evidence.png`.
 
-Equipment rewards (v0.9.34): one item every 5 levels, 20 items in
+Equipment rewards (v0.9.36): one item every 5 levels, 20 items in
 4 sets (Camp/Forest/Creek/Champion); current set accumulates on the
 player in every pose, new set replaces the old. Reward screen after
 L5/10/.../95 before the next story, Hero Medal after the ending.

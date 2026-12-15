@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.34 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.36 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.34";
+  const ASSET_VER = "0.9.36";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -127,7 +127,7 @@
     ["Crystal Shield", "equip_18_crystal_shield"], ["Lightning Boots", "equip_19_lightning_boots"],
     ["Hero Medal", "equip_20_hero_medal"],
   ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5, slot: EQUIP_SLOTS[i] }));
-  // Gear is per-run (v0.9.34): every game starts with no equipment;
+  // Gear is per-run (v0.9.36): every game starts with no equipment;
   // saved value is only the collection record shown on the title.
   let gearCount = 0;
   let savedGearMax = 0;
@@ -135,7 +135,7 @@
   let rewardItem = null;
   let rewardNextIndex = null;
   let endingRewardPending = false;
-  // Typing stats (v0.9.34): per-level accuracy/stars, problem keys.
+  // Typing stats (v0.9.36): per-level accuracy/stars, problem keys.
   let levelCorrect = 0;
   let levelWrong = 0;
   let lastResult = null;
@@ -156,7 +156,7 @@
   earnedBadges = [];
   let bestAccuracy = 0;
   bestAccuracy = 0;
-  // v0.9.34: every visit starts from zero — clear old records.
+  // v0.9.36: every visit starts from zero — clear old records.
   try {
     for (const key of ["catClanGear", "catClanStars", "catClanBadges", "catClanBestAccuracy"]) {
       localStorage.removeItem(key);
@@ -165,7 +165,7 @@
   let threeStarStreak = 0;
   let certificateOpen = false;
   let resultAt = 0;
-  // Auto flow (v0.9.34): only the title Start button; story countdown
+  // Auto flow (v0.9.36): only the title Start button; story countdown
   // 3-2-1-Go then typing starts; rewards auto-advance after ~4s.
   let countdown = null;
   let flowTimer = null;
@@ -340,11 +340,11 @@
     if (label) label.textContent = `★ ${totalStars()}/300`;
   }
 
-  // Slot replacement (v0.9.34): a new item replaces only the same-slot
+  // Slot replacement (v0.9.36): a new item replaces only the same-slot
   // old item; everything else stays worn, so the player always wears a
   // full set that upgrades piece by piece. Star Badge has its own
   // badge slot. Old saved gearCount derives the same worn set.
-  // v0.9.34 art: b/c colour variants of the 20 items (60 total) plus
+  // v0.9.36 art: b/c colour variants of the 20 items (60 total) plus
   // 12 accessories in their own slot, all in the 3-choose-1 pool.
   for (const suffix of ["_b", "_c"]) {
     for (const item of EQUIPMENT.slice(0, 20)) {
@@ -367,6 +367,29 @@
   let eyeColor = null;
   let eyeColorName = null;
   let facePatternName = null;
+  const CUSTOM = {
+    hair: { icon: "hair", options: ["acc_hair_1_ahoge","acc_hair_2_curly","acc_hair_3_long","acc_hair_4_twintails","acc_hair_5_mohawk","acc_hair_6_wreath"] },
+    earring: { idleOnly: true, icon: "earring", options: ["acc_earring2_1_bell","acc_earring2_2_star","acc_earring2_3_pearl","acc_earring2_4_feather","acc_earring2_5_butterfly","acc_earring2_6_flower"] },
+    tailacc: { idleOnly: true, icon: "tail", options: ["acc_tail2_1_bow","acc_tail2_2_bells","acc_tail2_3_star","acc_tail2_4_rainbow"] },
+    wings: { icon: "wings", back: true, options: ["acc_wings_1_angel","acc_wings_2_butterfly","acc_wings_3_dragon","acc_wings_4_fairy","acc_wings_5_rainbow","acc_wings_6_bat"] },
+    eyeshape: { idleOnly: true, icon: "eye_shape", options: ["eye_shape_1_round","eye_shape_2_happy","eye_shape_3_sleepy","eye_shape_4_star"] },
+    nose: { idleOnly: true, icon: "nose_mouth", options: ["nose_mouth_1_smile","nose_mouth_2_tongue","nose_mouth_3_fang"] },
+    blush: { idleOnly: true, icon: "blush", options: ["blush_1_pink","blush_2_orange","blush_3_heart","blush_4_lines"] },
+    whiskers: { idleOnly: true, icon: "whiskers", options: ["whiskers_1_long","whiskers_2_short","whiskers_3_curly"] },
+    earshape: { idleOnly: true, icon: "ear_shape", tint: true, options: ["ear_shape_1_round","ear_shape_2_folded","ear_shape_3_long"] },
+    tailshape: { idleOnly: true, icon: "tail_shape", back: true, tint: true, options: ["tail_shape_1_fluffy","tail_shape_2_thin","tail_shape_3_curled"] },
+  };
+  const custom = {};
+  function customSrc(key, pose, frame) {
+    const base = custom[key];
+    if (!base) return null;
+    const cfg = CUSTOM[key];
+    const stem = cfg.furSync ? `${base}_${furColor}` : base;
+    if (!pose) return `art/${stem}.png`;
+    if (cfg.idleOnly) return `art/${stem}_player_battle_idle_1.png`;
+    const frameName = pose === "hit" ? `hit_${(frame % 2) + 1}` : `${pose}_${(frame % 4) + 1}`;
+    return `art/${stem}_player_${frameName}.png`;
+  }
   const backpack = new Set();
   const equipped = {};
   let mapOpen = false;
@@ -411,15 +434,28 @@
     }
   }
   function drawGear(centerX, groundY, size, pose, frame) {
+    if (eyeColorName && pose) {
+      const eyeFrame = pose === "hit" ? `hit_${(frame % 2) + 1}` : `${pose}_${(frame % 4) + 1}`;
+      drawCharacter(`art/eye_overlay_${eyeColorName}_player_${eyeFrame}.png`,
+        centerX, groundY, size, ANIMS.player.footY);
+    }
     if (facePatternName && pose) {
       const frameName = pose === "hit" ? `hit_${(frame % 2) + 1}` : `${pose}_${(frame % 4) + 1}`;
-      drawCharacter(`art/face_pattern_${facePatternName}_player_${frameName}.png`,
-        centerX, groundY, size, ANIMS.player.footY);
+      const patternFrame = /^[4-8]_/.test(facePatternName)
+        ? `art/face_pattern_${facePatternName}_player_battle_idle_1.png`
+        : `art/face_pattern_${facePatternName}_player_${frameName}.png`;
+      drawCharacter(patternFrame, centerX, groundY, size, ANIMS.player.footY);
+      drawCharacter(patternFrame, centerX, groundY, size, ANIMS.player.footY);
     } else if (facePattern) {
       drawCharacter(facePattern, centerX, groundY, size, ANIMS.player.footY);
     }
     for (const item of wornGear()) {
       drawCharacter(item.src, centerX, groundY, size, ANIMS.player.footY);
+    }
+    for (const key of Object.keys(CUSTOM)) {
+      if (!CUSTOM[key].back && custom[key]) {
+        drawCharacter(customSrc(key, pose, frame), centerX, groundY, size, ANIMS.player.footY, CUSTOM[key].tint);
+      }
     }
   }
 
@@ -475,7 +511,7 @@
     return slot >= 4;
   }
 
-  // Multi-enemy groups (v0.9.34): 2-3 enemies on screen, each with its
+  // Multi-enemy groups (v0.9.36): 2-3 enemies on screen, each with its
   // own prompt, typed left to right. Rapid levels are exempt.
   function groupSlots(levelNum, slotNum) {
     const lv = levelNum === undefined ? index + 1 : levelNum;
@@ -703,7 +739,6 @@
       playerPose, playerFrame,
       playerSrc: (() => {
         const src = ANIMS.player[playerPose][playerFrame % ANIMS.player[playerPose].length];
-        if (eyeColorName) return src.replace("art/player_", `art/eye_${eyeColorName}_player_`);
         return furColor === "orange" ? src : src.replace("art/player_", `art/fur_${furColor}_player_`);
       })(),
       playerX: 175 + playerLunge + playerShake,
@@ -717,12 +752,19 @@
     };
   }
 
-  function drawCharacter(src, centerX, groundY, size, footY) {
+  const FUR_TINT = { orange: "", grey: "grayscale(1) brightness(1.1)",
+    black: "grayscale(1) brightness(0.35)", white: "grayscale(1) brightness(1.8)",
+    cream: "sepia(0.4) brightness(1.3)", brown: "sepia(0.7) brightness(0.7)",
+    pink: "hue-rotate(300deg) brightness(1.2)", blue: "hue-rotate(180deg)",
+    purple: "hue-rotate(240deg)", mint: "hue-rotate(90deg) brightness(1.2)" };
+  function drawCharacter(src, centerX, groundY, size, footY, tint) {
     const img = loadImage(src);
     if (!(img.complete && img.naturalWidth)) return;
+    if (tint && FUR_TINT[furColor]) ctx.filter = FUR_TINT[furColor];
     // Whole 128x128 canvas anchored by foot line: no per-frame trim or
     // recentering, so airborne atk/pounce frames stay airborne.
     ctx.drawImage(img, centerX - size / 2, groundY - size * footY / 128, size, size);
+    ctx.filter = "none";
   }
 
   function draw() {
@@ -739,7 +781,16 @@
       const wobble = Math.sin(now / 28) * 10;
       ctx.translate(wobble, -wobble * 0.4);
     }
+    for (const key of Object.keys(CUSTOM)) {
+      if (CUSTOM[key].back && custom[key]) {
+        drawCharacter(customSrc(key, anim.playerPose, anim.playerFrame),
+          anim.playerX, anim.playerGround, anim.playerSize, ANIMS.player.footY, CUSTOM[key].tint);
+      }
+    }
     drawCharacter(anim.playerSrc, anim.playerX, anim.playerGround, anim.playerSize, ANIMS.player.footY);
+    if (anim.playerPose === "idle" && anim.playerFrame % 4 === 2) {
+      drawCharacter("art/eye_blink.png", anim.playerX, anim.playerGround, anim.playerSize, ANIMS.player.footY);
+    }
     drawGear(anim.playerX, anim.playerGround, anim.playerSize, anim.playerPose, anim.playerFrame);
 
     const group = groupSlots();
@@ -1241,26 +1292,47 @@
       const base = document.createElement("img");
       const frame = Math.floor(Date.now() / 220) % 4;
       let baseSrc = ANIMS.player.idle[frame];
-      if (eyeColorName) baseSrc = baseSrc.replace("art/player_", `art/eye_${eyeColorName}_player_`);
-      else if (furColor !== "orange") baseSrc = baseSrc.replace("art/player_", `art/fur_${furColor}_player_`);
+      if (furColor !== "orange") baseSrc = baseSrc.replace("art/player_", `art/fur_${furColor}_player_`);
       base.src = baseSrc + "?v=" + ASSET_VER;
       base.id = "dress-base";
       preview.appendChild(base);
       const patternSrc = facePatternName
         ? `art/face_pattern_${facePatternName}_player_battle_idle_${Math.floor(Date.now() / 220) % 4 + 1}.png`
         : facePattern;
-      for (const src of [patternSrc, ...wornGear().map((g) => g.src)]) {
-        if (!src) continue;
+      const eyeSrc = eyeColorName
+        ? `art/eye_overlay_${eyeColorName}_player_battle_idle_${Math.floor(Date.now() / 220) % 4 + 1}.png`
+        : null;
+      const layers = [eyeSrc, patternSrc, patternSrc]
+        .map((src) => ({ src, tint: false }));
+      for (const key of Object.keys(CUSTOM)) {
+        if (custom[key]) {
+          layers.push({ src: customSrc(key, "battle_idle", Math.floor(Date.now() / 220) % 4),
+            tint: !!CUSTOM[key].tint });
+        }
+      }
+      for (const item of wornGear()) layers.push({ src: item.src, tint: false });
+      for (const layer of layers) {
+        if (!layer.src) continue;
         const img = document.createElement("img");
-        img.src = src + "?v=" + ASSET_VER;
+        img.src = layer.src + "?v=" + ASSET_VER;
+        if (layer.tint && FUR_TINT[furColor] && img.style) img.style.filter = FUR_TINT[furColor];
         preview.appendChild(img);
       }
     }
     const tabs = document.getElementById("dress-icons");
     const opts = document.getElementById("dress-options");
-    const tabNames = [["fur","fur"],["eye","eyes"],["pattern","pattern"],["head","hat"],["neck","scarf"],["body","body"],["hand","hand"],["feet","feet"],["badge","accessory"],["accessory","accessory"]];
+    const tabNames = [["fur","fur"],["pattern","pattern"],["eye","eyes"],
+      ...Object.entries(CUSTOM).map(([key, cfg]) => [key, cfg.icon]),
+      ["head","hat"],["neck","scarf"],["body","body"],["hand","hand"],["feet","feet"],["accessory","accessory"]];
     if (tabs && document.createElement && tabs.appendChild) {
       tabs.innerHTML = "";
+      for (const [label, fn] of [["🎲", randomLook], ["↺", resetLook]]) {
+        const btn = document.createElement("button");
+        btn.className = "dress-icon";
+        btn.textContent = label;
+        btn.onclick = fn;
+        tabs.appendChild(btn);
+      }
       for (const [key, label] of tabNames) {
         const btn = document.createElement("button");
         btn.className = "dress-icon" + (dressTab === key ? " selected" : "");
@@ -1283,9 +1355,9 @@
       opts.appendChild(next);
       if (dressTab === "fur" || dressTab === "pattern" || dressTab === "eye") {
         const options = dressTab === "fur"
-          ? [["Orange","orange"],["Grey","grey"],["Black","black"],["White","white"],["Cream","cream"]]
+          ? [["Orange","orange"],["Grey","grey"],["Black","black"],["White","white"],["Cream","cream"],["Brown","brown"],["Pink","pink"],["Blue","blue"],["Purple","purple"],["Mint","mint"]]
           : dressTab === "pattern"
-            ? [["None",null],["Stripes","art/face_pattern_1_stripes.png"],["Spots","art/face_pattern_2_spots.png"],["Patch","art/face_pattern_3_patch.png"]]
+            ? [["None",null],["Stripes","art/face_pattern_1_stripes.png"],["Spots","art/face_pattern_2_spots.png"],["Patch","art/face_pattern_3_patch.png"],["Diamond","art/face_pattern_4_diamond.png"],["Ear Tips","art/face_pattern_5_eartips.png"],["Eye Patch","art/face_pattern_6_eyepatch.png"],["Freckles","art/face_pattern_7_freckles.png"],["Crescent","art/face_pattern_8_crescent.png"]]
             : [["Green",null],["Red","art/eye_red.png"],["Orange","art/eye_orange.png"],["Yellow","art/eye_yellow.png"],["Cyan","art/eye_cyan.png"],["Blue","art/eye_blue.png"],["Purple","art/eye_purple.png"],["Amber","art/eye_amber.png"]];
         for (const [label, value] of options) {
           const btn = document.createElement("button");
@@ -1316,6 +1388,19 @@
           };
           opts.appendChild(btn);
         }
+      } else if (CUSTOM[dressTab]) {
+        const none = document.createElement("button");
+        none.className = "dress-opt";
+        none.textContent = "None";
+        none.onclick = () => { delete custom[dressTab]; renderDress(); draw(); };
+        opts.appendChild(none);
+        for (const base of CUSTOM[dressTab].options) {
+          const btn = document.createElement("button");
+          btn.className = "dress-opt" + (custom[dressTab] === base ? " selected" : "");
+          btn.innerHTML = `<img src="art/${base}.png?v=${ASSET_VER}" alt="">`;
+          btn.onclick = () => { custom[dressTab] = base; renderDress(); draw(); };
+          opts.appendChild(btn);
+        }
       } else {
         const none = document.createElement("button");
         none.className = "dress-opt";
@@ -1335,7 +1420,7 @@
   }
   function cycleDress(dir) {
     if (dressTab === "fur") {
-      const colors = ["orange", "grey", "black", "white", "cream"];
+      const colors = ["orange","grey","black","white","cream","brown","pink","blue","purple","mint"];
       furColor = colors[(colors.indexOf(furColor) + dir + colors.length) % colors.length];
     } else if (dressTab === "pattern" || dressTab === "eye") {
       const options = dressTab === "pattern"
@@ -1356,6 +1441,27 @@
       const value = owned[(owned.indexOf(current) + dir + owned.length) % owned.length];
       if (value === null) delete equipped[dressTab]; else equipped[dressTab] = value;
     }
+    renderDress();
+    draw();
+  }
+  function randomLook() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    furColor = pick(["orange","grey","black","white","cream","brown","pink","blue","purple","mint"]);
+    eyeColorName = pick([null,"red","orange","yellow","green","cyan","blue","purple"]);
+    facePatternName = pick([null,"1_stripes","2_spots","3_patch","4_diamond","5_eartips","6_eyepatch","7_freckles","8_crescent"]);
+    for (const [key, cfg] of Object.entries(CUSTOM)) {
+      if (Math.random() < 0.7) custom[key] = pick(cfg.options); else delete custom[key];
+    }
+    renderDress();
+    draw();
+  }
+  function resetLook() {
+    furColor = "orange";
+    eyeColorName = null;
+    eyeColor = null;
+    facePatternName = null;
+    facePattern = null;
+    for (const key of Object.keys(custom)) delete custom[key];
     renderDress();
     draw();
   }
@@ -1754,7 +1860,7 @@
         countdown,
         paused,
         mapOpen, choiceOpen, dressOpen, mapCam: { ...mapCam },
-        backpack: [...backpack].map((i) => EQUIPMENT[i].name),
+        backpack: [...backpack].map((i) => EQUIPMENT[i].name), facePatternName, eyeColorName,
         choiceOptions: choiceOptions.map((i) => EQUIPMENT[i].name),
       };
     },
