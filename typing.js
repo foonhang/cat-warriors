@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.37 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.39 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.37";
+  const ASSET_VER = "0.9.39";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -127,7 +127,7 @@
     ["Crystal Shield", "equip_18_crystal_shield"], ["Lightning Boots", "equip_19_lightning_boots"],
     ["Hero Medal", "equip_20_hero_medal"],
   ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5, slot: EQUIP_SLOTS[i] }));
-  // Gear is per-run (v0.9.37): every game starts with no equipment;
+  // Gear is per-run (v0.9.39): every game starts with no equipment;
   // saved value is only the collection record shown on the title.
   let gearCount = 0;
   let savedGearMax = 0;
@@ -135,7 +135,7 @@
   let rewardItem = null;
   let rewardNextIndex = null;
   let endingRewardPending = false;
-  // Typing stats (v0.9.37): per-level accuracy/stars, problem keys.
+  // Typing stats (v0.9.39): per-level accuracy/stars, problem keys.
   let levelCorrect = 0;
   let levelWrong = 0;
   let lastResult = null;
@@ -156,7 +156,7 @@
   earnedBadges = [];
   let bestAccuracy = 0;
   bestAccuracy = 0;
-  // v0.9.37: every visit starts from zero — clear old records.
+  // v0.9.39: every visit starts from zero — clear old records.
   try {
     for (const key of ["catClanGear", "catClanStars", "catClanBadges", "catClanBestAccuracy"]) {
       localStorage.removeItem(key);
@@ -165,7 +165,7 @@
   let threeStarStreak = 0;
   let certificateOpen = false;
   let resultAt = 0;
-  // Auto flow (v0.9.37): only the title Start button; story countdown
+  // Auto flow (v0.9.39): only the title Start button; story countdown
   // 3-2-1-Go then typing starts; rewards auto-advance after ~4s.
   let countdown = null;
   let flowTimer = null;
@@ -340,11 +340,11 @@
     if (label) label.textContent = `★ ${totalStars()}/300`;
   }
 
-  // Slot replacement (v0.9.37): a new item replaces only the same-slot
+  // Slot replacement (v0.9.39): a new item replaces only the same-slot
   // old item; everything else stays worn, so the player always wears a
   // full set that upgrades piece by piece. Star Badge has its own
   // badge slot. Old saved gearCount derives the same worn set.
-  // v0.9.37 art: b/c colour variants of the 20 items (60 total) plus
+  // v0.9.39 art: b/c colour variants of the 20 items (60 total) plus
   // 12 accessories in their own slot, all in the 3-choose-1 pool.
   for (const suffix of ["_b", "_c"]) {
     for (const item of EQUIPMENT.slice(0, 20)) {
@@ -396,7 +396,7 @@
   let choiceOpen = false;
   let choiceOptions = [];
   let dressOpen = false;
-  let dressTab = "head";
+  let dressTab = "fur";
   let furHue = 0;
   function wornGear() {
     const bySlot = {};
@@ -511,7 +511,7 @@
     return slot >= 4;
   }
 
-  // Multi-enemy groups (v0.9.37): 2-3 enemies on screen, each with its
+  // Multi-enemy groups (v0.9.39): 2-3 enemies on screen, each with its
   // own prompt, typed left to right. Rapid levels are exempt.
   function groupSlots(levelNum, slotNum) {
     const lv = levelNum === undefined ? index + 1 : levelNum;
@@ -1287,37 +1287,10 @@
   }
   function renderDress() {
     const preview = document.getElementById("dress-preview");
-    if (preview && document.createElement && preview.appendChild) {
-      preview.innerHTML = "";
-      const base = document.createElement("img");
-      const frame = Math.floor(Date.now() / 220) % 4;
-      let baseSrc = ANIMS.player.idle[frame];
-      if (furColor !== "orange") baseSrc = baseSrc.replace("art/player_", `art/fur_${furColor}_player_`);
-      base.src = baseSrc + "?v=" + ASSET_VER;
-      base.id = "dress-base";
-      preview.appendChild(base);
-      const patternSrc = facePatternName
-        ? `art/face_pattern_${facePatternName}_player_battle_idle_${Math.floor(Date.now() / 220) % 4 + 1}.png`
-        : facePattern;
-      const eyeSrc = eyeColorName
-        ? `art/eye_overlay_${eyeColorName}_player_battle_idle_${Math.floor(Date.now() / 220) % 4 + 1}.png`
-        : null;
-      const layers = [eyeSrc, patternSrc, patternSrc]
-        .map((src) => ({ src, tint: false }));
-      for (const key of Object.keys(CUSTOM)) {
-        if (custom[key]) {
-          layers.push({ src: customSrc(key, "battle_idle", Math.floor(Date.now() / 220) % 4),
-            tint: !!CUSTOM[key].tint });
-        }
-      }
-      for (const item of wornGear()) layers.push({ src: item.src, tint: false });
-      for (const layer of layers) {
-        if (!layer.src) continue;
-        const img = document.createElement("img");
-        img.src = layer.src + "?v=" + ASSET_VER;
-        if (layer.tint && FUR_TINT[furColor] && img.style) img.style.filter = FUR_TINT[furColor];
-        preview.appendChild(img);
-      }
+    if (preview && window.__dress3d) {
+      window.__dress3d.initDress3D(preview);
+      window.__dress3d.updateDress3D({ fur: furColor, eye: eyeColorName || "blue",
+        hair: custom.hair, wings: custom.wings, earshape: custom.earshape, tailshape: custom.tailshape });
     }
     const tabs = document.getElementById("dress-icons");
     const opts = document.getElementById("dress-options");

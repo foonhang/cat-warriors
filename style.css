@@ -294,3 +294,29 @@ html, body {
   .dress-icon { width: 48px; height: 48px; }
   #dress-options { grid-template-columns: repeat(4, 1fr); }
 }
+
+#dress-preview { width: min(70vw, 300px); height: min(70vw, 300px); }
+@media (max-width: 600px) {
+  .overlay { padding: 12px; }
+  #dress-layout { width: 100%; }
+  #dress-panel { width: 100%; }
+}
+#dress-preview { width: 300px; height: 300px; }
+#dress-layout { gap: 8px; }
+#dress-panel { max-height: 260px; overflow-y: auto; }
+@media (max-width: 600px) {
+  #dress-preview { width: min(78vw,300px); height: min(78vw,300px); }
+  #dress-preview canvas { width: 100% !important; height: 100% !important; }
+}
+.dress-icon img, .dress-option img { object-fit: contain; width: 100%; height: 100%; }
+
+@media (max-width: 600px) {
+  #dress-icons { grid-template-columns: repeat(6, 52px); justify-content: center; }
+  .dress-icon { width: 52px; height: 52px; }
+  #dress-panel { max-height: 200px; margin-bottom: 8px; }
+  #btn-dress-back { position: sticky; bottom: 0; }
+}
+@media (max-width: 600px) {
+  #dress-panel { max-height: 150px; }
+  #btn-dress-back { position: static; margin-top: 6px; }
+}
