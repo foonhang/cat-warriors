@@ -266,3 +266,17 @@ html, body {
   background: #fff8e1; font-weight: 800; cursor: pointer; }
 .dress-opt.selected, .dress-tab.selected { background: #ffd54f; }
 .choice-opt img { width: 110px; height: 110px; display: block; }
+
+#dress-layout { display: flex; gap: 16px; align-items: flex-start; }
+#dress-preview { width: 300px; height: 300px; }
+#dress-preview img { width: 300px; height: 300px; }
+#dress-icons { display: flex; flex-direction: column; gap: 8px; }
+.dress-icon { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #333;
+  background: #fff8e1; font-size: 26px; cursor: pointer; }
+.dress-icon.selected { background: #ffd54f; }
+#dress-panel { width: 260px; }
+#dress-options { display: grid; grid-template-columns: repeat(3, 76px); gap: 8px; }
+.dress-opt { min-height: 64px; }
+.dress-opt img { width: 52px; height: 52px; display: block; margin: 0 auto; }
+.dress-swatch { width: 40px; height: 40px; border-radius: 50%; margin: 0 auto;
+  border: 3px solid #333; }

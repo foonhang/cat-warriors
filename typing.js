@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.33 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.34 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.33";
+  const ASSET_VER = "0.9.34";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -127,7 +127,7 @@
     ["Crystal Shield", "equip_18_crystal_shield"], ["Lightning Boots", "equip_19_lightning_boots"],
     ["Hero Medal", "equip_20_hero_medal"],
   ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5, slot: EQUIP_SLOTS[i] }));
-  // Gear is per-run (v0.9.33): every game starts with no equipment;
+  // Gear is per-run (v0.9.34): every game starts with no equipment;
   // saved value is only the collection record shown on the title.
   let gearCount = 0;
   let savedGearMax = 0;
@@ -135,7 +135,7 @@
   let rewardItem = null;
   let rewardNextIndex = null;
   let endingRewardPending = false;
-  // Typing stats (v0.9.33): per-level accuracy/stars, problem keys.
+  // Typing stats (v0.9.34): per-level accuracy/stars, problem keys.
   let levelCorrect = 0;
   let levelWrong = 0;
   let lastResult = null;
@@ -156,7 +156,7 @@
   earnedBadges = [];
   let bestAccuracy = 0;
   bestAccuracy = 0;
-  // v0.9.33: every visit starts from zero — clear old records.
+  // v0.9.34: every visit starts from zero — clear old records.
   try {
     for (const key of ["catClanGear", "catClanStars", "catClanBadges", "catClanBestAccuracy"]) {
       localStorage.removeItem(key);
@@ -165,7 +165,7 @@
   let threeStarStreak = 0;
   let certificateOpen = false;
   let resultAt = 0;
-  // Auto flow (v0.9.33): only the title Start button; story countdown
+  // Auto flow (v0.9.34): only the title Start button; story countdown
   // 3-2-1-Go then typing starts; rewards auto-advance after ~4s.
   let countdown = null;
   let flowTimer = null;
@@ -340,11 +340,11 @@
     if (label) label.textContent = `★ ${totalStars()}/300`;
   }
 
-  // Slot replacement (v0.9.33): a new item replaces only the same-slot
+  // Slot replacement (v0.9.34): a new item replaces only the same-slot
   // old item; everything else stays worn, so the player always wears a
   // full set that upgrades piece by piece. Star Badge has its own
   // badge slot. Old saved gearCount derives the same worn set.
-  // v0.9.33 art: b/c colour variants of the 20 items (60 total) plus
+  // v0.9.34 art: b/c colour variants of the 20 items (60 total) plus
   // 12 accessories in their own slot, all in the 3-choose-1 pool.
   for (const suffix of ["_b", "_c"]) {
     for (const item of EQUIPMENT.slice(0, 20)) {
@@ -365,6 +365,8 @@
   let furColor = "orange";
   let facePattern = null;
   let eyeColor = null;
+  let eyeColorName = null;
+  let facePatternName = null;
   const backpack = new Set();
   const equipped = {};
   let mapOpen = false;
@@ -408,9 +410,14 @@
       stack.appendChild(base);
     }
   }
-  function drawGear(centerX, groundY, size) {
-    if (facePattern) drawCharacter(facePattern, centerX, groundY, size, ANIMS.player.footY);
-    if (eyeColor) drawCharacter(eyeColor, centerX, groundY, size, ANIMS.player.footY);
+  function drawGear(centerX, groundY, size, pose, frame) {
+    if (facePatternName && pose) {
+      const frameName = pose === "hit" ? `hit_${(frame % 2) + 1}` : `${pose}_${(frame % 4) + 1}`;
+      drawCharacter(`art/face_pattern_${facePatternName}_player_${frameName}.png`,
+        centerX, groundY, size, ANIMS.player.footY);
+    } else if (facePattern) {
+      drawCharacter(facePattern, centerX, groundY, size, ANIMS.player.footY);
+    }
     for (const item of wornGear()) {
       drawCharacter(item.src, centerX, groundY, size, ANIMS.player.footY);
     }
@@ -468,7 +475,7 @@
     return slot >= 4;
   }
 
-  // Multi-enemy groups (v0.9.33): 2-3 enemies on screen, each with its
+  // Multi-enemy groups (v0.9.34): 2-3 enemies on screen, each with its
   // own prompt, typed left to right. Rapid levels are exempt.
   function groupSlots(levelNum, slotNum) {
     const lv = levelNum === undefined ? index + 1 : levelNum;
@@ -696,6 +703,7 @@
       playerPose, playerFrame,
       playerSrc: (() => {
         const src = ANIMS.player[playerPose][playerFrame % ANIMS.player[playerPose].length];
+        if (eyeColorName) return src.replace("art/player_", `art/eye_${eyeColorName}_player_`);
         return furColor === "orange" ? src : src.replace("art/player_", `art/fur_${furColor}_player_`);
       })(),
       playerX: 175 + playerLunge + playerShake,
@@ -732,7 +740,7 @@
       ctx.translate(wobble, -wobble * 0.4);
     }
     drawCharacter(anim.playerSrc, anim.playerX, anim.playerGround, anim.playerSize, ANIMS.player.footY);
-    drawGear(anim.playerX, anim.playerGround, anim.playerSize);
+    drawGear(anim.playerX, anim.playerGround, anim.playerSize, anim.playerPose, anim.playerFrame);
 
     const group = groupSlots();
     const math = isMath(level);
@@ -1231,25 +1239,32 @@
     if (preview && document.createElement && preview.appendChild) {
       preview.innerHTML = "";
       const base = document.createElement("img");
-      base.src = (furColor === "orange" ? ANIMS.player.idle[0]
-        : ANIMS.player.idle[0].replace("art/player_", `art/fur_${furColor}_player_`)) + "?v=" + ASSET_VER;
+      const frame = Math.floor(Date.now() / 220) % 4;
+      let baseSrc = ANIMS.player.idle[frame];
+      if (eyeColorName) baseSrc = baseSrc.replace("art/player_", `art/eye_${eyeColorName}_player_`);
+      else if (furColor !== "orange") baseSrc = baseSrc.replace("art/player_", `art/fur_${furColor}_player_`);
+      base.src = baseSrc + "?v=" + ASSET_VER;
+      base.id = "dress-base";
       preview.appendChild(base);
-      for (const src of [facePattern, eyeColor, ...wornGear().map((g) => g.src)]) {
+      const patternSrc = facePatternName
+        ? `art/face_pattern_${facePatternName}_player_battle_idle_${Math.floor(Date.now() / 220) % 4 + 1}.png`
+        : facePattern;
+      for (const src of [patternSrc, ...wornGear().map((g) => g.src)]) {
         if (!src) continue;
         const img = document.createElement("img");
         img.src = src + "?v=" + ASSET_VER;
         preview.appendChild(img);
       }
     }
-    const tabs = document.getElementById("dress-tabs");
+    const tabs = document.getElementById("dress-icons");
     const opts = document.getElementById("dress-options");
-    const tabNames = [["head","Hat"],["neck","Neck"],["body","Body"],["hand","Hand"],["feet","Feet"],["badge","Badge"],["accessory","Accessory"],["fur","Fur"],["pattern","Pattern"],["eye","Eyes"]];
+    const tabNames = [["fur","fur"],["eye","eyes"],["pattern","pattern"],["head","hat"],["neck","scarf"],["body","body"],["hand","hand"],["feet","feet"],["badge","accessory"],["accessory","accessory"]];
     if (tabs && document.createElement && tabs.appendChild) {
       tabs.innerHTML = "";
       for (const [key, label] of tabNames) {
         const btn = document.createElement("button");
-        btn.className = "dress-tab" + (dressTab === key ? " selected" : "");
-        btn.textContent = label;
+        btn.className = "dress-icon" + (dressTab === key ? " selected" : "");
+        btn.innerHTML = `<img src="art/ui_icon_${label}.png?v=${ASSET_VER}" alt="${key}" style="width:44px;height:44px">`;
         btn.onclick = () => { dressTab = key; renderDress(); };
         tabs.appendChild(btn);
       }
@@ -1271,16 +1286,32 @@
           ? [["Orange","orange"],["Grey","grey"],["Black","black"],["White","white"],["Cream","cream"]]
           : dressTab === "pattern"
             ? [["None",null],["Stripes","art/face_pattern_1_stripes.png"],["Spots","art/face_pattern_2_spots.png"],["Patch","art/face_pattern_3_patch.png"]]
-            : [["Green",null],["Blue","art/eye_blue.png"],["Purple","art/eye_purple.png"],["Amber","art/eye_amber.png"]];
+            : [["Green",null],["Red","art/eye_red.png"],["Orange","art/eye_orange.png"],["Yellow","art/eye_yellow.png"],["Cyan","art/eye_cyan.png"],["Blue","art/eye_blue.png"],["Purple","art/eye_purple.png"],["Amber","art/eye_amber.png"]];
         for (const [label, value] of options) {
           const btn = document.createElement("button");
           const current = dressTab === "fur" ? furColor : dressTab === "pattern" ? facePattern : eyeColor;
           btn.className = "dress-opt" + (current === value ? " selected" : "");
-          btn.textContent = label;
+          const swatchColors = { orange: "#f39c3c", grey: "#9e9e9e", black: "#333",
+            white: "#fff", cream: "#f5e0b8" };
+          if (dressTab === "fur") {
+            btn.innerHTML = `<img src="art/fur_swatch_${value}.png?v=${ASSET_VER}" alt="">${label}`;
+          } else if (dressTab === "eye" && value) {
+            const color = value.match(/eye_(\w+)\.png/)[1];
+            btn.innerHTML = `<img src="art/eye_option_${color}.png?v=${ASSET_VER}" alt="">${label}`;
+          } else if (value) {
+            btn.innerHTML = `<img src="${value}?v=${ASSET_VER}" alt="">${label}`;
+          } else {
+            btn.textContent = label;
+          }
           btn.onclick = () => {
             if (dressTab === "fur") furColor = value;
-            else if (dressTab === "pattern") facePattern = value;
-            else eyeColor = value;
+            else if (dressTab === "pattern") {
+              facePattern = value;
+              facePatternName = value ? value.match(/face_pattern_(\d_\w+)\.png/)[1] : null;
+            } else {
+              eyeColor = value;
+              eyeColorName = value ? value.match(/eye_(\w+)\.png/)[1] : null;
+            }
             renderDress(); draw();
           };
           opts.appendChild(btn);
@@ -1295,7 +1326,7 @@
           if (EQUIPMENT[i].slot !== dressTab) continue;
           const btn = document.createElement("button");
           btn.className = "dress-opt" + (equipped[dressTab] === i ? " selected" : "");
-          btn.textContent = EQUIPMENT[i].name;
+          btn.innerHTML = `<img src="${EQUIPMENT[i].src}?v=${ASSET_VER}" alt="">${EQUIPMENT[i].name}`;
           btn.onclick = () => { equipped[dressTab] = i; renderDress(); draw(); };
           opts.appendChild(btn);
         }
@@ -1309,10 +1340,16 @@
     } else if (dressTab === "pattern" || dressTab === "eye") {
       const options = dressTab === "pattern"
         ? [null, "art/face_pattern_1_stripes.png", "art/face_pattern_2_spots.png", "art/face_pattern_3_patch.png"]
-        : [null, "art/eye_blue.png", "art/eye_purple.png", "art/eye_amber.png"];
+        : [null, "art/eye_red.png", "art/eye_orange.png", "art/eye_yellow.png", "art/eye_cyan.png", "art/eye_blue.png", "art/eye_purple.png", "art/eye_amber.png"];
       const current = dressTab === "pattern" ? facePattern : eyeColor;
       const value = options[(options.indexOf(current) + dir + options.length) % options.length];
-      if (dressTab === "pattern") facePattern = value; else eyeColor = value;
+      if (dressTab === "pattern") {
+        facePattern = value;
+        facePatternName = value ? value.match(/face_pattern_(\d_\w+)\.png/)[1] : null;
+      } else {
+        eyeColor = value;
+        eyeColorName = value ? value.match(/eye_(\w+)\.png/)[1] : null;
+      }
     } else {
       const owned = [null, ...[...backpack].filter((i) => EQUIPMENT[i].slot === dressTab)];
       const current = equipped[dressTab] ?? null;
@@ -1322,14 +1359,22 @@
     renderDress();
     draw();
   }
+  let dressAnimTimer = null;
   function showDress() {
     dressOpen = true;
     renderDress();
+    if (typeof setInterval === "function" && !dressAnimTimer) {
+      dressAnimTimer = setInterval(() => { if (dressOpen) renderDress(); }, 220);
+    }
     const screen = document.getElementById("dress-screen");
     if (screen) screen.classList.remove("hidden");
   }
   function hideDress() {
     dressOpen = false;
+    if (dressAnimTimer && typeof clearInterval === "function") {
+      clearInterval(dressAnimTimer);
+      dressAnimTimer = null;
+    }
     const screen = document.getElementById("dress-screen");
     if (screen) screen.classList.add("hidden");
     if (playing) showMap();
@@ -1525,6 +1570,8 @@
     furColor = "orange";
     facePattern = null;
     eyeColor = null;
+    facePatternName = null;
+    eyeColorName = null;
     clearPausable(advanceTimer);
     hideRpgUi();
     showMap();
