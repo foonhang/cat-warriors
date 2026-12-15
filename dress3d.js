@@ -46,15 +46,17 @@ export function initDress3D(el){
     for(const d of[-1,1]){
       const eye=new THREE.Mesh(new THREE.SphereGeometry(.16,24,18),
         new THREE.MeshStandardMaterial({color:EYE[look.eye]||EYE.blue,roughness:.25}));
-      eye.position.set(d*.42,2.35,1.02);cat.add(eye);
+      eye.position.set(d*.34,2.3,.62);cat.add(eye);
       const pupil=new THREE.Mesh(new THREE.SphereGeometry(.07,18,14),
         new THREE.MeshStandardMaterial({color:0x111111,roughness:.2}));
-      pupil.position.set(d*.42,2.35,1.16);cat.add(pupil);
+      pupil.position.set(d*.34,2.3,.76);cat.add(pupil);
     }
     const nose=new THREE.Mesh(new THREE.SphereGeometry(.09,18,14),
       new THREE.MeshStandardMaterial({color:0xe87a90,roughness:.4}));
-    nose.position.set(0,2.08,1.12);nose.scale.set(1.3,.8,.7);cat.add(nose);
-    cat.traverse(o=>{if(o.isMesh&&!o.userData.isHero)o.visible=false;});
+    nose.position.set(0,2.05,.68);nose.scale.set(1.3,.8,.7);cat.add(nose);
+    cat.traverse(o=>{if(o.isMesh&&!o.userData.isHero&&o.geometry.type!=='SphereGeometry')o.visible=false;});
+    for(const k in parts.hairs)parts.hairs[k].visible=(look.hair===k);
+    if(parts.wings)parts.wings.visible=!!look.wings;
     if(parts.wings)parts.wings.visible=!!look.wings;
   });
   parts.furMat=mat(FUR.orange,.55);parts.eyeMat=mat(EYE.blue,.3);
