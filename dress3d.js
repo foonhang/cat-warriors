@@ -43,14 +43,7 @@ export function initDress3D(el){
       o.material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,emissive:0x444444});
       o.userData.isHero=true;}});
     cat.add(g.scene);parts.hero=g.scene;
-    for(const d of[-1,1]){
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.16,24,18),
-        new THREE.MeshStandardMaterial({color:EYE[look.eye]||EYE.blue,roughness:.25}));
-      eye.position.set(d*.34,2.3,.62);cat.add(eye);
-      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.07,18,14),
-        new THREE.MeshStandardMaterial({color:0x111111,roughness:.2}));
-      pupil.position.set(d*.34,2.3,.76);cat.add(pupil);
-    }
+    
     const nose=new THREE.Mesh(new THREE.SphereGeometry(.09,18,14),
       new THREE.MeshStandardMaterial({color:0xe87a90,roughness:.4}));
     nose.position.set(0,2.05,.68);nose.scale.set(1.3,.8,.7);cat.add(nose);

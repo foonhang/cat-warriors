@@ -320,3 +320,4 @@ html, body {
   #dress-panel { max-height: 150px; }
   #btn-dress-back { position: static; margin-top: 6px; }
 }
+#battle3d{z-index:1!important}
