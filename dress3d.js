@@ -1,4 +1,5 @@
 import * as THREE from './three.module.js';
+import {GLTFLoader} from './GLTFLoader.js';
 let renderer,scene,cam,cat,parts={},look={fur:'orange',eye:'blue',hair:null,wings:null,earshape:null,tailshape:null};
 const FUR={orange:0xf59a4e,grey:0x9aa3ad,black:0x3a3a44,white:0xf5f2ea,cream:0xf3e2c2,brown:0x8a5a33,pink:0xf6a8c1,blue:0x7fb2e5,purple:0xb79ced,mint:0x8fd8b6};
 const EYE={red:0xe5484d,orange:0xf08c00,yellow:0xf2c94c,green:0x37b24d,cyan:0x22b8cf,blue:0x2f7de1,purple:0x9b5de5,amber:0xd97706};
@@ -6,18 +7,63 @@ function mat(c,r=.6){return new THREE.MeshStandardMaterial({color:c,roughness:r,
 export function initDress3D(el){
   if(renderer)return;
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setSize(300,300);el.appendChild(renderer.domElement);
+  renderer.setSize(300,300);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;el.appendChild(renderer.domElement);
   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(42,1,.1,100);cam.position.set(0,2.3,7.2);
   scene.add(new THREE.HemisphereLight(0xffffff,0x446644,1.25));
-  const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(3,6,4);scene.add(sun);
+  const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(3,6,4);sun.castShadow=true;scene.add(sun);
   const rim=new THREE.DirectionalLight(0xaaccff,1);rim.position.set(-4,3,-5);scene.add(rim);
   const ground=new THREE.Mesh(new THREE.CircleGeometry(3.4,36),mat(0x8fca7a,.9));
-  ground.rotation.x=-Math.PI/2;scene.add(ground);
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   cat=new THREE.Group();scene.add(cat);
+  new GLTFLoader().load('./cat_hero.glb',g=>{
+    const box=new THREE.Box3().setFromObject(g.scene);
+    const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
+    const k=3.7/Math.max(sz.x,sz.y,sz.z);g.scene.scale.setScalar(k);
+    g.scene.position.set(-c.x*k,1.55-c.y*k,-c.z*k);
+    g.scene.traverse(o=>{if(o.isMesh){
+      const pos=o.geometry.attributes.position,colors=[];
+      const cFur=new THREE.Color(FUR[look.fur]||FUR.orange),cVest=new THREE.Color(0x4e9a51),
+        cCape=new THREE.Color(0x3e6fd9),cBoot=new THREE.Color(0x7a4a2b),cCream=new THREE.Color(0xfff1dc),
+        cEye=new THREE.Color(EYE[look.eye]||EYE.blue);
+      for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+        let col=cFur;
+        if(z<-0.12&&y<0.25)col=cCape;
+        else if(y>-0.28&&y<-0.02&&Math.abs(x)<0.42)col=cVest;
+        else if(y<-0.78)col=new THREE.Color(0xc8e6c0);
+        else if(y<-0.62)col=cBoot;
+        else if(z>0.28&&y>0.0&&y<0.14&&Math.abs(x)<0.3)col=cCream;
+        colors.push(col.r,col.g,col.b);}
+      const idx=o.geometry.index;
+      if(idx){const keep=[];for(let f=0;f<idx.count;f+=3){
+        const ys=[0,1,2].map(j=>pos.getY(idx.getX(f+j)));
+        if(Math.min(...ys)>-0.7)keep.push(idx.getX(f),idx.getX(f+1),idx.getX(f+2));}
+        o.geometry.setIndex(keep);}
+      o.geometry.computeVertexNormals();
+      o.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      o.material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,emissive:0x444444});
+      o.userData.isHero=true;}});
+    cat.add(g.scene);parts.hero=g.scene;
+    for(const d of[-1,1]){
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.16,24,18),
+        new THREE.MeshStandardMaterial({color:EYE[look.eye]||EYE.blue,roughness:.25}));
+      eye.position.set(d*.42,2.35,1.02);cat.add(eye);
+      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.07,18,14),
+        new THREE.MeshStandardMaterial({color:0x111111,roughness:.2}));
+      pupil.position.set(d*.42,2.35,1.16);cat.add(pupil);
+    }
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.09,18,14),
+      new THREE.MeshStandardMaterial({color:0xe87a90,roughness:.4}));
+    nose.position.set(0,2.08,1.12);nose.scale.set(1.3,.8,.7);cat.add(nose);
+    cat.traverse(o=>{if(o.isMesh&&!o.userData.isHero)o.visible=false;});
+    if(parts.wings)parts.wings.visible=!!look.wings;
+  });
   parts.furMat=mat(FUR.orange,.55);parts.eyeMat=mat(EYE.blue,.3);
   const sph=(r,m,x,y,z,sx=1,sy=1,sz=1,parent=cat)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,36,28),m);
     o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o;};
-  parts.body=sph(.85,parts.furMat,0,1,0,1,.92,.9);
+  const profile=[[0.01,0],[.55,.02],[.82,.25],[.88,.55],[.78,.95],[.55,1.25],[.28,1.42],[0.01,1.48]]
+    .map(([x,y])=>new THREE.Vector2(x,y));
+  parts.body=new THREE.Mesh(new THREE.LatheGeometry(profile,48),parts.furMat);
+  parts.body.position.set(0,.18,0);parts.body.castShadow=true;cat.add(parts.body);
   sph(.62,mat(0xfff3df,.7),0,.92,.48,1,1.05,.55); // belly
   parts.head=sph(.72,parts.furMat,0,2.08,.15,1,.95,.95);
   sph(.34,mat(0xfff3df,.7),0,1.88,.68,1.15,.7,.6); // muzzle
@@ -64,7 +110,7 @@ export function initDress3D(el){
   capeGeo.computeVertexNormals();
   const cape=new THREE.Mesh(capeGeo,
     new THREE.MeshStandardMaterial({color:0x3e6fd9,side:THREE.DoubleSide,roughness:.85}));
-  cape.position.set(0,1.22,-.78);cape.rotation.x=.14;cape.visible=false;cat.add(cape);
+  cape.position.set(0,1.22,-.78);cape.rotation.x=.14;cape.visible=true;cat.add(cape);
   const sword=new THREE.Group();
   const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,1.15,.03),
     new THREE.MeshStandardMaterial({color:0xc89b6a,metalness:.05,roughness:.7}));
