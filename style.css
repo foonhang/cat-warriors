@@ -247,3 +247,22 @@ html, body {
 #badges-list { display: flex; flex-direction: column; gap: 10px; font-size: 20px; font-weight: 700; }
 .badge-earned { color: #ffd54f; }
 .badge-locked { color: #9e9e9e; }
+
+#map-viewport { position: relative; width: min(960px, 96vw); aspect-ratio: 960/540; overflow: hidden; border-radius: 16px; cursor: grab; }
+#map-grid { position: absolute; width: 200%; height: 200%; background-size: cover; }
+.map-node { position: absolute; transform: translate(-50%,-50%); width: 20px; height: 20px; font-size: 10px; padding: 0; opacity: 0.55; }
+.map-node.major { width: 44px; height: 44px; opacity: 1; }
+.map-node.done { opacity: 1; background: #66bb6a; }
+.map-node.current { width: 56px; height: 56px; opacity: 1; font-size: 20px; }
+.map-node { border-radius: 50%; border: 3px solid #333;
+  background: #a5d6a7; font-weight: 800; cursor: pointer; }
+.map-node.locked { background: #9e9e9e; color: #616161; }
+.map-node.current { background: #ffd54f; animation: kbflash 0.7s steps(2) infinite; }
+.map-node .stars { display: block; font-size: 11px; color: #f9a825; }
+#dress-preview { position: relative; width: 200px; height: 200px; }
+#dress-preview img { position: absolute; inset: 0; width: 200px; height: 200px; }
+#dress-tabs, #dress-options, #choice-options { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.dress-tab, .dress-opt, .choice-opt { padding: 10px 14px; border-radius: 12px; border: 3px solid #333;
+  background: #fff8e1; font-weight: 800; cursor: pointer; }
+.dress-opt.selected, .dress-tab.selected { background: #ffd54f; }
+.choice-opt img { width: 110px; height: 110px; display: block; }

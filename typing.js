@@ -1,6 +1,6 @@
-/* Cat Clan v0.9.32 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
+/* Cat Clan v0.9.33 — 100 levels x 5 unique prompts, mixed English/maths from level 5, 8 enemies from prompts_500.tsv. Show prompt, type answer. */
 (function () {
-  const ASSET_VER = "0.9.32";
+  const ASSET_VER = "0.9.33";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const title = document.getElementById("title-screen");
@@ -127,7 +127,7 @@
     ["Crystal Shield", "equip_18_crystal_shield"], ["Lightning Boots", "equip_19_lightning_boots"],
     ["Hero Medal", "equip_20_hero_medal"],
   ].map(([name, file], i) => ({ name, src: `art/${file}.png`, level: (i + 1) * 5, slot: EQUIP_SLOTS[i] }));
-  // Gear is per-run (v0.9.32): every game starts with no equipment;
+  // Gear is per-run (v0.9.33): every game starts with no equipment;
   // saved value is only the collection record shown on the title.
   let gearCount = 0;
   let savedGearMax = 0;
@@ -135,7 +135,7 @@
   let rewardItem = null;
   let rewardNextIndex = null;
   let endingRewardPending = false;
-  // Typing stats (v0.9.32): per-level accuracy/stars, problem keys.
+  // Typing stats (v0.9.33): per-level accuracy/stars, problem keys.
   let levelCorrect = 0;
   let levelWrong = 0;
   let lastResult = null;
@@ -156,7 +156,7 @@
   earnedBadges = [];
   let bestAccuracy = 0;
   bestAccuracy = 0;
-  // v0.9.32: every visit starts from zero — clear old records.
+  // v0.9.33: every visit starts from zero — clear old records.
   try {
     for (const key of ["catClanGear", "catClanStars", "catClanBadges", "catClanBestAccuracy"]) {
       localStorage.removeItem(key);
@@ -165,7 +165,7 @@
   let threeStarStreak = 0;
   let certificateOpen = false;
   let resultAt = 0;
-  // Auto flow (v0.9.32): only the title Start button; story countdown
+  // Auto flow (v0.9.33): only the title Start button; story countdown
   // 3-2-1-Go then typing starts; rewards auto-advance after ~4s.
   let countdown = null;
   let flowTimer = null;
@@ -340,16 +340,45 @@
     if (label) label.textContent = `★ ${totalStars()}/300`;
   }
 
-  // Slot replacement (v0.9.32): a new item replaces only the same-slot
+  // Slot replacement (v0.9.33): a new item replaces only the same-slot
   // old item; everything else stays worn, so the player always wears a
   // full set that upgrades piece by piece. Star Badge has its own
   // badge slot. Old saved gearCount derives the same worn set.
+  // v0.9.33 art: b/c colour variants of the 20 items (60 total) plus
+  // 12 accessories in their own slot, all in the 3-choose-1 pool.
+  for (const suffix of ["_b", "_c"]) {
+    for (const item of EQUIPMENT.slice(0, 20)) {
+      EQUIPMENT.push({ name: (suffix === "_b" ? "Sparkle " : "Rainbow ") + item.name,
+        src: item.src.replace(".png", suffix + ".png"), level: item.level, slot: item.slot });
+    }
+  }
+  const ACC_NAMES = {
+    glasses_1: "Red Glasses", glasses_2: "Blue Glasses", glasses_3: "Star Glasses",
+    bow_1: "Pink Bow", bow_2: "Blue Bow", bow_3: "Purple Bow",
+    earring_1: "Bell Earring", earring_2: "Star Earring", earring_3: "Pearl Earring",
+    tail_1: "Tail Bow", tail_2: "Tail Bell", tail_3: "Tail Flower",
+  };
+  for (const [acc, name] of Object.entries(ACC_NAMES)) {
+    EQUIPMENT.push({ name, src: `art/acc_${acc}.png`, level: 0, slot: "accessory" });
+  }
+  const MAP_NODES = [[210, 1010], [230, 1004], [248, 996], [268, 990], [288, 984], [306, 978], [326, 970], [346, 964], [364, 958], [384, 952], [404, 946], [422, 938], [442, 932], [462, 926], [480, 920], [500, 914], [520, 908], [540, 902], [558, 896], [578, 890], [598, 884], [618, 878], [636, 872], [656, 866], [676, 860], [696, 854], [714, 848], [734, 842], [754, 836], [772, 830], [792, 822], [812, 816], [832, 810], [850, 804], [870, 798], [890, 794], [910, 788], [930, 782], [950, 778], [968, 772], [988, 768], [1008, 762], [1028, 758], [1048, 754], [1068, 750], [1088, 746], [1108, 740], [1128, 736], [1148, 734], [1168, 730], [1188, 728], [1208, 724], [1228, 722], [1250, 718], [1270, 716], [1290, 714], [1310, 712], [1330, 710], [1350, 708], [1370, 706], [1390, 704], [1412, 700], [1432, 698], [1452, 694], [1472, 692], [1492, 688], [1512, 686], [1532, 682], [1552, 678], [1570, 674], [1578, 654], [1586, 636], [1594, 616], [1600, 598], [1606, 578], [1612, 558], [1618, 540], [1624, 520], [1620, 500], [1614, 480], [1608, 460], [1604, 440], [1594, 424], [1580, 408], [1566, 394], [1552, 378], [1538, 364], [1538, 350], [1554, 340], [1572, 328], [1588, 318], [1606, 308], [1626, 302], [1646, 294], [1664, 288], [1684, 282], [1702, 274], [1720, 264], [1738, 254], [1756, 244]];
+  let furColor = "orange";
+  let facePattern = null;
+  let eyeColor = null;
+  const backpack = new Set();
+  const equipped = {};
+  let mapOpen = false;
+  let choiceOpen = false;
+  let choiceOptions = [];
+  let dressOpen = false;
+  let dressTab = "head";
+  let furHue = 0;
   function wornGear() {
     const bySlot = {};
-    for (const item of EQUIPMENT.slice(0, gearCount)) bySlot[item.slot] = item;
+    for (const [slot, idx] of Object.entries(equipped)) bySlot[slot] = EQUIPMENT[idx];
     // Draw order: body -> badge -> neck -> head -> feet -> hand, so
     // capes/armour never cover the badge and shields stay on top.
-    const order = ["body", "badge", "neck", "head", "feet", "hand"];
+    const order = ["body", "badge", "neck", "head", "feet", "hand", "accessory"];
     return order.map((slot) => bySlot[slot]).filter(Boolean);
   }
   function replacedBy(item) {
@@ -380,6 +409,8 @@
     }
   }
   function drawGear(centerX, groundY, size) {
+    if (facePattern) drawCharacter(facePattern, centerX, groundY, size, ANIMS.player.footY);
+    if (eyeColor) drawCharacter(eyeColor, centerX, groundY, size, ANIMS.player.footY);
     for (const item of wornGear()) {
       drawCharacter(item.src, centerX, groundY, size, ANIMS.player.footY);
     }
@@ -437,7 +468,7 @@
     return slot >= 4;
   }
 
-  // Multi-enemy groups (v0.9.32): 2-3 enemies on screen, each with its
+  // Multi-enemy groups (v0.9.33): 2-3 enemies on screen, each with its
   // own prompt, typed left to right. Rapid levels are exempt.
   function groupSlots(levelNum, slotNum) {
     const lv = levelNum === undefined ? index + 1 : levelNum;
@@ -663,7 +694,10 @@
       active: !!actionAnim,
       kind: actionAnim ? actionAnim.kind : null,
       playerPose, playerFrame,
-      playerSrc: ANIMS.player[playerPose][playerFrame],
+      playerSrc: (() => {
+        const src = ANIMS.player[playerPose][playerFrame % ANIMS.player[playerPose].length];
+        return furColor === "orange" ? src : src.replace("art/player_", `art/fur_${furColor}_player_`);
+      })(),
       playerX: 175 + playerLunge + playerShake,
       playerSize: 185,
       playerGround: 478,
@@ -1077,6 +1111,230 @@
   }
 
 
+  const MAP_SRC = "art/world_map_big_v5.png";
+  let mapCam = { x: 0, y: 0 };
+  function applyMapCam() {
+    const grid = document.getElementById("map-grid");
+    if (grid && grid.style) {
+      grid.style.left = (-mapCam.x) + "px";
+      grid.style.top = (-mapCam.y) + "px";
+    }
+  }
+  function centerMapOnCurrent() {
+    const [nx, ny] = MAP_NODES[index];
+    // Map is 1920x1080 shown in a 960x540 viewport.
+    mapCam.x = Math.max(0, Math.min(960, nx - 480));
+    mapCam.y = Math.max(0, Math.min(540, ny - 270));
+    applyMapCam();
+  }
+  function showMap() {
+    mapOpen = true;
+    stopClock();
+    const screen = document.getElementById("map-screen");
+    const grid = document.getElementById("map-grid");
+    if (grid && document.createElement && grid.appendChild) {
+      grid.innerHTML = "";
+      if (grid.style) grid.style.backgroundImage = `url(${MAP_SRC}?v=${ASSET_VER})`;
+      for (let lv = 1; lv <= 100; lv++) {
+        const node = document.createElement("button");
+        const done = bestStars[lv - 1] > 0;
+        node.className = "map-node" + (lv % 5 === 0 ? " major" : "") +
+          (lv === index + 1 ? " current" : done ? " done" : " locked");
+        node.innerHTML = (lv === index + 1 ? "🐱" : lv % 5 === 0 ? lv : "") +
+          (done ? `<span class="stars">${"★".repeat(bestStars[lv - 1])}</span>` : "");
+        if (node.style) {
+          node.style.left = (MAP_NODES[lv - 1][0] / 1920 * 100) + "%";
+          node.style.top = (MAP_NODES[lv - 1][1] / 1080 * 100) + "%";
+        }
+        node.onclick = () => { if (lv === index + 1) enterLevel(); };
+        grid.appendChild(node);
+      }
+    }
+    if (screen) screen.classList.remove("hidden");
+    centerMapOnCurrent();
+    draw();
+  }
+  function hideMap() {
+    mapOpen = false;
+    const screen = document.getElementById("map-screen");
+    if (screen) screen.classList.add("hidden");
+  }
+  function enterLevel() {
+    hideMap();
+    slot = 0;
+    typed = 0;
+    const result = lastResult && lastResult.level === index ? resultText() + " " : "";
+    const posture = index === 0 ? " Sit tall. Fingers on ASDF JKL;." : "";
+    showStory(result + (storyLines[index] || "") + posture, true);
+    setKeyboard(current());
+    focusInput();
+    draw();
+  }
+  function rewardStageCap(nextIndex) {
+    // Early: Camp + accessories. Mid: Forest/Creek. Late: Champion.
+    if (nextIndex === null || nextIndex >= 80) return 100;
+    if (nextIndex >= 40) return 75;
+    return 25;
+  }
+  function showChoice(nextIndex) {
+    const stageCap = rewardStageCap(nextIndex);
+    const unowned = EQUIPMENT.map((item, i) => i)
+      .filter((i) => !backpack.has(i) && EQUIPMENT[i].level <= stageCap);
+    // 3 options, varied slots, deterministic rotation by milestone.
+    const start = (nextIndex || 100) / 5;
+    const picked = [];
+    for (let k = 0; k < unowned.length && picked.length < 3; k++) {
+      const i = unowned[(start + k * 7) % unowned.length];
+      if (!picked.includes(i) && !picked.some((j) => EQUIPMENT[j].slot === EQUIPMENT[i].slot)) picked.push(i);
+    }
+    for (const i of unowned) { if (picked.length >= 3) break; if (!picked.includes(i)) picked.push(i); }
+    choiceOptions = picked;
+    choiceOpen = true;
+    rewardNextIndex = nextIndex;
+    const screen = document.getElementById("choice-screen");
+    const wrap = document.getElementById("choice-options");
+    if (wrap && document.createElement && wrap.appendChild) {
+      wrap.innerHTML = "";
+      for (const i of picked) {
+        const btn = document.createElement("button");
+        btn.className = "choice-opt";
+        btn.innerHTML = `<img src="${EQUIPMENT[i].src}?v=${ASSET_VER}" alt="">${EQUIPMENT[i].name}<br><small>${EQUIPMENT[i].slot}</small>`;
+        btn.onclick = () => chooseGear(i);
+        wrap.appendChild(btn);
+      }
+    }
+    if (screen) screen.classList.remove("hidden");
+    draw();
+  }
+  function chooseGear(i) {
+    if (!choiceOptions.includes(i)) i = choiceOptions[0];
+    backpack.add(i);
+    equipped[EQUIPMENT[i].slot] = i;
+    gearCount = backpack.size;
+    savedGearMax = gearCount;
+    choiceOpen = false;
+    const screen = document.getElementById("choice-screen");
+    if (screen) screen.classList.add("hidden");
+    updateTitleGear();
+    if (rewardNextIndex === null) {
+      certificateOpen = true;
+      showStory(`Cat Clan Typing Certificate — ★ ${totalStars()}/300, Badges ${earnedBadges.length}/${BADGES.length}, Best accuracy ${bestAccuracy}%`, true);
+    } else {
+      index = rewardNextIndex;
+      rewardNextIndex = null;
+      showMap();
+    }
+    draw();
+  }
+  function renderDress() {
+    const preview = document.getElementById("dress-preview");
+    if (preview && document.createElement && preview.appendChild) {
+      preview.innerHTML = "";
+      const base = document.createElement("img");
+      base.src = (furColor === "orange" ? ANIMS.player.idle[0]
+        : ANIMS.player.idle[0].replace("art/player_", `art/fur_${furColor}_player_`)) + "?v=" + ASSET_VER;
+      preview.appendChild(base);
+      for (const src of [facePattern, eyeColor, ...wornGear().map((g) => g.src)]) {
+        if (!src) continue;
+        const img = document.createElement("img");
+        img.src = src + "?v=" + ASSET_VER;
+        preview.appendChild(img);
+      }
+    }
+    const tabs = document.getElementById("dress-tabs");
+    const opts = document.getElementById("dress-options");
+    const tabNames = [["head","Hat"],["neck","Neck"],["body","Body"],["hand","Hand"],["feet","Feet"],["badge","Badge"],["accessory","Accessory"],["fur","Fur"],["pattern","Pattern"],["eye","Eyes"]];
+    if (tabs && document.createElement && tabs.appendChild) {
+      tabs.innerHTML = "";
+      for (const [key, label] of tabNames) {
+        const btn = document.createElement("button");
+        btn.className = "dress-tab" + (dressTab === key ? " selected" : "");
+        btn.textContent = label;
+        btn.onclick = () => { dressTab = key; renderDress(); };
+        tabs.appendChild(btn);
+      }
+    }
+    if (opts && document.createElement && opts.appendChild) {
+      opts.innerHTML = "";
+      const prev = document.createElement("button");
+      prev.className = "dress-opt";
+      prev.textContent = "<";
+      prev.onclick = () => cycleDress(-1);
+      opts.appendChild(prev);
+      const next = document.createElement("button");
+      next.className = "dress-opt";
+      next.textContent = ">";
+      next.onclick = () => cycleDress(1);
+      opts.appendChild(next);
+      if (dressTab === "fur" || dressTab === "pattern" || dressTab === "eye") {
+        const options = dressTab === "fur"
+          ? [["Orange","orange"],["Grey","grey"],["Black","black"],["White","white"],["Cream","cream"]]
+          : dressTab === "pattern"
+            ? [["None",null],["Stripes","art/face_pattern_1_stripes.png"],["Spots","art/face_pattern_2_spots.png"],["Patch","art/face_pattern_3_patch.png"]]
+            : [["Green",null],["Blue","art/eye_blue.png"],["Purple","art/eye_purple.png"],["Amber","art/eye_amber.png"]];
+        for (const [label, value] of options) {
+          const btn = document.createElement("button");
+          const current = dressTab === "fur" ? furColor : dressTab === "pattern" ? facePattern : eyeColor;
+          btn.className = "dress-opt" + (current === value ? " selected" : "");
+          btn.textContent = label;
+          btn.onclick = () => {
+            if (dressTab === "fur") furColor = value;
+            else if (dressTab === "pattern") facePattern = value;
+            else eyeColor = value;
+            renderDress(); draw();
+          };
+          opts.appendChild(btn);
+        }
+      } else {
+        const none = document.createElement("button");
+        none.className = "dress-opt";
+        none.textContent = "None";
+        none.onclick = () => { delete equipped[dressTab]; renderDress(); draw(); };
+        opts.appendChild(none);
+        for (const i of backpack) {
+          if (EQUIPMENT[i].slot !== dressTab) continue;
+          const btn = document.createElement("button");
+          btn.className = "dress-opt" + (equipped[dressTab] === i ? " selected" : "");
+          btn.textContent = EQUIPMENT[i].name;
+          btn.onclick = () => { equipped[dressTab] = i; renderDress(); draw(); };
+          opts.appendChild(btn);
+        }
+      }
+    }
+  }
+  function cycleDress(dir) {
+    if (dressTab === "fur") {
+      const colors = ["orange", "grey", "black", "white", "cream"];
+      furColor = colors[(colors.indexOf(furColor) + dir + colors.length) % colors.length];
+    } else if (dressTab === "pattern" || dressTab === "eye") {
+      const options = dressTab === "pattern"
+        ? [null, "art/face_pattern_1_stripes.png", "art/face_pattern_2_spots.png", "art/face_pattern_3_patch.png"]
+        : [null, "art/eye_blue.png", "art/eye_purple.png", "art/eye_amber.png"];
+      const current = dressTab === "pattern" ? facePattern : eyeColor;
+      const value = options[(options.indexOf(current) + dir + options.length) % options.length];
+      if (dressTab === "pattern") facePattern = value; else eyeColor = value;
+    } else {
+      const owned = [null, ...[...backpack].filter((i) => EQUIPMENT[i].slot === dressTab)];
+      const current = equipped[dressTab] ?? null;
+      const value = owned[(owned.indexOf(current) + dir + owned.length) % owned.length];
+      if (value === null) delete equipped[dressTab]; else equipped[dressTab] = value;
+    }
+    renderDress();
+    draw();
+  }
+  function showDress() {
+    dressOpen = true;
+    renderDress();
+    const screen = document.getElementById("dress-screen");
+    if (screen) screen.classList.remove("hidden");
+  }
+  function hideDress() {
+    dressOpen = false;
+    const screen = document.getElementById("dress-screen");
+    if (screen) screen.classList.add("hidden");
+    if (playing) showMap();
+  }
+
   function showStory(text, canContinue) {
     storyOpen = !!canContinue;
     storyText = text || "";
@@ -1162,10 +1420,8 @@
       return;
     } else if ((index + 1) % 5 === 0) {
       finishLevelStats(index + 1);
-      const item = EQUIPMENT[(index + 1) / 5 - 1];
-      unlockGear((index + 1) / 5);
       pending = [];
-      showReward(item, index + 1);
+      showChoice(index + 1);
       return;
     } else {
       finishLevelStats(index + 1);
@@ -1176,9 +1432,7 @@
     tryAgain = false;
     setKeyboard(current());
     if (slot === 0) {
-      const result = lastResult && lastResult.level === index ? resultText() + " " : "";
-      showStory(result + (storyLines[index] || ""), true);
-      draw();
+      showMap();
       return;
     }
     startClock();
@@ -1190,7 +1444,7 @@
   }
 
   function onChar(ch) {
-    if (paused) return;
+    if (paused || mapOpen || choiceOpen || dressOpen) return;
     if (!playing || !ready || finished) return;
     if (storyOpen || rewardOpen) return;
     if (actionAnim && actionAnim.kind === "timeout") return;
@@ -1225,16 +1479,9 @@
             advancing = false;
             finished = true;
             finishLevelStats(100);
-            unlockGear(20);
-            endingRewardPending = true;
             showStory(resultText() + " " + storyEnding, false);
             clearFlow();
-            flowTimer = pausableTimeout(() => {
-              if (endingRewardPending) {
-                endingRewardPending = false;
-                showReward(EQUIPMENT[19], null);
-              }
-            }, 4000);
+            flowTimer = pausableTimeout(() => showChoice(null), 4000);
             draw();
           }, 700);
         } else {
@@ -1272,9 +1519,15 @@
     earnedBadges = [];
     bestAccuracy = 0;
     threeStarStreak = 0;
+    backpack.clear();
+    for (const key of Object.keys(equipped)) delete equipped[key];
+    furHue = 0;
+    furColor = "orange";
+    facePattern = null;
+    eyeColor = null;
     clearPausable(advanceTimer);
     hideRpgUi();
-    showStory((storyLines[index] || "") + " Sit tall. Fingers on ASDF JKL;.", true);
+    showMap();
     if (title) title.classList.add("hidden");
     if (input) input.value = "";
     setKeyboard(current());
@@ -1283,6 +1536,27 @@
   }
 
   if (startBtn) startBtn.onclick = () => startLevel();
+  const mapViewport = document.getElementById("map-viewport");
+  if (mapViewport && mapViewport.addEventListener) {
+    let drag = null;
+    mapViewport.addEventListener("pointerdown", (e) => {
+      drag = { x: e.clientX, y: e.clientY, camX: mapCam.x, camY: mapCam.y };
+    });
+    mapViewport.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      mapCam.x = Math.max(0, Math.min(960, drag.camX - (e.clientX - drag.x)));
+      mapCam.y = Math.max(0, Math.min(540, drag.camY - (e.clientY - drag.y)));
+      applyMapCam();
+    });
+    mapViewport.addEventListener("pointerup", () => { drag = null; });
+    mapViewport.addEventListener("pointerleave", () => { drag = null; });
+  }
+  const mapGo = document.getElementById("btn-map-go");
+  if (mapGo) mapGo.onclick = () => enterLevel();
+  const mapDress = document.getElementById("btn-map-dress");
+  if (mapDress) mapDress.onclick = () => { hideMap(); showDress(); };
+  const dressBack = document.getElementById("btn-dress-back");
+  if (dressBack) dressBack.onclick = () => hideDress();
   const storyOk = document.getElementById("btn-next");
   if (storyOk) storyOk.onclick = () => {
     if (certificateOpen) {
@@ -1432,12 +1706,23 @@
         certificateOpen,
         countdown,
         paused,
+        mapOpen, choiceOpen, dressOpen, mapCam: { ...mapCam },
+        backpack: [...backpack].map((i) => EQUIPMENT[i].name),
+        choiceOptions: choiceOptions.map((i) => EQUIPMENT[i].name),
       };
     },
     type: onChar,
     setPaused: (v) => setPaused(!!v),
+    chooseGear: (i) => chooseGear(i),
+    enterLevel: () => enterLevel(),
     starPopScale: (i, offsetMs) => starPopScale(i, resultAt + offsetMs),
-    setGear: (n) => { gearCount = Math.max(0, Math.min(20, n)); updateTitleGear(); draw(); },
+    setGear: (n) => {
+      backpack.clear();
+      for (const key of Object.keys(equipped)) delete equipped[key];
+      for (let i = 0; i < Math.min(20, n); i++) { backpack.add(i); equipped[EQUIPMENT[i].slot] = i; }
+      gearCount = backpack.size;
+      updateTitleGear(); draw();
+    },
     continueReward,
     start: startLevel,
     jump: (n) => {
