@@ -321,3 +321,9 @@ html, body {
   #btn-dress-back { position: static; margin-top: 6px; }
 }
 #battle3d{z-index:1!important}
+#map-screen{background:#bfe3ff!important}
+#map-viewport{width:min(960px,96vw)!important;height:54vw!important;max-height:540px;background:#87ceeb}
+#map-grid{background-size:100% 100%!important}
+.map-node{width:14px!important;height:14px!important;font-size:8px!important}
+.map-node.major{width:26px!important;height:26px!important}
+.map-node.current{width:30px!important;height:30px!important;background:#ffe066!important}
